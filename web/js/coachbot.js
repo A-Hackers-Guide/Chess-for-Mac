@@ -66,7 +66,7 @@ COACHES.sort((a, b) => a.rating - b.rating);
 COACHES.forEach((c, i) => { c.voice.seed = i; });
 export const COACH_BANDS = [['First steps', 0, 650], ['Beginner', 650, 950], ['Improving', 950, 1150], ['Club', 1150, 1450], ['Advanced', 1450, 1750], ['Expert+', 1750, 9999]];
 /** built-in coaches plus the ones you made in the coach maker */
-export const allCoaches = () => [...COACHES, ...store.get('customCoaches', []).map((c, i) => ({ ...C(c.id, c.name, c.rating, 'Your coach', 'A coach you made.', c.look, { seed: 30 + i, ...c.voice }), custom: true, styleBot: c.styleBot }))];
+export const allCoaches = () => [...COACHES, ...store.get('customCoaches', []).map((c, i) => ({ ...C(c.id, c.name, c.rating, 'Your coach', 'A coach you made.', c.look, { seed: 30 + i, ...c.voice }), custom: true, styleBot: c.styleBot, voiceMode: c.voiceMode, clipFilter: c.clipFilter }))];
 export const coachById = id => allCoaches().find(c => c.id === id) || COACHES[0];
 
 /** pick the coach's move. returns {uci, trap?} where trap describes the mistake the user should punish */

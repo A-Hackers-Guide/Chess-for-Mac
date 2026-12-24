@@ -3,6 +3,7 @@
 import { el, store, modal, toast } from './util.js';
 import { makeFace, speak } from './face.js';
 import { playerBots } from './playerbot.js';
+import { EVENTS, FILTERS, saveClip, deleteClip, getClip, playClip } from './voiceclips.js';
 
 export const customCoaches = () => store.get('customCoaches', []);
 const HAIRS = ['short', 'sidepart', 'spiky', 'curly', 'afro', 'bob', 'long', 'bun', 'ponytail', 'braids', 'mohawk', 'bald'];
@@ -18,7 +19,7 @@ function sample(img, x, y, w, h) {
 }
 
 export function openCoachMaker(existing = null, onSave) {
-  const L = existing ? { ...existing } : { id: 'cc-' + Date.now().toString(36), name: 'My Coach', rating: 1000, look: { skin: '#e8b48f', hair: 'short', hairColor: '#3b2a20', eyes: '#3d2a1a', shirt: '#4a7bd0' }, voice: { pitch: 1, rate: 1, name: '' }, styleBot: '' };
+  const L = existing ? { ...existing } : { id: 'cc-' + Date.now().toString(36), name: 'My Coach', rating: 1000, look: { skin: '#e8b48f', hair: 'short', hairColor: '#3b2a20', eyes: '#3d2a1a', shirt: '#4a7bd0' }, voice: { pitch: 1, rate: 1, name: '' }, styleBot: '', voiceMode: 'tts', clipFilter: 'none' };
   const prev = el('div.cm-prev'); const draw = () => { prev.replaceChildren(makeFace(L.look, 150)); };
   const photoBox = el('div.cm-photo.muted.small', 'No photo');
   const photo = el('input', { type: 'file', accept: 'image/*', onchange: e => {
@@ -32,6 +33,12 @@ export function openCoachMaker(existing = null, onSave) {
   const tog = (k, label, val) => el('label.cm-field', el('input', { type: 'checkbox', checked: !!L.look[k], onchange: e => { L.look[k] = e.target.checked ? val : undefined; draw(); } }), ' ' + label);
   const sync = () => box.querySelectorAll('input[type=color]').forEach(i => { i.value = L.look[i.dataset.k] || '#000000'; });
   const voices = (() => { try { return speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); } catch { return []; } })();
+  const clipBox = el('div.cm-clips', { hidden: (L.voiceMode || 'tts') !== 'clips' }, el('p.muted.small', 'Import a short recording for each moment. Use your own voice, or a recording of someone who agreed to it. Each clip plays whole, and clips stay on this Mac.'),
+    ...EVENTS.map(([ev, label]) => { const st = el('span.muted.small', '…'); const refresh = () => getClip(L.id, ev).then(b => { st.textContent = b ? '✓ clip' : 'none'; }).catch(() => { st.textContent = 'none'; }); refresh();
+      const inp = el('input', { type: 'file', accept: 'audio/*', onchange: async e => { const f = e.target.files[0]; if (!f) return; if (f.size > 3e6) { toast('Keep clips under 3 MB', 'bad'); return; } await saveClip(L.id, ev, f); refresh(); } });
+      return el('div.cm-clip', el('span.grow', label), st, el('label.btn.small', '📂 Import', inp),
+        el('button.btn.small', { onclick: async () => { const b = await getClip(L.id, ev); if (b) playClip(b, L.clipFilter, prev.querySelector('.face')); } }, '▶'),
+        el('button.btn.small', { onclick: async () => { await deleteClip(L.id, ev); refresh(); } }, '🗑')); }));
   const box = el('div.cm',
     el('div.cm-left', prev, el('label.btn.small', '📷 Pick a photo', photo), photoBox, el('p.muted.small', 'The photo only suggests colours. It is not saved.')),
     el('div.cm-right',
@@ -44,6 +51,9 @@ export function openCoachMaker(existing = null, onSave) {
         el('label.cm-field', 'Pitch', el('input', { type: 'range', min: 0.3, max: 2, step: 0.05, value: L.voice.pitch, oninput: e => { L.voice.pitch = +e.target.value; } })),
         el('label.cm-field', 'Speed', el('input', { type: 'range', min: 0.6, max: 1.6, step: 0.05, value: L.voice.rate, oninput: e => { L.voice.rate = +e.target.value; } })),
         el('button.btn.small', { onclick: () => { const f = prev.querySelector('.face'); f?.setMood('happy'); speak(`Hi, I'm ${L.name}. Let's play some chess!`, L.voice, f); } }, '🔊 Test')),
+      el('div.cm-row', el('label.cm-field', 'Voice mode', el('select', { onchange: e => { L.voiceMode = e.target.value; clipBox.hidden = L.voiceMode !== 'clips'; } }, [['tts', 'Computer voice'], ['clips', '🎙 Manual: recorded clips']].map(([v, t]) => el('option', { value: v, selected: (L.voiceMode || 'tts') === v }, t)))),
+        el('label.cm-field', 'Clip filter', el('select', { onchange: e => { L.clipFilter = e.target.value; } }, Object.entries(FILTERS).map(([v, t]) => el('option', { value: v, selected: (L.clipFilter || 'none') === v }, t))))),
+      clipBox,
       el('label.cm-field', 'Plays like (optional)', el('select', { onchange: e => { L.styleBot = e.target.value; } }, el('option', { value: '' }, 'Normal coach play'), ...playerBots().map(p => el('option', { value: p.id, selected: L.styleBot === p.id }, `${p.user} style bot`)))),
       el('p.muted.small', 'Build style bots in Play → Computer → 👤 Players.')));
   draw();

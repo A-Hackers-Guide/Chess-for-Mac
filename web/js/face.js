@@ -1,3 +1,4 @@
+import { store } from './util.js';
 // 🙂 Animated coach faces (pure SVG, no images) + unique voices (macOS speech voices via speechSynthesis).
 // A face blinks, glances around, nods, and moves its mouth while the coach is talking.
 const NS = 'http://www.w3.org/2000/svg';
@@ -89,7 +90,10 @@ export function speak(text, voice = {}, face = null) {
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(plain);
   const vv = voiceFor(voice); if (vv) u.voice = vv;
-  u.pitch = voice.pitch ?? 1; u.rate = voice.rate ?? 1; u.volume = voice.volume ?? 1;
+  // spread voices further apart so every coach sounds clearly different (and clearly synthetic)
+  const spread = store.get('voiceSpread', 1.8); const p0 = voice.pitch ?? 1, r0 = voice.rate ?? 1;
+  u.pitch = Math.max(0.1, Math.min(2, 1 + (p0 - 1) * spread)); u.rate = Math.max(0.5, Math.min(1.8, 1 + (r0 - 1) * spread)); u.volume = voice.volume ?? 1;
+  if (store.get('cartoonVoices', false)) { const fun = voicesCache.filter(x => /zarvox|bubbles|jester|trinoids|boing|wobble|superstar|bahh|albert|fred|junior|ralph/i.test(x.name)); if (fun.length) u.voice = fun[(voice.seed || 0) % fun.length]; }
   let pulse;
   u.onstart = () => { face?.talk(true); };
   u.onboundary = () => { if (!face) return; face.classList.add('beat'); clearTimeout(pulse); pulse = setTimeout(() => face.classList.remove('beat'), 120); };

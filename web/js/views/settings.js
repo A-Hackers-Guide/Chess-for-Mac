@@ -14,6 +14,11 @@ export default {
     const num = (k, label, min, max, step, sub) => el('label.set-row', el('div.grow', el('div', label), sub ? el('div.muted.small', sub) : ''), el('input', { type: 'range', min, max, step, value: s[k], oninput: e => { setSetting(k, +e.target.value); e.target.nextSibling.textContent = e.target.value; } }), el('span.range-val', s[k]));
     this.root?.remove();
     this.root = el('div.view.page.settings', el('h1', '⚙ Settings'),
+      el('div.card', el('h3', '🔊 Coach voices'),
+        el('div.set-row', el('div.grow', 'How different coaches sound', el('div.muted.small', 'Pushes every coach further from a normal voice')), el('input', { type: 'range', min: 1, max: 3, step: 0.1, value: store.get('voiceSpread', 1.8), oninput: e => store.set('voiceSpread', +e.target.value) })),
+        el('div.set-row', el('div.grow', 'Cartoon voices', el('div.muted.small', "Uses the Mac's fun voices (Zarvox, Bubbles, Jester…)")), el('input', { type: 'checkbox', checked: store.get('cartoonVoices', false), onchange: e => store.set('cartoonVoices', e.target.checked) })),
+        el('div.set-row', el('div.grow', 'Bot emotes on the board'), el('input', { type: 'checkbox', checked: store.get('botEmotes', true), onchange: e => store.set('botEmotes', e.target.checked) })),
+        el('div.set-row', el('div.grow', 'Animations & confetti'), el('input', { type: 'checkbox', checked: store.get('fx', true), onchange: e => store.set('fx', e.target.checked) }))),
       el('div.card', el('h3', '🖌 App look'),
         el('div.ui-grid', Object.entries(UI_THEMES).map(([k, t]) => el('div.ui-opt' + (s.uiTheme === k ? '.on' : ''), { onclick: () => { setSetting('uiTheme', k); this.draw(); } },
           el('div.ui-prev', { style: { background: t.v.bg || '#312e2b' } }, el('span', { style: { background: t.v.panel || '#262522' } }), el('span', { style: { background: t.v.card || '#2b2926' } }), el('i', { style: { background: (ACCENTS[s.accent] || ACCENTS.green)[0] } })), t.name))),

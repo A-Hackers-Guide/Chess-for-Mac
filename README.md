@@ -4,7 +4,7 @@ A free, ad-free, offline chess trainer for macOS, in the spirit of the big chess
 
 ## Features
 - **Play**: 73 bot levels (50–3600 + Max) with "Match me", ladder mode, 23 **Legends** style bots (Rodent IV personalities), and **player style bots**. A style bot learns any chess.com player's openings and strength from their public games.
-- **Coaches**: 64 animated cartoon coaches, each with their own face, voice and teaching style. They react to your moves with about 20 animations, and you can trade emotes with them. You can also **create your own coach** from a photo (the photo only suggests colours and is never saved).
+- **Coaches**: 64 animated cartoon coaches (adjustable voice spread, optional cartoon voices, or a manual mode that plays your own imported clips through fun filters), each with their own face, voice and teaching style. They react to your moves with about 20 animations, and you can trade emotes with them. You can also **create your own coach** from a photo (the photo only suggests colours and is never saved).
 - **Review & analysis**: move classification, Explain, "Second opinion" from several engines, and an engine arena and tournaments.
 - **Training**: about 294,000 Lichess puzzles, 220+ lessons, openings, endgames, and a study plan from your own games.
 - **AI players (optional)**: Claude, OpenAI, Gemini, OpenRouter or local Ollama. They play text-only to keep usage tiny, with a usage cap, commentary, and an illegal-moves mode. Keys are stored in the macOS Keychain.

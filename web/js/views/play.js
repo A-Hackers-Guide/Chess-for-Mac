@@ -17,6 +17,7 @@ import { LEGEND_LEVELS } from '../bots.js';
 import { playerBots, asBot, buildPlayerBot, deletePlayerBot } from '../playerbot.js';
 import { COACHES, coachById, coachMove, trapHints, COACH_LINES, COACH_BANDS, allCoaches } from '../coachbot.js';
 import { openCoachMaker } from '../coachmaker.js';
+import { getClip, playClip, eventFor, stopClip } from '../voiceclips.js';
 import { confetti, react, resultBanner, boardEmote } from '../fx.js';
 import { bookMove, playerBotById } from '../playerbot.js';
 import { makeFace, speak, stopSpeaking, voiceFor } from '../face.js';
@@ -48,7 +49,7 @@ export default {
     gv.show(model, { animate: false });
     if (params.autostart) this.start();
   },
-  unmount() { const S = this.s; clearInterval(S.timer); S.unkeys && S.unkeys(); S.gv.destroy(); engine('coach').stop(); engine('bot').stop(); S.dead = true; stopSpeaking(); },
+  unmount() { const S = this.s; clearInterval(S.timer); S.unkeys && S.unkeys(); S.gv.destroy(); engine('coach').stop(); engine('bot').stop(); S.dead = true; stopSpeaking(); stopClip(); },
 
   isUserTurn() { const S = this.s; return S.cfg.mode === 'local' || S.model.turn === S.cfg.color; },
 
@@ -171,8 +172,11 @@ export default {
       S.face.setMood(mood); if (!S.reacted) react(S.face, /hello|hi |let's play|ready/i.test(text) ? 'wave' : mood === 'sad' ? 'shake' : mood === 'happy' ? 'cheer' : mood === 'sly' ? 'think' : 'nod'); S.reacted = false;
       const voiceOn = store.get('coachVoice', true);
       S.chatEl.replaceChildren(el('span.coach-av.face-av', S.face), el('div.coach-bubble', { html: text }, buttons.length ? el('div.coach-btns', buttons.map(([l, fn, primary]) => el('button.btn' + (primary ? '.primary' : ''), { onclick: fn }, l))) : '',
-        el('button.btn.small.voice-btn', { title: 'Coach voice on/off', onclick: e => { const on = !store.get('coachVoice', true); store.set('coachVoice', on); e.target.textContent = on ? '🔊' : '🔇'; if (!on) stopSpeaking(); } }, voiceOn ? '🔊' : '🔇')));
-      if (voiceOn) speak(text, S.bot.voice, S.face);
+        el('button.btn.small.voice-btn', { title: 'Coach voice on/off', onclick: e => { const on = !store.get('coachVoice', true); store.set('coachVoice', on); e.target.textContent = on ? '🔊' : '🔇'; if (!on) stopSpeaking(); stopClip(); } }, voiceOn ? '🔊' : '🔇')));
+      if (voiceOn) {
+        if (S.bot.voiceMode === 'clips') { const id = S.bot.id; getClip(id, eventFor(text)).then(b => b || getClip(id, 'other')).then(b => { if (b) playClip(b, S.bot.clipFilter, S.face); else speak(text, S.bot.voice, S.face); }).catch(() => speak(text, S.bot.voice, S.face)); }
+        else speak(text, S.bot.voice, S.face);
+      }
       return;
     }
     S.chatEl.replaceChildren(el('span.coach-av', S.bot.icon), el('div.coach-bubble', { html: text }, buttons.length ? el('div.coach-btns', buttons.map(([l, fn, primary]) => el('button.btn' + (primary ? '.primary' : ''), { onclick: fn }, l))) : ''));
