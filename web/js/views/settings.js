@@ -1,0 +1,43 @@
+// Settings.
+import { el, store, toast, modal } from '../util.js';
+import { settings, setSetting, BOARD_THEMES, PIECE_SETS } from '../settings.js';
+import { BOARDS, boardCount, swatch, openBoardPicker } from '../boards.js';
+import { pieceNode } from '../board.js';
+import { UI_THEMES, ACCENTS } from '../uithemes.js';
+
+export default {
+  id: 'settings', title: 'Settings', icon: '⚙',
+  mount(main) { this.main = main; this.draw(); },
+  draw() {
+    const s = settings();
+    const tog = (k, label, sub) => el('label.set-row', el('div.grow', el('div', label), sub ? el('div.muted.small', sub) : ''), el('input', { type: 'checkbox', checked: !!s[k], onchange: e => setSetting(k, e.target.checked) }));
+    const num = (k, label, min, max, step, sub) => el('label.set-row', el('div.grow', el('div', label), sub ? el('div.muted.small', sub) : ''), el('input', { type: 'range', min, max, step, value: s[k], oninput: e => { setSetting(k, +e.target.value); e.target.nextSibling.textContent = e.target.value; } }), el('span.range-val', s[k]));
+    this.root?.remove();
+    this.root = el('div.view.page.settings', el('h1', '⚙ Settings'),
+      el('div.card', el('h3', '🖌 App look'),
+        el('div.ui-grid', Object.entries(UI_THEMES).map(([k, t]) => el('div.ui-opt' + (s.uiTheme === k ? '.on' : ''), { onclick: () => { setSetting('uiTheme', k); this.draw(); } },
+          el('div.ui-prev', { style: { background: t.v.bg || '#312e2b' } }, el('span', { style: { background: t.v.panel || '#262522' } }), el('span', { style: { background: t.v.card || '#2b2926' } }), el('i', { style: { background: (ACCENTS[s.accent] || ACCENTS.green)[0] } })), t.name))),
+        el('div.set-row', el('div.grow', 'Accent colour'), el('div.row', Object.entries(ACCENTS).map(([k, [c]]) => el('span.accent-dot' + (s.accent === k ? '.on' : ''), { title: k, style: { background: c }, onclick: () => { setSetting('accent', k); this.draw(); } })))),
+        el('div.set-row', el('div.grow', 'Font'), el('div.seg', [['system', 'System'], ['rounded', 'Rounded'], ['serif', 'Serif'], ['mono', 'Mono']].map(([k, l]) => el('button' + (s.uiFont === k ? '.on' : ''), { onclick: () => { setSetting('uiFont', k); this.draw(); } }, l)))),
+        el('div.set-row', el('div.grow', 'Corners'), el('div.seg', [['sharp', 'Sharp'], ['normal', 'Normal'], ['round', 'Round']].map(([k, l]) => el('button' + (s.corners === k ? '.on' : ''), { onclick: () => { setSetting('corners', k); this.draw(); } }, l)))),
+        el('div.set-row', el('div.grow', 'Density'), el('div.seg', [['comfy', 'Comfortable'], ['compact', 'Compact']].map(([k, l]) => el('button' + (s.density === k ? '.on' : ''), { onclick: () => { setSetting('density', k); this.draw(); } }, l))))),
+      el('div.card', el('h3', 'Board'),
+        el('div.set-row', el('div.grow', el('div', 'Default board'), el('div.muted.small', `${BOARDS[s.boardTheme]?.name || 'Green'} · ${boardCount} boards to choose from. The 🎨 button under any board changes it for that game only.`)), swatch(BOARDS[s.boardTheme] || BOARDS.green), el('button.btn', { onclick: () => openBoardPicker({ allowGame: false, onPick: () => this.draw() }) }, '🎨 Choose board')),
+        el('div.theme-swatches', ['green', 'brown', 'icy-sea', 'walnut', 'marble', 'glass', 'neon', '8-bit', 'tournament', 'carrara', 'galaxy', 'felt'].map(k => { const w = swatch(BOARDS[k]); w.title = BOARDS[k].name; if (s.boardTheme === k) w.classList.add('on'); w.onclick = () => { setSetting('boardTheme', k); this.draw(); }; return w; })),
+        el('h4', `Pieces · ${Object.keys(PIECE_SETS).length} sets`),
+        el('div.piece-grid', Object.entries(PIECE_SETS).map(([k, l]) => el('div.piece-opt' + (s.pieceSet === k ? '.on' : ''), { onclick: () => { setSetting('pieceSet', k); this.draw(); } },
+          el('div.row-pc', ['wK', 'wQ', 'wN', 'bK', 'bB', 'bP'].map(c => pieceNode(c, 'pp', k))), l))),
+        tog('coords', 'Show coordinates'), tog('legalDots', 'Show legal moves'), tog('highlightLast', 'Highlight last move'), tog('figurine', 'Piece icons in notation (♘f3)'),
+        num('animMs', 'Animation speed (ms)', 0, 400, 20)),
+      el('div.card', el('h3', 'Gameplay'), tog('autoQueen', 'Always promote to queen'), tog('premoves', 'Allow premoves'), tog('confirmResign', 'Confirm before resigning'), tog('sound', 'Sounds'), tog('zenMode', 'Zen mode', 'Hide extra UI while playing')),
+      el('div.card', el('h3', 'Coach & analysis'), tog('coachLive', 'Live coach on by default', 'Shows 3 good / 3 middling / 3 bad moves on your turn (bots and analysis only)'), tog('coachArrows', 'Coach arrows on board'), tog('coachShowBad', 'Show bad moves'), tog('showEvalBar', 'Eval bar'),
+        num('coachDepth', 'Coach depth', 8, 18, 1, 'Higher is stronger but slower'), num('reviewDepth', 'Game Review depth', 10, 20, 1, '14 is fast and accurate; 18+ is slower')),
+      el('div.card', el('h3', 'Data'),
+        el('div.row', el('button.btn', { onclick: () => { const blob = JSON.stringify(Object.fromEntries(['games', 'ratings', 'ratingHistory', 'mistakes', 'lessonsDone', 'openingProgress', 'repertoire', 'endgameProgress', 'best', 'activity', 'settings'].map(k => [k, store.get(k, null)]))); import('../util.js').then(u => u.download('chess-backup.json', blob)); } }, '⤓ Back up my progress'),
+          el('button.btn.danger', { onclick: async () => { if (await modal('Reset all progress?', 'This deletes your games, ratings and progress. It cannot be undone.', [{ label: 'Cancel' }, { label: 'Reset everything', primary: true, value: 1 }])) { ['games', 'ratings', 'ratingHistory', 'mistakes', 'lessonsDone', 'openingProgress', 'repertoire', 'endgameProgress', 'best', 'activity', 'seenPuzzles'].forEach(k => store.set(k, null)); toast('Progress reset'); } } }, 'Reset progress'))),
+      el('div.card.muted.small', el('p', 'Engine: Stockfish 19 (GPLv3) via stockfish.js. Pieces: Colin M.L. Burnett (CC BY-SA 3.0 / GPL). Chess logic: chess.js (BSD-2).'),
+        el('p', 'Fair play: the coach and engine never run on live chess.com or ChessKid games. Review those after they finish.')));
+    this.main.append(this.root);
+  },
+  unmount() { this.root.remove(); },
+};

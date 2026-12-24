@@ -1,0 +1,27 @@
+# ♞ Chess for Mac
+
+A free, ad-free, offline chess trainer for macOS, in the spirit of the big chess sites. Built with Swift + WKWebView and Stockfish.
+
+## Features
+- **Play**: 73 bot levels (50–3600 + Max) with "Match me", ladder mode, 23 **Legends** style bots (Rodent IV personalities), and **player style bots**. A style bot learns any chess.com player's openings and strength from their public games.
+- **Coaches**: 64 animated cartoon coaches, each with their own face, voice and teaching style. They react to your moves with about 20 animations, and you can trade emotes with them. You can also **create your own coach** from a photo (the photo only suggests colours and is never saved).
+- **Review & analysis**: move classification, Explain, "Second opinion" from several engines, and an engine arena and tournaments.
+- **Training**: about 294,000 Lichess puzzles, 220+ lessons, openings, endgames, and a study plan from your own games.
+- **AI players (optional)**: Claude, OpenAI, Gemini, OpenRouter or local Ollama. They play text-only to keep usage tiny, with a usage cap, commentary, and an illegal-moves mode. Keys are stored in the macOS Keychain.
+- **Looks**: 179 boards, 23 piece sets, 14 app themes, accent colours, fonts, and a board choice per game.
+- **chess.com / ChessKid**: view and import your finished games and analyse them afterwards.
+
+> Fair play: the app never analyses a live game on chess.com or ChessKid. Analysis is only for finished games.
+
+## Install
+Download `Chess.app.zip` from [Releases](../../releases), unzip it and move it to Applications. The app is ad-hoc signed, so the first time, **right-click → Open**.
+
+## Build from source
+```bash
+./build.sh              # builds and installs Chess.app
+engines/build-engines.sh   # optional: builds native engines (Stockfish 7–19, Lc0, Maia, …)
+```
+You need Xcode command-line tools. Engine builds also need git, make and clang.
+
+## License
+GPL-3.0. See [CREDITS.md](CREDITS.md) for third-party parts.
