@@ -1,0 +1,56 @@
+#!/bin/zsh
+# Builds Chess for iPhone/iPad.
+#   ./build-ios.sh          → build/ios/Chess.ipa (unsigned; sign/sideload with SideStore, AltStore, LiveContainer…)
+#   ./build-ios.sh sim      → simulator build at build/ios-sim/Chess.app
+set -e
+cd "$(dirname "$0")"
+VERSION=$(grep -m1 '^VERSION=' build.sh | cut -d= -f2)
+MODE=${1:-device}
+if [ "$MODE" = sim ]; then SDK=iphonesimulator; TARGET=arm64-apple-ios17.0-simulator; OUT=build/ios-sim; else SDK=iphoneos; TARGET=arm64-apple-ios17.0; OUT=build/ios; fi
+APP=$OUT/Chess.app
+echo "› Compiling iOS shell ($SDK)"
+rm -rf "$OUT"; mkdir -p "$APP"
+xcrun -sdk $SDK swiftc -O -target $TARGET -o "$APP/Chess" native-ios/main.swift \
+  -framework UIKit -framework WebKit -framework SafariServices -framework Security -framework UniformTypeIdentifiers
+echo "› Icons"
+[ -f build/icon_1024.png ] || { swiftc -O -o build/make_icon native/make_icon.swift -framework AppKit; ./build/make_icon build/icon_1024.png; }
+sips -z 120 120 build/icon_1024.png --out "$APP/AppIcon60x60@2x.png" >/dev/null
+sips -z 180 180 build/icon_1024.png --out "$APP/AppIcon60x60@3x.png" >/dev/null
+sips -z 152 152 build/icon_1024.png --out "$APP/AppIcon76x76@2x~ipad.png" >/dev/null
+sips -z 167 167 build/icon_1024.png --out "$APP/AppIcon83.5x83.5@2x~ipad.png" >/dev/null
+echo "› Web app"
+rsync -a --delete --exclude package.json --exclude audience.html web/ "$APP/web/"
+cat > "$APP/Info.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleName</key><string>Chess</string>
+  <key>CFBundleDisplayName</key><string>Chess</string>
+  <key>CFBundleIdentifier</key><string>local.chesstrainer.ios</string>
+  <key>CFBundleVersion</key><string>$VERSION</string>
+  <key>CFBundleShortVersionString</key><string>$VERSION</string>
+  <key>CFBundleExecutable</key><string>Chess</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+  <key>CFBundleSupportedPlatforms</key><array><string>$( [ $SDK = iphoneos ] && echo iPhoneOS || echo iPhoneSimulator )</string></array>
+  <key>MinimumOSVersion</key><string>17.0</string>
+  <key>UIDeviceFamily</key><array><integer>1</integer><integer>2</integer></array>
+  <key>LSRequiresIPhoneOS</key><true/>
+  <key>UILaunchScreen</key><dict/>
+  <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/><key>UISceneConfigurations</key><dict><key>UIWindowSceneSessionRoleApplication</key><array><dict><key>UISceneConfigurationName</key><string>Default</string><key>UISceneDelegateClassName</key><string>Chess.SceneDelegate</string></dict></array></dict></dict>
+  <key>UIStatusBarStyle</key><string>UIStatusBarStyleLightContent</string>
+  <key>UIViewControllerBasedStatusBarAppearance</key><true/>
+  <key>UIRequiresFullScreen</key><false/>
+  <key>UISupportedInterfaceOrientations</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+  <key>UISupportedInterfaceOrientations~ipad</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
+  <key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>AppIcon60x60</string></array><key>CFBundleIconName</key><string>AppIcon</string></dict></dict>
+  <key>CFBundleIcons~ipad</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>AppIcon60x60</string><string>AppIcon76x76</string><string>AppIcon83.5x83.5</string></array></dict></dict>
+  <key>ITSAppUsesNonExemptEncryption</key><false/>
+</dict></plist>
+PLIST
+printf 'APPL????' > "$APP/PkgInfo"
+if [ "$MODE" = sim ]; then codesign -s - --force "$APP" >/dev/null 2>&1; echo "✓ $APP"; exit 0; fi
+echo "› Packaging IPA"
+rm -rf "$OUT/Payload"; mkdir -p "$OUT/Payload"; cp -R "$APP" "$OUT/Payload/"
+(cd "$OUT" && rm -f Chess.ipa && zip -qry Chess.ipa Payload && rm -rf Payload)
+ls -lh "$OUT/Chess.ipa" | awk '{print "✓ " $9 " (" $5 ")"}'
