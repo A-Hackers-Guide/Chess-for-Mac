@@ -1,0 +1,159 @@
+// 🎯 Trainers: Vision (find / name squares against the clock) and Guess the Move (classic games).
+import { el, store, toast } from '../util.js';
+import { Board } from '../board.js';
+import { GameView, GameModel, MoveList } from '../gameview.js';
+import { Chess } from '../vendor/chess.js';
+import { engine } from '../engine.js';
+import { lineCp } from '../analysis.js';
+import { play as sfx } from '../sound.js';
+import { confetti, resultBanner } from '../fx.js';
+import { CLASSICS } from '../data/classics.js';
+import { unlock } from '../achievements.js';
+
+const FILES = 'abcdefgh';
+const randSq = () => FILES[Math.floor(Math.random() * 8)] + (1 + Math.floor(Math.random() * 8));
+
+export default {
+  id: 'trainers', title: 'Trainers', icon: '🎯',
+  async mount(main, params = {}) {
+    const S = this.s = { main };
+    this.layout = el('div.view.split'); main.append(this.layout);
+    this.stage = el('div.stage'); this.panel = el('div.panel'); this.layout.append(this.stage, this.panel);
+    if (params.mode === 'guess') this.guessHome(); else if (params.mode === 'vision') this.visionHome(); else this.home();
+  },
+  unmount() { this.stop(); },
+  stop() { const S = this.s; clearInterval(S.timer); S.timer = null; S.board?.destroy(); S.board = null; if (S.gv) { S.gv.destroy(); S.gv.root.remove(); } S.gv = null; S.dead = true; engine('analysis').stop?.(); },
+  reset() { this.stop(); this.s.dead = false; this.stage.replaceChildren(); this.stage.style.display = ''; },
+
+  home() {
+    this.reset();
+    const v = store.get('vision', {}), g = store.get('guess', {});
+    this.stage.append(el('div.trainer-hero', el('div.trainer-big', '🎯'), el('div.muted', 'Quick drills that build board sight and intuition.')));
+    this.panel.replaceChildren(el('div.panel-head', el('h2', '🎯 Trainers')),
+      el('div.panel-scroll',
+        el('div.op-row', { onclick: () => this.visionHome() }, el('span.big-ic', '👁'), el('div.grow', el('b', 'Vision'), el('div.muted.small', `Find squares in 30 seconds · best ${v.bestFind || 0} (white) · ${v.bestFindB || 0} (black)`)), '›'),
+        el('div.op-row', { onclick: () => this.guessHome() }, el('span.big-ic', '🔮'), el('div.grow', el('b', 'Guess the Move'), el('div.muted.small', `Play through ${CLASSICS.length} classic games and guess each move · ${Object.keys(g).length} played`)), '›')));
+  },
+
+  // ───────── Vision ─────────
+  visionHome() {
+    this.reset(); const S = this.s; const v = store.get('vision', {});
+    S.vOpts = S.vOpts || { side: 'white', mode: 'find', coords: false };
+    const host = el('div.vision-host'); this.stage.append(host);
+    S.board = new Board(host, { orientation: S.vOpts.side, onSquareClick: sq => this.visionClick(sq) });
+    S.board.setFen('8/8/8/8/8/8/8/8 w - - 0 1', { animate: false });
+    const seg = (key, opts) => el('div.seg', opts.map(([val, label]) => el('button' + (S.vOpts[key] === val ? '.on' : ''), { onclick: () => { S.vOpts[key] = val; this.visionHome(); } }, label)));
+    this.panel.replaceChildren(el('div.panel-head', el('button.link', { onclick: () => this.home() }, '⟵ Trainers'), el('h2', '👁 Vision')),
+      el('div.panel-scroll',
+        el('p.muted', 'A square name appears — tap it on the board as fast as you can. 30 seconds. Knowing squares instantly makes reading moves, notation and lessons much easier.'),
+        el('div.field', el('label', 'Mode'), seg('mode', [['find', 'Find the square'], ['name', 'Name the square']])),
+        el('div.field', el('label', 'Board side'), seg('side', [['white', '♔ White'], ['black', '♚ Black']])),
+        el('div.field', el('label', 'Help'), seg('coords', [[false, 'No coordinates'], [true, 'Show coordinates']])),
+        el('div.muted', `Best: ${v.bestFind || 0} (white) · ${v.bestFindB || 0} (black) · ${v.bestName || 0} (naming)`)),
+      el('div.panel-foot', el('button.btn.primary.big', { onclick: () => this.visionStart() }, '▶ Start')));
+    host.classList.toggle('no-coords', !S.vOpts.coords);
+  },
+  visionStart() {
+    const S = this.s; Object.assign(S, { score: 0, miss: 0, left: 30, target: null });
+    S.target = randSq();
+    S.prompt = el('div.vision-prompt'); S.clock = el('div.vision-clock', '30');
+    const host = this.stage.querySelector('.vision-host'); host.append(S.prompt);
+    if (S.vOpts.mode === 'name') {
+      S.answers = el('div.vision-answers');
+      this.panel.replaceChildren(el('div.panel-head', el('h2', 'Which square is lit?'), S.clock), el('div.panel-scroll', S.answers, el('div.muted', 'Tap the right name.')));
+    } else this.panel.replaceChildren(el('div.panel-head', el('h2', 'Tap the square'), S.clock), el('div.panel-scroll', el('div.muted', 'Find each square shown on the board.')));
+    this.visionNext(true);
+    S.timer = setInterval(() => { S.left--; S.clock.textContent = S.left; if (S.left <= 0) this.visionEnd(); }, 1000);
+  },
+  visionNext(first) {
+    const S = this.s; let t; do t = randSq(); while (t === S.target && !first); S.target = t;
+    if (S.vOpts.mode === 'name') {
+      S.prompt.textContent = ''; S.board.setHighlights({ [t]: 'hint' });
+      const opts = new Set([t]); while (opts.size < 4) opts.add(randSq());
+      S.answers.replaceChildren(...[...opts].sort(() => Math.random() - .5).map(o => el('button.btn.big', { onclick: () => this.visionAnswer(o) }, o)));
+    } else { S.prompt.textContent = t; S.prompt.classList.remove('fx-pop'); void S.prompt.offsetWidth; S.prompt.classList.add('fx-pop'); }
+  },
+  visionClick(sq) { const S = this.s; if (!S.timer || S.vOpts.mode !== 'find') return; this.visionAnswer(sq); },
+  visionAnswer(sq) {
+    const S = this.s; if (!S.timer) return;
+    if (sq === S.target) { S.score++; sfx('move'); S.board.setHighlights({ [sq]: 'good' }); }
+    else { S.miss++; sfx('illegal'); S.board.setHighlights({ [sq]: 'bad', [S.target]: 'good' }); }
+    setTimeout(() => S.board && S.board.setHighlights({}), 250);
+    this.visionNext();
+  },
+  visionEnd() {
+    const S = this.s; clearInterval(S.timer); S.timer = null;
+    const v = store.get('vision', {}); const k = S.vOpts.mode === 'name' ? 'bestName' : S.vOpts.side === 'white' ? 'bestFind' : 'bestFindB';
+    const best = S.score > (v[k] || 0); if (best) { v[k] = S.score; store.set('vision', v); }
+    if (best && S.score > 5) { confetti(80); resultBanner(`New best: ${S.score}!`, true); } else resultBanner(`${S.score} squares`, S.score >= 15);
+    if (S.score >= 20) unlock('vision20'); if (S.score >= 10) unlock('vision10');
+    S.prompt.textContent = '';
+    this.panel.replaceChildren(el('div.panel-head', el('h2', `⏱ ${S.score} correct`)),
+      el('div.panel-scroll', el('p', `${S.miss} misses · ${Math.round(S.score / Math.max(1, S.score + S.miss) * 100)}% accuracy`), el('p.muted', best ? '🏆 Personal best!' : `Best: ${v[k] || 0}`),
+        el('p.muted', S.score < 10 ? 'Tip: learn the long diagonals and the d/e files first — they anchor everything.' : S.score < 20 ? 'Nice! Try it from Black\'s side too.' : 'Excellent board sight!')),
+      el('div.panel-foot.actions', el('button.btn.primary', { onclick: () => this.visionStart() }, '↻ Again'), el('button.btn', { onclick: () => this.visionHome() }, 'Options')));
+  },
+
+  // ───────── Guess the Move ─────────
+  guessHome() {
+    this.reset(); const done = store.get('guess', {});
+    this.stage.append(el('div.trainer-hero', el('div.trainer-big', '🔮'), el('div.muted', 'Guess each move of a famous game. The engine scores how close you were.')));
+    this.panel.replaceChildren(el('div.panel-head', el('button.link', { onclick: () => this.home() }, '⟵ Trainers'), el('h2', '🔮 Guess the Move')),
+      el('div.panel-scroll', CLASSICS.map(g => el('div.op-row', { onclick: () => this.guessStart(g) },
+        el('span', done[g.id] ? '✅' : '○'), el('div.grow', el('b', g.title), el('div.muted.small', `${g.white} – ${g.black}, ${g.year} · you play ${g.side === 'w' ? 'White' : 'Black'}${done[g.id] ? ` · best ${done[g.id]} pts` : ''}`)), '›'))));
+  },
+  guessStart(g) {
+    this.reset(); const S = this.s;
+    const full = new Chess(); full.loadPgn(g.pgn); S.line = full.history({ verbose: true }); S.g = g; S.ply = 0; S.pts = 0; S.max = 0; S.log = [];
+    S.model = new GameModel();
+    this.stage.style.display = 'none';
+    S.gv = new GameView(this.layout, { getDests: () => S.waiting ? S.model.dests() : null, onMove: (f, t, p) => this.guessMove(f + t + (p || '')) });
+    this.layout.insertBefore(S.gv.root, this.panel);
+    S.gv.setOrientation(g.side === 'w' ? 'white' : 'black');
+    S.gv.setPlayers({ name: g.white }, { name: g.black });
+    S.status = el('div.pz-status', 'Your move: guess what was played'); S.score = el('b', '0 pts'); const listHost = el('div.list-host');
+    this.panel.replaceChildren(el('div.panel-head', el('button.link', { onclick: () => this.guessHome() }, '⟵ Games'), el('h2', g.title), S.score),
+      el('div.panel-scroll.grow', el('p.muted', g.about), S.status, listHost),
+      el('div.panel-foot.actions', el('button.btn', { onclick: () => this.guessReveal() }, '👀 Show move')));
+    S.list = new MoveList(listHost, {});
+    this.guessAdvance();
+  },
+  /** play the opponent's moves until it is the guesser's turn */
+  guessAdvance() {
+    const S = this.s; if (S.dead) return;
+    while (S.ply < S.line.length && S.line[S.ply].color !== S.g.side) { const m = S.line[S.ply++]; S.model.play(m.from + m.to + (m.promotion || '')); }
+    S.gv.show(S.model); S.list.render(S.model);
+    if (S.ply >= S.line.length) return this.guessEnd();
+    S.waiting = true; S.status.textContent = `Move ${Math.floor(S.ply / 2) + 1}: what did ${S.g.side === 'w' ? S.g.white : S.g.black} play?`;
+  },
+  async guessMove(uci) {
+    const S = this.s; if (!S.waiting) return; S.waiting = false;
+    const real = S.line[S.ply]; const realUci = real.from + real.to + (real.promotion || ''); const fen = S.model.fen;
+    let pts, note;
+    if (uci === realUci) { pts = 5; note = `✓ Exactly! ${real.san} was played.`; sfx('correct'); }
+    else {
+      // engine compares your move with the game move
+      S.status.textContent = 'Checking your move…';
+      try {
+        const e = engine('analysis'); const [a, b] = [await e.analyse(fen, { depth: 12, searchmoves: [uci] }), await e.analyse(fen, { depth: 12, searchmoves: [realUci] })];
+        const mine = lineCp(a.lines[0]), theirs = lineCp(b.lines[0]); const diff = theirs - mine;
+        pts = diff <= 20 ? 4 : diff <= 60 ? 3 : diff <= 150 ? 1 : 0;
+        note = pts >= 3 ? `Good move too! The game went ${real.san}.` : pts ? `Playable, but ${real.san} was stronger.` : `${real.san} was played — yours loses about ${(diff / 100).toFixed(1)} pawns.`;
+      } catch { pts = 0; note = `${real.san} was played.`; }
+      sfx(pts >= 3 ? 'correct' : 'wrong');
+    }
+    if (S.dead) return;
+    S.pts += pts; S.max += 5; S.score.textContent = `${S.pts} / ${S.max} pts`;
+    S.model.play(realUci); S.ply++; S.gv.show(S.model); S.list.render(S.model);
+    S.status.textContent = note; toast(`+${pts}`, pts >= 3 ? 'good' : '');
+    setTimeout(() => this.guessAdvance(), 900);
+  },
+  guessReveal() { const S = this.s; if (!S.waiting) return; S.waiting = false; const m = S.line[S.ply]; S.max += 5; S.score.textContent = `${S.pts} / ${S.max} pts`; S.model.play(m.from + m.to + (m.promotion || '')); S.ply++; S.status.textContent = `It was ${m.san}.`; setTimeout(() => this.guessAdvance(), 900); },
+  guessEnd() {
+    const S = this.s; const pct = Math.round(S.pts / Math.max(1, S.max) * 100); const done = store.get('guess', {});
+    if (S.pts > (done[S.g.id] || 0)) { done[S.g.id] = S.pts; store.set('guess', done); }
+    unlock('guess1'); if (pct >= 70) unlock('guess70');
+    resultBanner(`${pct}%`, pct >= 60); if (pct >= 60) confetti(70);
+    S.status.textContent = `Game over: ${S.g.result}. You scored ${S.pts} of ${S.max} (${pct}%). ${pct >= 80 ? 'You think like a master!' : pct >= 50 ? 'Solid instincts.' : 'Keep going — these games are hard!'}`;
+  },
+};

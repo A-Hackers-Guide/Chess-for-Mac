@@ -18,6 +18,7 @@ export default {
         el('div.set-row', el('div.grow', 'How different coaches sound', el('div.muted.small', 'Pushes every coach further from a normal voice')), el('input', { type: 'range', min: 1, max: 3, step: 0.1, value: store.get('voiceSpread', 1.8), oninput: e => store.set('voiceSpread', +e.target.value) })),
         el('div.set-row', el('div.grow', 'Cartoon voices', el('div.muted.small', "Uses the Mac's fun voices (Zarvox, Bubbles, Jester…)")), el('input', { type: 'checkbox', checked: store.get('cartoonVoices', false), onchange: e => store.set('cartoonVoices', e.target.checked) })),
         el('div.set-row', el('div.grow', 'Bot emotes on the board'), el('input', { type: 'checkbox', checked: store.get('botEmotes', true), onchange: e => store.set('botEmotes', e.target.checked) })),
+        window.__platform === 'ios' ? el('div.set-row', el('div.grow', '📳 Haptics', el('div.muted.small', 'A light tap on every move')), el('input', { type: 'checkbox', checked: store.get('haptics', true), onchange: e => store.set('haptics', e.target.checked) })) : '',
         el('div.set-row', el('div.grow', 'Animations & confetti'), el('input', { type: 'checkbox', checked: store.get('fx', true), onchange: e => store.set('fx', e.target.checked) }))),
       el('div.card', el('h3', '🖌 App look'),
         el('div.ui-grid', Object.entries(UI_THEMES).map(([k, t]) => el('div.ui-opt' + (s.uiTheme === k ? '.on' : ''), { onclick: () => { setSetting('uiTheme', k); this.draw(); } },

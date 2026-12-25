@@ -38,7 +38,14 @@ const SOUNDS = {
   tick: t => knock(t, 1400, 0.03, 0.15, 0.3),
 };
 
+// 📳 iPhone haptics: a tap for every board sound (native shell only)
+const HAPTIC = { move: 'light', capture: 'medium', castle: 'medium', promote: 'heavy', check: 'heavy', end: 'heavy', win: 'heavy', illegal: 'light', correct: 'medium', wrong: 'heavy' };
+function haptic(name) {
+  if (window.__platform !== 'ios' || store.get('haptics', true) === false || !HAPTIC[name]) return;
+  try { window.webkit.messageHandlers.native.postMessage({ cmd: 'haptic', style: HAPTIC[name], id: 0 }); } catch {}
+}
 export function play(name) {
+  haptic(name);
   if (store.get('settings', {}).sound === false) return;
   try { const f = SOUNDS[name]; if (f) f(ac().currentTime + 0.005); } catch {}
 }

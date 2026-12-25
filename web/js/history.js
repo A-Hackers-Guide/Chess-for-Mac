@@ -4,7 +4,7 @@ import { store, uid } from './util.js';
 export function saveGame(g) { // {pgn, white, black, result, mode, userColor, botId, accuracy?}
   const rec = { id: uid(), date: Date.now(), ...g };
   store.update('games', [], list => { list.unshift(rec); if (list.length > 500) list.length = 500; });
-  return rec;
+  recheck(); return rec;
 }
 export const games = () => store.get('games', []);
 export function updateGame(id, patch) { store.update('games', [], list => { const g = list.find(x => x.id === id); if (g) Object.assign(g, patch); }); }
@@ -15,13 +15,16 @@ export function rating(kind) { return store.get('ratings', {})[kind] ?? { bots: 
 export function setRating(kind, v) {
   store.update('ratings', {}, r => { r[kind] = v; });
   store.update('ratingHistory', {}, h => { (h[kind] = h[kind] || []).push([Date.now(), v]); if (h[kind].length > 1000) h[kind].shift(); });
+  recheck();
 }
+const recheck = () => import('./achievements.js').then(m => m.checkAll()).catch(() => {});
 export const ratingHistory = kind => store.get('ratingHistory', {})[kind] || [];
 
 /** daily activity for streaks / goals */
 export function logActivity(kind, n = 1) {
   const day = new Date().toISOString().slice(0, 10);
   store.update('activity', {}, a => { a[day] = a[day] || {}; a[day][kind] = (a[day][kind] || 0) + n; });
+  recheck();
 }
 export function streakDays() {
   const a = store.get('activity', {}); let n = 0; const d = new Date();

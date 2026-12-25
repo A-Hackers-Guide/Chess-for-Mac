@@ -487,3 +487,19 @@ html.ios #main { height: calc(100vh - env(safe-area-inset-top)); }
 @media (max-width: 760px) { .modal-wrap { z-index: 1000; } .modal { min-width: 0 !important; overflow-y: auto; padding: 16px; } }
 @media (max-width: 760px) { .more-sheet { bottom: calc(62px + env(safe-area-inset-bottom)); } .more-panel { padding-bottom: 16px; } }
 @media (max-width: 760px) { .stage { position: relative; } .board-wrap { position: relative; } .board-pick { position: absolute !important; right: 2px; bottom: 6px; z-index: 5; width: 34px; height: 34px; padding: 0; opacity: .85; } }
+/* 🏆 achievements + trainers */
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.ach { background: var(--card); border-radius: var(--radius); padding: 12px; text-align: center; opacity: .55; filter: grayscale(.8); transition: transform .15s; }
+.ach.on { opacity: 1; filter: none; box-shadow: inset 0 0 0 2px var(--green); } .ach.on:hover { transform: translateY(-2px) scale(1.02); }
+.ach-ic { font-size: 34px; margin-bottom: 4px; } .ach-date { font-size: 10px; color: var(--green); margin-top: 4px; }
+.ach-ring { width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; background: conic-gradient(var(--green) calc(var(--p) * 1%), var(--line) 0); position: relative; }
+.ach-ring::before { content: ''; position: absolute; inset: 8px; border-radius: 50%; background: var(--bg); } .ach-ring span { position: relative; }
+.trainer-hero { text-align: center; padding: 30px; } .trainer-big { font-size: 110px; filter: drop-shadow(0 8px 20px #0006); animation: face-idle 4s ease-in-out infinite; }
+.big-ic { font-size: 30px; width: 44px; text-align: center; }
+.vision-host { position: relative; width: min(var(--board), 92vw, 70vh); --board: min(560px, 92vw, 70vh); }
+.vision-host .board { width: var(--board); height: var(--board); }
+.vision-host.no-coords .coord { display: none; }
+.vision-prompt { position: absolute; inset: 0; display: grid; place-items: center; font-size: calc(var(--board) / 3.2); font-weight: 900; color: #fff; text-shadow: 0 0 4px #000, 0 4px 18px #000c; pointer-events: none; z-index: 20; }
+.vision-clock { font-size: 26px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.vision-answers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; } .vision-answers .btn { font-size: 22px; padding: 14px; }
+@media (max-width: 760px) { .vision-host { --board: min(92vw, 52vh); } .trainer-big { font-size: 70px; } .trainer-hero { padding: 10px; } }

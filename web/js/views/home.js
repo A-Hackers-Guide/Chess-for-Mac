@@ -31,6 +31,8 @@ export default {
         tile('🎓', 'Lessons', 'Step-by-step courses', () => go('learn')),
         tile('📖', 'Openings', 'Explorer & trainer', () => go('openings')),
         tile('♔', 'Endgames', 'Drills vs Stockfish', () => go('endgames')),
+        tile('🎯', 'Trainers', 'Vision · Guess the Move', () => go('trainers')),
+        tile('🏆', 'Achievements', 'Badges you\'ve earned', () => go('awards')),
         tile('🔬', 'Analysis', 'Free board + engine', () => go('analysis')),
         tile('🌐', 'Chess.com', user || 'Link account', () => go('chesscom')),
         tile('🧒', 'ChessKid', 'Play & review', () => go('chesskid'))),

@@ -8,9 +8,10 @@ const VIEWS = {
   learn: () => import('./views/learn.js'), openings: () => import('./views/openings.js'), endgames: () => import('./views/endgames.js'), free: () => import('./views/free.js'), slides: () => import('./views/slides.js'), engines: () => import('./views/engines.js'),
   analysis: () => import('./views/analysis.js'), review: () => import('./views/review.js'), history: () => import('./views/history.js'),
   chesscom: () => import('./views/chesscom.js'), chesskid: () => import('./views/chesskid.js'), settings: () => import('./views/settings.js'),
+  trainers: () => import('./views/trainers.js'), awards: () => import('./views/awards.js'),
 };
 const NAV = [
-  ['home', '⌂', 'Home'], ['play', '♟', 'Play'], ['puzzles', '🧩', 'Puzzles'], ['learn', '🎓', 'Learn'], ['openings', '📖', 'Openings'], ['endgames', '♔', 'Endgames'], ['free', '🧪', 'Free'], ['slides', '🎬', 'Slideshow'],
+  ['home', '⌂', 'Home'], ['play', '♟', 'Play'], ['puzzles', '🧩', 'Puzzles'], ['learn', '🎓', 'Learn'], ['openings', '📖', 'Openings'], ['endgames', '♔', 'Endgames'], ['trainers', '🎯', 'Trainers'], ['awards', '🏆', 'Achievements'], ['free', '🧪', 'Free'], ['slides', '🎬', 'Slideshow'],
   null, ['analysis', '🔬', 'Analysis'], ['engines', '⚙️', 'Engines'], ['review', '🔍', 'Review'], ['history', '📜', 'My games'],
   null, ['chesscom', '🌐', 'Chess.com'], ['chesskid', '🧒', 'ChessKid'],
 ];

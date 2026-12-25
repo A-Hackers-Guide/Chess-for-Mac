@@ -270,6 +270,7 @@ export default {
       if (j && S.model.moves.length <= 24 && isBookMove(S.model.sans, S.model.moves.length - 1) && !['blunder', 'mistake'].includes(j.cls)) { j.cls = 'book'; j.reasons = [openingFor(S.model.sans)?.name || 'Known opening theory', ...j.reasons].slice(0, 3); }
       if (j) {
         S.marks[S.model.moves.length - 1] = j.cls;
+        if (j.cls === 'brilliant') import('../achievements.js').then(a => a.unlock('brilliant'));
         this.reactTo({ brilliant: 'starstruck', great: 'fire', best: 'thumbs', excellent: 'clap', good: 'nod', book: 'cool', inaccuracy: 'shrug', mistake: 'sweat', miss: 'facepalm', blunder: Math.random() < .5 ? 'scared' : 'facepalm' }[j.cls], { brilliant: '🤩', great: '🔥', blunder: Math.random() < .5 ? '😱' : '😬', miss: '🙈' }[j.cls]);
         S.judgeEl.replaceChildren(judgeCard(j, m.san, () => openExplainer({ fen: fenBefore, played: m.uci, title: m.san, orientation: S.gv.orientation })));
         if (['mistake', 'blunder', 'miss'].includes(j.cls)) addMistake({ fen: fenBefore, best: j.best.pv.slice(0, 3), played: m.uci, cls: j.cls, source: 'game vs ' + (S.bot?.name || 'friend') });
