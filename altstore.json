@@ -1,0 +1,43 @@
+{
+  "name": "Chess",
+  "identifier": "local.chesstrainer.source",
+  "subtitle": "Chess trainer for iPhone & iPad",
+  "description": "A chess trainer: play bots and coaches, puzzles, lessons, openings, endgames, game review and trainers \u2014 all offline with Stockfish.",
+  "iconURL": "https://raw.githubusercontent.com/A-Hackers-Guide/Chess-for-Mac/main/altstore/icon.png",
+  "tintColor": "81b64c",
+  "website": "https://github.com/A-Hackers-Guide/Chess-for-Mac",
+  "apps": [
+    {
+      "name": "Chess",
+      "bundleIdentifier": "local.chesstrainer.ios",
+      "developerName": "A-Hackers-Guide",
+      "subtitle": "Play, review and train offline",
+      "localizedDescription": "A chess trainer: play bots and coaches, puzzles, lessons, openings, endgames, game review and trainers \u2014 all offline with Stockfish.",
+      "iconURL": "https://raw.githubusercontent.com/A-Hackers-Guide/Chess-for-Mac/main/altstore/icon.png",
+      "tintColor": "81b64c",
+      "category": "games",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "1.8.0",
+          "buildVersion": "1.8.0",
+          "date": "2026-12-25T12:57:44Z",
+          "localizedDescription": "Auto-updates, SideHub/AltStore install, menu & text size, iPhone layout fixes.",
+          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.8.0/Chess.ipa",
+          "size": 15658526,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
+      "version": "1.8.0",
+      "versionDate": "2026-12-25T12:57:44Z",
+      "versionDescription": "Auto-updates, SideHub/AltStore install, menu & text size, iPhone layout fixes.",
+      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.8.0/Chess.ipa",
+      "size": 15658526
+    }
+  ],
+  "news": []
+}
