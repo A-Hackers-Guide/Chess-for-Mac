@@ -23,7 +23,8 @@ export async function go(id, params = {}) {
   try { current && current.unmount && current.unmount(); } catch (e) { console.error(e); }
   const main = $('#main'); main.replaceChildren();
   current = mod; currentId = id; store.set('lastView', ['play', 'review'].includes(id) ? id : id);
-  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('on', n.dataset.id === id));
+  document.querySelectorAll('.nav-item, .tab').forEach(n => n.classList.toggle('on', n.dataset.id === id || (n.dataset.id === 'more' && !TABS.includes(id))));
+  document.querySelector('.more-sheet')?.remove();
   if (recLoaded) import('./recorder.js').then(m => m.onRoute(id));
   try { await mod.mount(main, params); } catch (e) { console.error(e); main.append(el('div.pad.bad', 'Something went wrong: ' + e.message)); }
 }
@@ -36,6 +37,20 @@ function sidebar() {
     el('div.nav-item', { 'data-id': 'settings', onclick: () => go('settings') }, el('span.nav-icon', '⚙'), el('span.nav-label', 'Settings')),
     el('div.nav-item.collapse', { onclick: () => { document.body.classList.toggle('nav-small'); store.set('navSmall', document.body.classList.contains('nav-small')); } }, el('span.nav-icon', '⇤'), el('span.nav-label', 'Collapse')));
   return nav;
+}
+
+// ---------- phone layout: bottom tab bar + "More" sheet ----------
+const TABS = ['home', 'play', 'puzzles', 'learn'];
+function tabbar() {
+  const tab = (id, ic, label, fn) => el('button.tab', { 'data-id': id, onclick: fn || (() => go(id)) }, el('span.tab-icon', ic), el('span.tab-label', label));
+  return el('nav#tabbar', ...TABS.map(id => { const n = NAV.find(x => x && x[0] === id); return tab(id, n[1], n[2]); }), tab('more', '☰', 'More', openMore));
+}
+function openMore() {
+  if (document.querySelector('.more-sheet')) { document.querySelector('.more-sheet').remove(); return; }
+  const items = [...NAV.filter(n => n && !TABS.includes(n[0])), ['settings', '⚙', 'Settings']].filter(n => !(window.__platform === 'ios' && n[0] === 'slides'));
+  const sheet = el('div.more-sheet', { onclick: e => { if (e.target === sheet) sheet.remove(); } },
+    el('div.more-panel', el('div.more-grip'), el('div.more-grid', items.map(([id, ic, label]) => el('button.more-item' + (currentId === id ? '.on' : ''), { onclick: () => { sheet.remove(); go(id); } }, el('span.more-icon', ic), el('span', label))))));
+  document.body.append(sheet);
 }
 
 // ---------- chess.com / ChessKid windows ----------
@@ -91,6 +106,7 @@ window.__fromNative = msg => {
 // ---------- boot ----------
 applyTheme();
 if (store.get('navSmall', false)) document.body.classList.add('nav-small');
-document.body.append(sidebar(), el('main#main'));
+document.body.append(sidebar(), el('main#main'), tabbar());
+if (window.__platform === 'ios') document.documentElement.classList.add('ios');
 go('home');
 window.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && /^[1-9]$/.test(e.key)) { const ids = NAV.filter(Boolean).map(n => n[0]); const id = ids[+e.key - 1]; if (id) { e.preventDefault(); go(id); } } });

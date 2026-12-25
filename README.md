@@ -16,9 +16,13 @@ A free, ad-free, offline chess trainer for macOS, in the spirit of the big chess
 ## Install
 Download `Chess.app.zip` from [Releases](../../releases), unzip it and move it to Applications. The app is ad-hoc signed, so the first time, **right-click → Open**.
 
+## iPhone & iPad
+Download `Chess.ipa` from [Releases](../../releases) and install it with a sideloading tool such as **SideStore**, **AltStore** or **LiveContainer**. These tools sign the app with your own Apple ID; the IPA itself is unsigned. You get the same app with a phone layout: bottom tabs, a full-width board and haptics. On iOS the built-in Stockfish 19 does all the analysis, because native engines are Mac-only.
+
 ## Build from source
 ```bash
 ./build.sh              # builds and installs Chess.app
+./build-ios.sh          # builds build/ios/Chess.ipa  (./build-ios.sh sim → simulator build)
 engines/build-engines.sh   # optional: builds native engines (Stockfish 7–19, Lc0, Maia, …)
 ```
 You need Xcode command-line tools. Engine builds also need git, make and clang.
