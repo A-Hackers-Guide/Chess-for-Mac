@@ -9,6 +9,23 @@ const pic = (code, emoji) => store.get('settings', {}).menuIcons === 'emoji' ? e
 
 export default {
   id: 'home', title: 'Home', icon: '⌂',
+  /** 📅 This week: activity per day plus wins / puzzles / accuracy */
+  weekCard() {
+    const act = store.get('activity', {}); const days = []; const d = new Date(); d.setDate(d.getDate() - 6);
+    for (let i = 0; i < 7; i++) { const k = d.toISOString().slice(0, 10); const a = act[k] || {}; days.push([d.toLocaleDateString(undefined, { weekday: 'narrow' }), Object.values(a).reduce((x, y) => x + y, 0), k]); d.setDate(d.getDate() + 1); }
+    const since = Date.now() - 7 * 864e5; const wk = games().filter(g => g.date >= since && g.userColor);
+    const won = wk.filter(g => g.result !== '1/2-1/2' && (g.result === '1-0') === (g.userColor === 'w')).length;
+    const accs = wk.map(g => g.accuracy && (g.userColor === 'b' ? g.accuracy.b : g.accuracy.w)).filter(x => x != null);
+    const pz = days.reduce((n, [, , k]) => n + ((act[k] || {}).puzzles || 0), 0);
+    const max = Math.max(1, ...days.map(x => x[1]));
+    if (!days.some(x => x[1]) && !wk.length) return '';
+    return el('div.card.week-card', el('h3', '📅 This week'),
+      el('div.week-row',
+        el('div.week-bars', days.map(([lbl, n]) => el('div.wb', el('div.wb-bar' + (n ? '.on' : ''), { style: { height: Math.max(4, n / max * 52) + 'px' }, title: n + ' activities' }), el('div.wb-l', lbl)))),
+        el('div.week-stats',
+          el('div', el('b', wk.length), el('span.muted.small', ' games')), el('div', el('b', won), el('span.muted.small', ' wins')),
+          el('div', el('b', pz), el('span.muted.small', ' puzzles')), accs.length ? el('div', el('b', Math.round(accs.reduce((a, b) => a + b, 0) / accs.length) + '%'), el('span.muted.small', ' avg accuracy')) : '')));
+  },
   mount(main) {
     const t = today(); const recent = games().slice(0, 6); const mist = mistakes().filter(m => !m.solved).length;
     const goals = [['puzzles', '🧩 Solve 5 puzzles', 5], ['games', '♟ Play 1 game', 1], ['lessons', '🎓 Finish 1 lesson', 1]];
@@ -40,6 +57,7 @@ export default {
         tile('🔬', 'Analysis', 'Free board + engine', () => go('analysis')),
         tile('🌐', 'Chess.com', user || 'Link account', () => go('chesscom')),
         tile('🧒', 'ChessKid', 'Play & review', () => go('chesskid'))),
+      this.weekCard(),
       el('div.home-cols',
         el('div.card', el('h3', '🎯 Today\'s goals'), ...goals.map(([k, label, n]) => { const v = Math.min(n, t[k] || 0); return el('div.goal' + (v >= n ? '.done' : ''), el('span', v >= n ? '✅' : '⬜'), el('span.grow', label), el('span.muted', `${v}/${n}`)); }),
           tips.length ? el('h3', '💡 Suggested next') : '', ...tips.map(([i, text, fn]) => el('div.tip', { onclick: fn }, el('span', i), el('span', text)))),

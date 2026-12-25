@@ -50,7 +50,7 @@ export default {
     });
     gv.onBoardPick = (k, sc) => { S.gameBoard = sc === 'game' ? k : null; };
     const panel = S.panel = el('div.panel'); layout.append(panel);
-    S.unkeys = bindKeys(model, () => this.refresh(false), { f: () => gv.flip(), h: () => this.hint() });
+    S.unkeys = bindKeys(model, () => this.refresh(false), { f: () => gv.flip(), h: () => this.hint(), z: () => this.zen(), Escape: () => this.zen(false) });
     if (params.pgn) { // continue from a position (e.g. "play from here")
       try { const g = GameModel.fromPgn(params.pgn); model.reset(g.startFen); g.moves.forEach(m => model.play(m.san)); } catch {}
     }
@@ -59,12 +59,18 @@ export default {
     gv.show(model, { animate: false });
     if (params.autostart) this.start();
   },
+  zen(on) {
+    const S = this.s; const z = on ?? !document.body.classList.contains('zen'); document.body.classList.toggle('zen', z);
+    S.zenExit?.remove(); S.zenExit = null;
+    if (z) { S.zenExit = el('button.btn.zen-exit', { onclick: () => this.zen(false) }, '✕ Exit zen'); document.body.append(S.zenExit); toast('🧘 Zen mode: just you and the board'); }
+    setTimeout(() => S.gv?.fit?.(), 50);
+  },
   peekBtn(on) {
     const S = this.s; S.peek?.remove(); S.peek = null; if (!on) return;
     S.peek = el('button.btn.small.peek-btn', { title: 'Peek at the pieces (hold)', onpointerdown: () => S.gv.root.classList.add('peeking'), onpointerup: () => S.gv.root.classList.remove('peeking'), onpointerleave: () => S.gv.root.classList.remove('peeking') }, '👁');
     S.gv.root.querySelector('.board-wrap').append(S.peek);
   },
-  unmount() { const S = this.s; clearInterval(S.timer); S.unkeys && S.unkeys(); S.gv.destroy(); engine('coach').stop(); engine('bot').stop(); S.dead = true; stopSpeaking(); stopClip(); },
+  unmount() { const S = this.s; this.zen(false); clearInterval(S.timer); S.unkeys && S.unkeys(); S.gv.destroy(); engine('coach').stop(); engine('bot').stop(); S.dead = true; stopSpeaking(); stopClip(); },
 
   isUserTurn() { const S = this.s; return S.cfg.mode === 'local' || S.model.turn === S.cfg.color; },
 
@@ -173,6 +179,7 @@ export default {
         cfg.takebacks ? el('button.btn', { onclick: () => this.takeback(), title: 'Take back' }, '↶ Undo') : '',
         cfg.takebacks ? el('button.btn', { onclick: () => this.hint(), title: 'Hint (H)' }, '💡 Hint') : '',
         el('button.btn', { onclick: () => S.gv.flip(), title: 'Flip (F)' }, '⇅'),
+        el('button.btn', { onclick: () => this.zen(), title: 'Zen mode (Z): just the board' }, '🧘'),
         el('button.btn', { onclick: () => this.offerDraw() }, '½ Draw'),
         el('button.btn.danger', { onclick: () => this.resign() }, '🏳 Resign')));
     S.coach = new Coach(coachHost, S.gv, { onPlay: uci => this.isUserTurn() && S.model.atEnd && this.userMove(uci) });
