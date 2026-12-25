@@ -19,12 +19,12 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "1.8.1",
-          "buildVersion": "1.8.1",
-          "date": "2026-12-25T13:04:55Z",
-          "localizedDescription": "No tap delay on menus; iPhone wording fixes.",
-          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.8.1/Chess.ipa",
-          "size": 15658620,
+          "version": "1.9.0",
+          "buildVersion": "1.9.0",
+          "date": "2026-12-25T13:13:20Z",
+          "localizedDescription": "Liquid Glass looks, daily-puzzle and streak reminders, richer haptics and Home Screen quick actions.",
+          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.0/Chess.ipa",
+          "size": 15671968,
           "minOSVersion": "17.0"
         }
       ],
@@ -32,11 +32,11 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "1.8.1",
-      "versionDate": "2026-12-25T13:04:55Z",
-      "versionDescription": "No tap delay on menus; iPhone wording fixes.",
-      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.8.1/Chess.ipa",
-      "size": 15658620
+      "version": "1.9.0",
+      "versionDate": "2026-12-25T13:13:20Z",
+      "versionDescription": "Liquid Glass looks, daily-puzzle and streak reminders, richer haptics and Home Screen quick actions.",
+      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.0/Chess.ipa",
+      "size": 15671968
     }
   ],
   "news": []
