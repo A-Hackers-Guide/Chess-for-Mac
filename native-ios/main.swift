@@ -9,6 +9,14 @@ import UniformTypeIdentifiers
 import CryptoKit
 import UserNotifications
 
+// App Store edition: built with `-D STORE` (./build.sh store, ./build-ios.sh store). It leaves out everything
+// App Review doesn't allow: self-updating, links to other app stores, add-on engine programs, page-reading sync.
+#if STORE
+let storeEdition = true
+#else
+let storeEdition = false
+#endif
+
 let resDir = Bundle.main.resourceURL!.appendingPathComponent("web")
 let supportDir: URL = {
     let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Chess")
@@ -37,6 +45,7 @@ func safeRel(_ p: String) -> Bool { !p.isEmpty && !p.hasPrefix("/") && !p.split(
 struct LiveWeb { let dir: URL; let version: String; let files: [String: String]; let deleted: Set<String> }
 var liveWeb: LiveWeb? = nil
 func loadLiveWeb() {
+    if storeEdition { return }   // App Store: content only changes through App Store updates
     let fm = FileManager.default
     var keep: String? = nil
     if let a = readJSON(updRoot.appendingPathComponent("active.json")), let name = a["dir"] as? String, let v = a["version"] as? String,
@@ -57,6 +66,7 @@ final class WebUpdater {
     func info() -> [String: Any] { ["type": "update", "platform": "ios", "current": current, "app": appVersion, "latest": latest ?? NSNull(), "state": state, "auto": autoOn, "notes": notes, "installable": true] }
     func push() { DispatchQueue.main.async { self.vc?.sendToApp(self.info()) } }
     func check(manual: Bool) {
+        if storeEdition { return }
         if ["checking", "downloading", "ready"].contains(state) { return push() }
         lastCheck = Date(); state = "checking"; if manual { push() }
         Task {
@@ -155,7 +165,7 @@ final class Store {
             guard let kd = try? JSONSerialization.data(withJSONObject: [k]), let ks = String(data: kd, encoding: .utf8) else { return nil }
             return "\(ks.dropFirst().dropLast()): \(v)"
         }
-        return "window.__nativeStore = {\(parts.joined(separator: ","))}; window.__platform = 'ios';"
+        return "window.__nativeStore = {\(parts.joined(separator: ","))}; window.__platform = 'ios';" + (storeEdition ? " window.__store = true;" : "")
     }
 }
 let store = Store()
@@ -221,6 +231,9 @@ final class ChessVC: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
             av.popoverPresentationController?.sourceView = view; av.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
             av.completionWithItemsHandler = { _, done, _, _ in self.reply(id, true, done ? name : nil) }
             present(av, animated: true)
+        case "openURL":
+            // only this project's own pages (privacy policy, source code)
+            if let u = URL(string: m["url"] as? String ?? ""), u.scheme == "https", u.host == "github.com", u.path.hasPrefix("/\(releaseRepo)") { present(SFSafariViewController(url: u), animated: true); reply(id, true, nil) } else { reply(id, false, "Link not allowed") }
         case "shareText":
             // plain-text share menu: Messages, Notes, Mail, ChatGPT/Claude/Gemini apps, Copy…
             let text = m["text"] as? String ?? ""
@@ -291,6 +304,10 @@ final class ChessVC: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
     /// New IPA: SideHub installs it straight from the release; AltStore/SideStore get the Chess source
     /// (they then update it themselves); otherwise the GitHub release page opens.
     func installApp() -> String {
+        #if STORE
+        if let u = URL(string: "itms-apps://apps.apple.com/app/") { UIApplication.shared.open(u) }   // App Store updates the app
+        return "appstore"
+        #else
         let ipa = "https://github.com/\(releaseRepo)/releases/latest/download/Chess.ipa"
         let source = "https://raw.githubusercontent.com/\(releaseRepo)/main/altstore.json"
         let enc = { (s: String) in s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s }
@@ -298,6 +315,7 @@ final class ChessVC: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
         for (name, link) in options { if let u = URL(string: link), let probe = URL(string: name + "://"), UIApplication.shared.canOpenURL(probe) { UIApplication.shared.open(u); return name } }
         present(SFSafariViewController(url: URL(string: "https://github.com/\(releaseRepo)/releases/latest")!), animated: true)
         return "github"
+        #endif
     }
     func documentPicker(_ c: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let id = pendingOpen else { return }; pendingOpen = nil

@@ -669,3 +669,5 @@ html.ui-liquid.ui-light :is(.panel-foot, .panel-head) { background-color: #fffff
   .share-chip .small { font-size: 11px; line-height: 1.25; }
   .modal.share-ai { gap: 8px; }
 }
+/* phone: page titles get their own row so header buttons never cover them */
+@media (max-width: 600px) { .view.page > .row.wrap > h1.grow { flex: 1 1 100%; } }

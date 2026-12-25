@@ -1,5 +1,5 @@
 // 📜 My games: every game (this app + chess.com live + chess.com bots + imported), Analyze all → True Elo, category ratings, study plan.
-import { el, store, download, toast, modal, isNative, native } from '../util.js';
+import { el, store, download, toast, modal, isNative, isStore, native } from '../util.js';
 import { go } from '../app.js';
 import { allGames, SOURCES, TCS, syncChessCom, syncBotGames, importPgnText, deleteGame, ccUser } from '../gamesdb.js';
 import { analyzeAll, onJob, jobState, pauseJob, stopJob, trueElo, computeRatings, analysisOf, CAT_NAMES, matchLevel } from '../analyzeall.js';
@@ -26,7 +26,7 @@ export default {
     this.root.replaceChildren(
       el('div.row.wrap', el('h1.grow', '📜 My games'),
         el('button.btn', { onclick: () => this.syncCC() }, '🔄 Sync chess.com games'),
-        el('button.btn', { onclick: () => this.syncBots() }, '🤖 Sync chess.com bot games'),
+        isStore ? '' : el('button.btn', { onclick: () => this.syncBots() }, '🤖 Sync chess.com bot games'),
         el('button.btn', { onclick: () => this.importDialog() }, '📥 Import PGN'),
         el('button.btn.primary', { onclick: () => shareWithAI(this.filtered()) }, '🤖 Share with AI'),
         el('button.btn.small', { onclick: () => download('my-games.pgn', allGames().map(g => g.pgn).join('\n\n')) }, '⤓ Export all')),

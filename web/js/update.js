@@ -7,6 +7,7 @@ let info = null, bar = null, tick = null, manual = false;
 export const updateInfo = () => info;
 
 export function onUpdate(msg) {
+  if (window.__store) return;   // App Store edition: updates come from the App Store
   info = msg; window.dispatchEvent(new CustomEvent('update-info', { detail: msg }));
   if (msg.state === 'ready') return showReady();
   if (msg.state === 'app-needed') return show(`📲 Chess ${msg.latest} needs a fresh install of the app.`, [['Update app', () => { close(); native('installApp').catch(() => {}); }], ['Later', close]]);

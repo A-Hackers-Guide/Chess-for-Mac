@@ -34,6 +34,8 @@ export function md(s) {
 // ---------- native bridge (Swift host) with browser fallbacks ----------
 const pending = new Map(); let nextId = 1;
 export const isNative = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native);
+/** App Store edition: no self-updating, no other-store links, no add-on engines or page-reading sync */
+export const isStore = !!window.__store;
 window.__nativeReply = (id, ok, data) => { const p = pending.get(id); if (!p) return; pending.delete(id); ok ? p.res(data) : p.rej(new Error(data)); };
 export function native(cmd, args = {}) {
   if (!isNative) return Promise.reject(new Error('native unavailable'));

@@ -1,5 +1,5 @@
 // Settings.
-import { el, store, toast, modal, isNative, native } from '../util.js';
+import { el, store, toast, modal, isNative, isStore, native } from '../util.js';
 import { checkNow, updateInfo } from '../update.js';
 import { notifyPrefs, notifyOn, enableNotifications, setNotifyPref } from '../notify.js';
 import { settings, setSetting, BOARD_THEMES, PIECE_SETS } from '../settings.js';
@@ -33,7 +33,7 @@ export default {
       el('div.set-row', el('div.grow', el('div', 'Version'), this.uStatus), el('button.btn', { onclick: () => checkNow() }, 'Check now')),
       el('label.set-row', el('div.grow', el('div', 'Update automatically'), el('div.muted.small', window.__platform === 'ios' ? 'Checks when the app opens and downloads new features by itself. Big changes still need a new IPA.' : 'Checks when the app opens, downloads the new version and restarts into it.')),
         el('input', { type: 'checkbox', checked: store.get('autoUpdate', true) !== false, onchange: e => store.set('autoUpdate', e.target.checked) })),
-      window.__platform === 'ios' ? el('div.set-row', el('div.grow', el('div', '📲 Install the latest app'), el('div.muted.small', 'Opens SideHub to install it. Without SideHub: adds the Chess source to AltStore or SideStore, or opens GitHub.')), el('button.btn', { onclick: () => native('installApp').then(w => w && toast({ sidehub: 'Opening SideHub…', altstore: 'Adding the Chess source to AltStore…', sidestore: 'Adding the Chess source to SideStore…', github: 'Opening GitHub…' }[w] || '')).catch(() => {}) }, 'Install')) : '');
+      window.__platform === 'ios' ? el('div.set-row', el('div.grow', el('div', '📲 Install the latest app'), el('div.muted.small', 'Opens your installer app to get the newest version, or the download page if none is found.')), el('button.btn', { onclick: () => native('installApp').then(w => w && toast(w === 'github' ? 'Opening the download page…' : 'Opening your installer app…')).catch(() => {}) }, 'Install')) : '');
     this.paintUpdate(); return c;
   },
   paintUpdate() {
@@ -75,14 +75,20 @@ export default {
       el('div.card', el('h3', 'Coach & analysis'), tog('coachLive', 'Live coach on by default', 'Shows 3 good / 3 middling / 3 bad moves on your turn (bots and analysis only)'), tog('coachArrows', 'Coach arrows on board'), tog('coachShowBad', 'Show bad moves'), tog('showEvalBar', 'Eval bar'),
         num('coachDepth', 'Coach depth', 8, 18, 1, 'Higher is stronger but slower'), num('reviewDepth', 'Game Review depth', 10, 20, 1, '14 is fast and accurate; 18+ is slower')),
       isNative ? this.notifyCard() : '',
-      isNative ? this.updateCard() : '',
+      isNative && !isStore ? this.updateCard() : '',
       el('div.card', el('h3', 'Data'),
         el('div.row', el('button.btn', { onclick: () => { const blob = JSON.stringify(Object.fromEntries(['games', 'ratings', 'ratingHistory', 'mistakes', 'lessonsDone', 'openingProgress', 'repertoire', 'endgameProgress', 'best', 'activity', 'settings'].map(k => [k, store.get(k, null)]))); import('../util.js').then(u => u.download('chess-backup.json', blob)); } }, '⤓ Back up my progress'),
           el('button.btn.danger', { onclick: async () => { if (await modal('Reset all progress?', 'This deletes your games, ratings and progress. It cannot be undone.', [{ label: 'Cancel' }, { label: 'Reset everything', primary: true, value: 1 }])) { ['games', 'ratings', 'ratingHistory', 'mistakes', 'lessonsDone', 'openingProgress', 'repertoire', 'endgameProgress', 'best', 'activity', 'seenPuzzles'].forEach(k => store.set(k, null)); toast('Progress reset'); } } }, 'Reset progress'))),
-      el('div.card.muted.small', el('p', 'Engine: Stockfish 19 (GPLv3) via stockfish.js. Pieces: Colin M.L. Burnett (CC BY-SA 3.0 / GPL). Chess logic: chess.js (BSD-2).'),
-        el('p', 'Fair play: the coach and engine never run on live chess.com or ChessKid games. Review those after they finish.')));
+      el('div.card.small', el('h3', '🔒 About & privacy'),
+        el('p.muted', 'Privacy: everything you do here stays on this device. The app has no account, no ads, no tracking and no analytics. It only goes online when you ask it to: fetching your public chess.com games, an AI player you set up with your own key (only the board and moves are sent, after you agree), or reminders scheduled on this device.'),
+        el('p.muted', 'Engine: Stockfish 19 (GPLv3) via stockfish.js. Pieces: Colin M.L. Burnett (CC BY-SA 3.0 / GPL). Chess logic: chess.js (BSD-2). Puzzle and move data: Lichess open database (CC0).'),
+        el('p.muted', 'Fair play: the coach and engine never run on live chess.com or ChessKid games. Review those after they finish.'),
+        el('div.row.wrap', el('button.btn.small', { onclick: () => openLink('https://github.com/A-Hackers-Guide/Chess-for-Mac/blob/main/PRIVACY.md') }, 'Privacy policy'),
+          el('button.btn.small', { onclick: () => openLink('https://github.com/A-Hackers-Guide/Chess-for-Mac') }, 'Source code (GPLv3)'))));
     this.main.append(this.root);
     if (keep) { this.root.style.animation = 'none'; this.root.scrollTop = keep[0]; this.main.scrollTop = keep[1]; document.scrollingElement.scrollTop = keep[2]; }
   },
   unmount() { window.removeEventListener('update-info', this._u); this.root.remove(); },
 };
+
+function openLink(url) { if (isNative) native('openURL', { url }).catch(() => window.open(url, '_blank')); else window.open(url, '_blank'); }

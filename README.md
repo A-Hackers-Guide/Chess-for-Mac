@@ -25,6 +25,10 @@ Download `Chess.ipa` from [Releases](../../releases) and install it with a sidel
 
 **AltStore / SideStore source:** add `https://raw.githubusercontent.com/A-Hackers-Guide/Chess-for-Mac/main/altstore.json` under Sources, and the store keeps Chess updated.
 
+## App Store edition
+
+`./build-ios.sh store` and `./build.sh store` make an App Store edition: no self-updating, no other-store links, no add-on engines, Mac sandboxed. See [store/README.md](store/README.md) and the [privacy policy](PRIVACY.md).
+
 ## Updates
 Both apps check for updates every time they open (Settings › ⬆️ Updates turns this off).
 - **Mac:** the new version downloads by itself. From the Home screen the app restarts into it after a 10-second countdown; anywhere else it installs when you quit.

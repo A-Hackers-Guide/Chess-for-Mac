@@ -2,15 +2,25 @@
 # Builds Chess for iPhone/iPad.
 #   ./build-ios.sh          → build/ios/Chess.ipa (unsigned; sign/sideload with SideStore, AltStore, LiveContainer…)
 #   ./build-ios.sh sim      → simulator build at build/ios-sim/Chess.app
+#   ./build-ios.sh store    → App Store edition: build/store-ios/Chess.ipa (no self-update, no other-store links).
+#                             Set IOS_SIGN_ID="Apple Distribution: …" and put store/embedded.mobileprovision in place to sign it.
+#   ./build-ios.sh storesim → App Store edition for the simulator: build/store-ios-sim/Chess.app
 set -e
 cd "$(dirname "$0")"
 VERSION=$(grep -m1 '^VERSION=' build.sh | cut -d= -f2)
 MODE=${1:-device}
-if [ "$MODE" = sim ]; then SDK=iphonesimulator; TARGET=arm64-apple-ios17.0-simulator; OUT=build/ios-sim; else SDK=iphoneos; TARGET=arm64-apple-ios17.0; OUT=build/ios; fi
+STORE=0; BUNDLE_ID=local.chesstrainer.ios; FLAGS=()
+case "$MODE" in store|storesim) STORE=1; BUNDLE_ID=${STORE_BUNDLE_ID:-io.github.ahackersguide.chess}; FLAGS=(-DSTORE);; esac
+case "$MODE" in
+  sim) SDK=iphonesimulator; TARGET=arm64-apple-ios17.0-simulator; OUT=build/ios-sim;;
+  storesim) SDK=iphonesimulator; TARGET=arm64-apple-ios17.0-simulator; OUT=build/store-ios-sim;;
+  store) SDK=iphoneos; TARGET=arm64-apple-ios17.0; OUT=build/store-ios;;
+  *) SDK=iphoneos; TARGET=arm64-apple-ios17.0; OUT=build/ios;;
+esac
 APP=$OUT/Chess.app
 echo "› Compiling iOS shell ($SDK)"
 rm -rf "$OUT"; mkdir -p "$APP"
-xcrun -sdk $SDK swiftc -O -target $TARGET -o "$APP/Chess" native-ios/main.swift \
+xcrun -sdk $SDK swiftc -O $FLAGS -target $TARGET -o "$APP/Chess" native-ios/main.swift \
   -framework UIKit -framework WebKit -framework SafariServices -framework Security -framework UniformTypeIdentifiers
 echo "› Icons"
 [ -f build/icon_1024.png ] || { swiftc -O -o build/make_icon native/make_icon.swift -framework AppKit; ./build/make_icon build/icon_1024.png; }
@@ -21,15 +31,30 @@ sips -z 167 167 build/icon_1024.png --out "$APP/AppIcon83.5x83.5@2x~ipad.png" >/
 echo "› Web app"
 rsync -a --delete --exclude package.json --exclude audience.html --exclude .DS_Store web/ "$APP/web/"
 NATIVE_API=$(grep -m1 '^let nativeAPI' native-ios/main.swift | grep -o '[0-9]*')
-python3 tools/web-manifest.py "$APP/web" "$VERSION" "$NATIVE_API" "$APP/web-manifest.json"
-cp "$APP/web-manifest.json" build/web-manifest.json   # release asset: lets installed iPhone apps update their content
+if [ $STORE = 0 ]; then
+  python3 tools/web-manifest.py "$APP/web" "$VERSION" "$NATIVE_API" "$APP/web-manifest.json"
+  cp "$APP/web-manifest.json" build/web-manifest.json   # release asset: lets installed iPhone apps update their content
+  QUERY='<key>LSApplicationQueriesSchemes</key><array><string>sidehub</string><string>sidestore</string><string>altstore</string></array>'
+else
+  QUERY=''
+  cp store/PrivacyInfo.xcprivacy "$APP/PrivacyInfo.xcprivacy"
+  echo "› Asset catalog (App Store icon)"
+  CAT=build/store-assets/Assets.xcassets; rm -rf build/store-assets; mkdir -p "$CAT/AppIcon.appiconset"
+  # App Store icon: exactly 1024×1024 and no transparency
+  sips -z 1024 1024 -s format jpeg -s formatOptions 100 build/icon_1024.png --out build/store-assets/icon.jpg >/dev/null
+  sips -s format png build/store-assets/icon.jpg --out "$CAT/AppIcon.appiconset/icon-1024.png" >/dev/null
+  echo '{"images":[{"filename":"icon-1024.png","idiom":"universal","platform":"ios","size":"1024x1024"}],"info":{"author":"xcode","version":1}}' > "$CAT/AppIcon.appiconset/Contents.json"
+  echo '{"info":{"author":"xcode","version":1}}' > "$CAT/Contents.json"
+  xcrun actool "$CAT" --compile "$APP" --platform $SDK --minimum-deployment-target 17.0 --app-icon AppIcon \
+    --target-device iphone --target-device ipad --output-partial-info-plist build/store-assets/partial.plist >/dev/null
+fi
 cat > "$APP/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>Chess</string>
   <key>CFBundleDisplayName</key><string>Chess</string>
-  <key>CFBundleIdentifier</key><string>local.chesstrainer.ios</string>
+  <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleExecutable</key><string>Chess</string>
@@ -53,12 +78,19 @@ cat > "$APP/Info.plist" <<PLIST
     <dict><key>UIApplicationShortcutItemType</key><string>play</string><key>UIApplicationShortcutItemTitle</key><string>Play a bot</string><key>UIApplicationShortcutItemIconSymbolName</key><string>checkerboard.rectangle</string></dict>
     <dict><key>UIApplicationShortcutItemType</key><string>rush</string><key>UIApplicationShortcutItemTitle</key><string>Puzzle Rush</string><key>UIApplicationShortcutItemIconSymbolName</key><string>flame</string></dict>
   </array>
-  <key>LSApplicationQueriesSchemes</key><array><string>sidehub</string><string>sidestore</string><string>altstore</string></array>
+  $QUERY
   <key>ITSAppUsesNonExemptEncryption</key><false/>
 </dict></plist>
 PLIST
 printf 'APPL????' > "$APP/PkgInfo"
-if [ "$MODE" = sim ]; then codesign -s - --force "$APP" >/dev/null 2>&1; echo "✓ $APP"; exit 0; fi
+if [ $SDK = iphonesimulator ]; then codesign -s - --force "$APP" >/dev/null 2>&1; echo "✓ $APP"; exit 0; fi
+if [ $STORE = 1 ] && [ -n "$IOS_SIGN_ID" ]; then
+  echo "› Signing for the App Store ($IOS_SIGN_ID)"
+  cp store/embedded.mobileprovision "$APP/embedded.mobileprovision"
+  security cms -D -i store/embedded.mobileprovision > build/store-assets/profile.plist
+  /usr/libexec/PlistBuddy -x -c 'Print :Entitlements' build/store-assets/profile.plist > build/store-assets/ios.entitlements
+  codesign --force --sign "$IOS_SIGN_ID" --entitlements build/store-assets/ios.entitlements "$APP"
+fi
 echo "› Packaging IPA"
 rm -rf "$OUT/Payload"; mkdir -p "$OUT/Payload"; cp -R "$APP" "$OUT/Payload/"
 (cd "$OUT" && rm -f Chess.ipa && zip -qry Chess.ipa Payload && rm -rf Payload)

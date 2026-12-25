@@ -1,13 +1,19 @@
 #!/bin/zsh
 # Builds Chess.app and installs it to /Applications.
+#   ./build.sh          → build/Chess.app (GitHub edition, self-updating) installed to /Applications
+#   ./build.sh store    → build/store/Chess.app: Mac App Store edition (sandboxed, no self-update, no add-on engines).
+#                         Set MAC_SIGN_ID="Apple Distribution: …" and MAC_INSTALLER_ID="3rd Party Mac Developer Installer: …"
+#                         (plus store/embedded.provisionprofile) to make build/store/Chess.pkg for upload.
 set -e
 cd "$(dirname "$0")"
-APP=build/Chess.app
-VERSION=1.9.1
+VERSION=1.9.2
+MODE=${1:-github}
+if [ "$MODE" = store ]; then APP=build/store/Chess.app; FLAGS=(-DSTORE); BUNDLE_ID=${STORE_BUNDLE_ID:-io.github.ahackersguide.chess}
+else APP=build/Chess.app; FLAGS=(); BUNDLE_ID=local.chesstrainer.app; fi
 
 echo "› Compiling native shell"
 mkdir -p build
-swiftc -O -o build/Chess native/main.swift -framework AppKit -framework WebKit -framework ScreenCaptureKit -framework AVFoundation
+swiftc -O $FLAGS -o build/Chess-$MODE native/main.swift -framework AppKit -framework WebKit -framework ScreenCaptureKit -framework AVFoundation
 
 echo "› Making icon"
 if [ ! -f build/AppIcon.icns ] || [ native/make_icon.swift -nt build/AppIcon.icns ]; then
@@ -24,7 +30,7 @@ fi
 echo "› Assembling bundle"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp build/Chess "$APP/Contents/MacOS/Chess"
+cp build/Chess-$MODE "$APP/Contents/MacOS/Chess"
 cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 rsync -a --delete --exclude package.json web/ "$APP/Contents/Resources/web/"
 
@@ -34,7 +40,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0"><dict>
   <key>CFBundleName</key><string>Chess</string>
   <key>CFBundleDisplayName</key><string>Chess</string>
-  <key>CFBundleIdentifier</key><string>local.chesstrainer.app</string>
+  <key>CFBundleIdentifier</key><string>$BUNDLE_ID</string>
   <key>CFBundleVersion</key><string>$VERSION</string>
   <key>CFBundleShortVersionString</key><string>$VERSION</string>
   <key>CFBundleExecutable</key><string>Chess</string>
@@ -44,9 +50,23 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSApplicationCategoryType</key><string>public.app-category.board-games</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSMicrophoneUsageDescription</key><string>Chess records your voice as narration for screen recordings and slideshows.</string>
+  <key>ITSAppUsesNonExemptEncryption</key><false/>
   <key>NSHumanReadableCopyright</key><string>Stockfish 19 (GPLv3) · chess.js (BSD) · cburnett pieces (CC BY-SA)</string>
 </dict></plist>
 PLIST
+
+if [ "$MODE" = store ]; then
+  cp store/PrivacyInfo.xcprivacy "$APP/Contents/Resources/PrivacyInfo.xcprivacy"
+  [ -f store/embedded.provisionprofile ] && cp store/embedded.provisionprofile "$APP/Contents/embedded.provisionprofile"
+  echo "› Signing for the Mac App Store (sandboxed, identity: ${MAC_SIGN_ID:-ad-hoc})"
+  codesign --force --options runtime --entitlements store/Chess-mac.entitlements --sign "${MAC_SIGN_ID:--}" "$APP"
+  codesign --verify --strict "$APP"
+  if [ -n "$MAC_INSTALLER_ID" ]; then
+    productbuild --component "$APP" /Applications --sign "$MAC_INSTALLER_ID" build/store/Chess.pkg
+    echo "✓ build/store/Chess.pkg ready for Transporter / App Store Connect"
+  fi
+  du -sh "$APP"; echo "✓ $APP (Mac App Store edition $VERSION, $BUNDLE_ID)"; exit 0
+fi
 
 echo "› Signing (ad-hoc)"
 codesign --force --deep --sign - "$APP" >/dev/null 2>&1 || true

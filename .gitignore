@@ -5,3 +5,5 @@ build/
 engines/src/
 engines/*.log
 *.zip
+store/*.mobileprovision
+store/*.provisionprofile

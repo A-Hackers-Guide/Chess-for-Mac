@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <!-- Mac App Store edition: App Sandbox (guideline 2.4.5(i)) with only what the app uses -->
+  <key>com.apple.security.app-sandbox</key><true/>
+  <key>com.apple.security.network.client</key><true/>                   <!-- chess.com public API, AI players, chess.com window -->
+  <key>com.apple.security.files.user-selected.read-write</key><true/>   <!-- Save / Open panels, export PGN, Save .txt -->
+  <key>com.apple.security.assets.movies.read-write</key><true/>         <!-- board recordings go to Movies/Chess Recordings -->
+  <key>com.apple.security.device.audio-input</key><true/>               <!-- optional voice narration for recordings -->
+</dict></plist>

@@ -9,6 +9,14 @@ import ImageIO
 import Security
 import UserNotifications
 
+// App Store edition: built with `-D STORE` (./build.sh store, ./build-ios.sh store). It leaves out everything
+// App Review doesn't allow: self-updating, links to other app stores, add-on engine programs, page-reading sync.
+#if STORE
+let storeEdition = true
+#else
+let storeEdition = false
+#endif
+
 let resDir = Bundle.main.resourceURL!.appendingPathComponent("web")
 let supportDir: URL = {
     let u = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("Chess")
@@ -81,6 +89,7 @@ final class MacUpdater {
     func info() -> [String: Any] { ["type": "update", "platform": "mac", "current": appVersion, "latest": latest ?? NSNull(), "state": state, "auto": autoOn, "notes": notes, "installable": installable] }
     func push() { DispatchQueue.main.async { self.app?.sendToApp(self.info()) } }
     func check(manual: Bool) {
+        if storeEdition { return }   // Mac App Store delivers updates
         if ["checking", "downloading", "ready"].contains(state) { return push() }
         lastCheck = Date(); state = "checking"; if manual { push() }
         latestRelease { rel in
@@ -136,7 +145,7 @@ final class Store {
             guard let kd = try? JSONSerialization.data(withJSONObject: [k]), let ks = String(data: kd, encoding: .utf8) else { return nil }
             return "\(ks.dropFirst().dropLast()): \(v)"
         }
-        return "window.__nativeStore = {\(parts.joined(separator: ","))};"
+        return "window.__nativeStore = {\(parts.joined(separator: ","))};" + (storeEdition ? " window.__store = true;" : "")
     }
 }
 let store = Store()
@@ -379,6 +388,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             p.beginSheetModal(for: window) { r in
                 if r == .OK, let u = p.url { do { try (m["text"] as? String ?? "").write(to: u, atomically: true, encoding: .utf8); self.reply(id, true, u.lastPathComponent) } catch { self.reply(id, false, error.localizedDescription) } } else { self.reply(id, true, nil) }
             }
+        case "openURL":
+            // only this project's own pages (privacy policy, source code)
+            if let u = URL(string: m["url"] as? String ?? ""), u.scheme == "https", u.host == "github.com", u.path.hasPrefix("/\(releaseRepo)") { NSWorkspace.shared.open(u); reply(id, true, nil) } else { reply(id, false, "Link not allowed") }
         case "shareText":
             // macOS share menu (Messages, Notes, Mail, AirDrop, Reminders…) anchored to the window's middle
             let text = m["text"] as? String ?? ""
@@ -393,6 +405,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             let site = (m["site"] as? String) == "chesskid" ? Site.chesskid : Site.chesscom
             let url = (m["url"] as? String).flatMap(URL.init(string:))
             openSite(site, url); reply(id, true, nil)
+        case "syncBotGames" where storeEdition, "uciStart" where storeEdition:
+            reply(id, false, "Not available in the App Store edition")
+        case "uciList" where storeEdition: reply(id, true, [])
         case "syncBotGames":
             let w = sites[Site.chesscom.id] ?? SiteWindow(site: .chesscom, app: self); sites[Site.chesscom.id] = w
             if !w.window.isVisible { w.open(nil) }
@@ -475,7 +490,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         case "updateInfo": reply(id, true, MacUpdater.shared.info())
         case "updateCheck": MacUpdater.shared.check(manual: true); reply(id, true, nil)
         case "updateRestart": reply(id, true, nil); DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { MacUpdater.shared.install(relaunch: true) }
-        case "openRelease": NSWorkspace.shared.open(URL(string: "https://github.com/\(releaseRepo)/releases/latest")!); reply(id, true, nil)
+        case "openRelease":
+            NSWorkspace.shared.open(URL(string: storeEdition ? "macappstore://apps.apple.com/app/" : "https://github.com/\(releaseRepo)/releases/latest")!); reply(id, true, nil)
         default: reply(id, false, "Unknown command")
         }
     }

@@ -1,7 +1,7 @@
 // 🤖 AI players (Claude, GPT, Gemini, OpenRouter, Ollama). Tiny text prompts: one move per request.
 // API keys live in the Mac Keychain; the native side adds them and only talks to each provider's own API.
 import { Chess } from './vendor/chess.js';
-import { store, native, isNative } from './util.js';
+import { store, native, isNative, modal } from './util.js';
 import { GameModel } from './gameview.js';
 
 export const PROVIDERS = {
@@ -24,9 +24,21 @@ export const aiName = id => { const a = aiById(id); return a ? `${PROVIDERS[a.pr
 export async function keyStatus() { if (!isNative) return {}; try { return await native('aiKeyStatus'); } catch { return {}; } }
 export const saveKey = (provider, key) => native('aiKeySet', { provider, key });
 
+/** Ask once per provider before anything is sent to a third-party AI service (App Store guideline 5.1.2(i)). */
+let asking = null;
+export async function aiConsent(provider) {
+  if (PROVIDERS[provider]?.noKey || store.get('aiConsent', {})[provider]) return;
+  asking ||= modal(`Send moves to ${PROVIDERS[provider]?.name || provider}?`,
+    `To play, the AI player sends the current board position and the moves of this game to ${PROVIDERS[provider]?.name || provider}, using your own API key. Nothing else is sent: no name, account or other games. You can remove the key any time in Engines.`,
+    [{ label: 'Don\'t allow' }, { label: 'Allow', primary: true, value: 'y' }]).finally(() => { asking = null; });
+  if (await asking !== 'y') throw new Error('Not allowed to send moves to this AI service');
+  store.update('aiConsent', {}, c => { c[provider] = Date.now(); });
+}
+
 /** one chat call. messages: [{role:'user'|'assistant', content}] → {text, inTok, outTok} */
 export async function chat(provider, model, system, messages, maxTokens = 60) {
   if (!isNative) throw new Error('AI players need the Mac app (keys are kept in the Keychain).');
+  await aiConsent(provider);
   let body, path = '';
   if (provider === 'anthropic') {
     body = { model, max_tokens: maxTokens, system, messages };
