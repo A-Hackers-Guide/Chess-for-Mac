@@ -7,6 +7,7 @@ import ScreenCaptureKit
 import AVFoundation
 import ImageIO
 import Security
+import UserNotifications
 
 let resDir = Bundle.main.resourceURL!.appendingPathComponent("web")
 let supportDir: URL = {
@@ -33,6 +34,18 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
         task.didReceive(data); task.didFinish()
     }
     func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
+}
+
+// MARK: - notifications: banners while open; a click opens the matching screen
+final class NotifyDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotifyDelegate()
+    weak var app: AppDelegate?
+    func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) { done([.banner, .sound]) }
+    func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
+        let info = r.notification.request.content.userInfo; let view = info["view"] as? String ?? "home", mode = info["mode"] as? String ?? ""
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.app?.window.makeKeyAndOrderFront(nil); self.app?.sendToApp(["type": "navigate", "view": view, "params": mode.isEmpty ? [:] : ["mode": mode]]) }
+        done()
+    }
 }
 
 // MARK: - auto-update from this app's GitHub releases (only github.com hosts; installs after the app quits)
@@ -326,6 +339,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
         MacUpdater.shared.app = self
+        NotifyDelegate.shared.app = self; UNUserNotificationCenter.current().delegate = NotifyDelegate.shared
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if MacUpdater.shared.autoOn { MacUpdater.shared.check(manual: false) } }
         Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { _ in if MacUpdater.shared.autoOn { MacUpdater.shared.check(manual: false) } }
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "chess-adblock", encodedContentRuleList: adBlockRules) { list, err in compiledAdRules = list; if let e = err { NSLog("adblock: \(e)") } }
@@ -428,6 +442,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             let dst = URL(fileURLWithPath: src).deletingPathExtension().appendingPathExtension("gif")
             let fps = m["fps"] as? Double ?? 12, width = m["width"] as? Double ?? 800
             Task { do { try await makeGif(src: URL(fileURLWithPath: src), dst: dst, fps: fps, maxWidth: CGFloat(width)); self.reply(id, true, dst.path) } catch { self.reply(id, false, error.localizedDescription) } }
+        case "notifyAuth":
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { ok, _ in self.reply(id, true, ok) }
+        case "notifySchedule":
+            let items = (m["items"] as? [[String: Any]]) ?? []
+            let nc = UNUserNotificationCenter.current()
+            nc.getPendingNotificationRequests { pending in
+                nc.removePendingNotificationRequests(withIdentifiers: pending.map { $0.identifier }.filter { $0.hasPrefix("chess.") })
+                for it in items.prefix(40) {
+                    guard let nid = it["id"] as? String, let at = it["at"] as? Double, let title = it["title"] as? String else { continue }
+                    let when = Date(timeIntervalSince1970: at / 1000); guard when > Date() else { continue }
+                    let content = UNMutableNotificationContent(); content.title = title; content.body = it["body"] as? String ?? ""; content.sound = .default
+                    content.userInfo = ["view": it["view"] as? String ?? "home", "mode": it["mode"] as? String ?? ""]
+                    let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: when)
+                    nc.add(UNNotificationRequest(identifier: "chess." + nid, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+                }
+                self.reply(id, true, items.count)
+            }
+        case "badge":
+            let n = m["count"] as? Int ?? 0; NSApp.dockTile.badgeLabel = n > 0 ? "\(n)" : nil; reply(id, true, nil)
+        case "haptic":
+            // Force Touch trackpads only; silent elsewhere.
+            let p: NSHapticFeedbackManager.FeedbackPattern = ["heavy", "success", "error", "warning"].contains(m["style"] as? String ?? "") ? .levelChange : (m["style"] as? String) == "selection" ? .alignment : .generic
+            NSHapticFeedbackManager.defaultPerformer.perform(p, performanceTime: .now); reply(id, true, nil)
         case "updateInfo": reply(id, true, MacUpdater.shared.info())
         case "updateCheck": MacUpdater.shared.check(manual: true); reply(id, true, nil)
         case "updateRestart": reply(id, true, nil); DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { MacUpdater.shared.install(relaunch: true) }

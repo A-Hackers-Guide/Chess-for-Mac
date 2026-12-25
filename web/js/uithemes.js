@@ -1,6 +1,8 @@
 // 🖌 App UI themes: whole-app colour schemes + font, corners, density and accent.
 export const UI_THEMES = {
   classic: { name: 'Classic Dark', v: {} },
+  liquid: { name: 'Liquid Glass', liquid: true, v: { bg: '#10131c', bg2: '#ffffff0f', bg3: '#00000026', panel: '#ffffff12', card: '#ffffff14', line: '#ffffff24', hover: '#ffffff21', text: '#f5f7fb', muted: '#b9c0cf' } },
+  liquidLight: { name: 'Liquid Glass Light', liquid: true, light: true, v: { bg: '#e9edf5', bg2: '#ffffff73', bg3: '#ffffff40', panel: '#ffffff8c', card: '#ffffffa6', line: '#ffffffcc', hover: '#ffffffd9', text: '#141821', muted: '#4f5768' } },
   midnight: { name: 'Midnight Blue', v: { bg: '#1b2333', bg2: '#151c29', bg3: '#111722', panel: '#182030', card: '#1f2940', line: '#2c3954', hover: '#27344f', text: '#e6ecf5', muted: '#8d9ab3' } },
   oled: { name: 'OLED Black', v: { bg: '#000000', bg2: '#050505', bg3: '#000000', panel: '#0b0b0b', card: '#121212', line: '#222', hover: '#1b1b1b', text: '#f2f2f2', muted: '#8a8a8a' } },
   light: { name: 'Light', light: true, v: { bg: '#f3f2ef', bg2: '#e9e7e3', bg3: '#e1dfda', panel: '#ffffff', card: '#f7f6f3', line: '#d8d5cf', hover: '#ecebe7', text: '#26241f', muted: '#6f6b64' } },
@@ -24,7 +26,7 @@ export function applyUi(s) {
   r.setProperty('font-family', FONTS[s.uiFont] || FONTS.system);
   r.setProperty('--radius', { sharp: '2px', normal: '8px', round: '16px' }[s.corners] || '8px');
   r.setProperty('--ui-zoom', String(uiZoom(s.uiSize)));
-  root.dataset.ui = s.uiTheme || 'classic'; root.classList.toggle('ui-light', !!t.light); root.classList.toggle('ui-glass', !!t.glass); root.classList.toggle('ui-compact', s.density === 'compact');
+  root.dataset.ui = s.uiTheme || 'classic'; root.classList.toggle('ui-light', !!t.light); root.classList.toggle('ui-glass', !!t.glass); root.classList.toggle('ui-liquid', !!t.liquid); root.classList.toggle('ui-compact', s.density === 'compact');
 }
 
 // Menu & text size: 'auto' follows the iPhone/iPad text size (Settings › Display › Text Size); fixed sizes everywhere.

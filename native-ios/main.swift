@@ -7,6 +7,7 @@ import SafariServices
 import Security
 import UniformTypeIdentifiers
 import CryptoKit
+import UserNotifications
 
 let resDir = Bundle.main.resourceURL!.appendingPathComponent("web")
 let supportDir: URL = {
@@ -241,8 +242,37 @@ final class ChessVC: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
             AIHub.send(pv, path: m["path"] as? String ?? "", body: body) { ok, v in self.reply(id, ok, v) }
         case "uciList": reply(id, true, [])          // no native engines on iOS
         case "haptic":
-            let style: UIImpactFeedbackGenerator.FeedbackStyle = (m["style"] as? String) == "heavy" ? .heavy : (m["style"] as? String) == "light" ? .light : .medium
-            UIImpactFeedbackGenerator(style: style).impactOccurred(); reply(id, true, nil)
+            switch m["style"] as? String ?? "" {
+            case "success": UINotificationFeedbackGenerator().notificationOccurred(.success)
+            case "error": UINotificationFeedbackGenerator().notificationOccurred(.error)
+            case "warning": UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            case "selection": UISelectionFeedbackGenerator().selectionChanged()
+            case "heavy": UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+            case "light": UIImpactFeedbackGenerator(style: .light).impactOccurred()
+            case "soft": UIImpactFeedbackGenerator(style: .soft).impactOccurred()
+            case "rigid": UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
+            default: UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+            }
+            reply(id, true, nil)
+        case "notifyAuth":
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { ok, _ in self.reply(id, true, ok) }
+        case "notifySchedule":
+            let items = (m["items"] as? [[String: Any]]) ?? []
+            let nc = UNUserNotificationCenter.current()
+            nc.getPendingNotificationRequests { pending in
+                nc.removePendingNotificationRequests(withIdentifiers: pending.map { $0.identifier }.filter { $0.hasPrefix("chess.") })
+                for it in items.prefix(40) {
+                    guard let nid = it["id"] as? String, let at = it["at"] as? Double, let title = it["title"] as? String else { continue }
+                    let when = Date(timeIntervalSince1970: at / 1000); guard when > Date() else { continue }
+                    let content = UNMutableNotificationContent(); content.title = title; content.body = it["body"] as? String ?? ""; content.sound = .default
+                    content.userInfo = ["view": it["view"] as? String ?? "home", "mode": it["mode"] as? String ?? ""]
+                    let comps = Calendar.current.dateComponents([.year, .month, .day, .hour, .minute], from: when)
+                    nc.add(UNNotificationRequest(identifier: "chess." + nid, content: content, trigger: UNCalendarNotificationTrigger(dateMatching: comps, repeats: false)))
+                }
+                self.reply(id, true, items.count)
+            }
+        case "badge":
+            if #available(iOS 16.0, *) { UNUserNotificationCenter.current().setBadgeCount(m["count"] as? Int ?? 0) }; reply(id, true, nil)
         case "updateInfo": reply(id, true, WebUpdater.shared.info())
         case "updateCheck": WebUpdater.shared.check(manual: true); reply(id, true, nil)
         case "updateRestart": reply(id, true, nil); WebUpdater.shared.restart()
@@ -291,9 +321,20 @@ final class ChessVC: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) { webView.reload() }
 }
 
+// MARK: - notifications: banners while open; a tap opens the matching screen
+final class NotifyDelegate: NSObject, UNUserNotificationCenterDelegate {
+    static let shared = NotifyDelegate()
+    func userNotificationCenter(_ c: UNUserNotificationCenter, willPresent n: UNNotification, withCompletionHandler done: @escaping (UNNotificationPresentationOptions) -> Void) { done([.banner, .sound]) }
+    func userNotificationCenter(_ c: UNUserNotificationCenter, didReceive r: UNNotificationResponse, withCompletionHandler done: @escaping () -> Void) {
+        let info = r.notification.request.content.userInfo; let view = info["view"] as? String ?? "home", mode = info["mode"] as? String ?? ""
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { WebUpdater.shared.vc?.sendToApp(["type": "navigate", "view": view, "params": mode.isEmpty ? [:] : ["mode": mode]]) }
+        done()
+    }
+}
+
 // MARK: - app
 final class AppDelegate: UIResponder, UIApplicationDelegate {
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool { loadLiveWeb(); return true }
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool { loadLiveWeb(); UNUserNotificationCenter.current().delegate = NotifyDelegate.shared; return true }
     func application(_ application: UIApplication, configurationForConnecting s: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         let c = UISceneConfiguration(name: "Default", sessionRole: s.role); c.delegateClass = SceneDelegate.self; return c
     }
@@ -305,7 +346,14 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let ws = scene as? UIWindowScene else { return }
         let vc = ChessVC(); WebUpdater.shared.vc = vc
         let w = UIWindow(windowScene: ws); w.rootViewController = vc; w.makeKeyAndVisible(); window = w
+        if let item = options.shortcutItem { DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) { self.runShortcut(item) } }
         DispatchQueue.main.asyncAfter(deadline: .now() + 5) { if WebUpdater.shared.autoOn { WebUpdater.shared.check(manual: false) } }
+    }
+    // Home Screen quick actions (long-press the app icon)
+    func windowScene(_ ws: UIWindowScene, performActionFor item: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) { runShortcut(item); completionHandler(true) }
+    func runShortcut(_ item: UIApplicationShortcutItem) {
+        let map: [String: [String: Any]] = ["daily": ["view": "puzzles", "params": ["mode": "daily"]], "play": ["view": "play", "params": [:]], "rush": ["view": "puzzles", "params": ["mode": "rush", "list": 180]]]
+        guard var msg = map[item.type] else { return }; msg["type"] = "navigate"; WebUpdater.shared.vc?.sendToApp(msg)
     }
     func sceneWillEnterForeground(_ scene: UIScene) {
         let u = WebUpdater.shared

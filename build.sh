@@ -3,7 +3,7 @@
 set -e
 cd "$(dirname "$0")"
 APP=build/Chess.app
-VERSION=1.8.1
+VERSION=1.9.0
 
 echo "› Compiling native shell"
 mkdir -p build

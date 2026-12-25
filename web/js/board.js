@@ -170,6 +170,7 @@ export class Board {
       this.selected = sq; this._paintSquares();
       const node = this.pieceEls[sq];
       this.drag = { from: sq, node, x: e.clientX, y: e.clientY, started: false, wasSel };
+      import('./sound.js').then(m => m.haptic('pickup')).catch(() => {});
       e.preventDefault();
     } else { this.selected = null; this._paintSquares(); }
   }

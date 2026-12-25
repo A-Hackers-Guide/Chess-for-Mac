@@ -48,6 +48,11 @@ cat > "$APP/Info.plist" <<PLIST
   <key>UISupportedInterfaceOrientations~ipad</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
   <key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>AppIcon60x60</string></array><key>CFBundleIconName</key><string>AppIcon</string></dict></dict>
   <key>CFBundleIcons~ipad</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>AppIcon60x60</string><string>AppIcon76x76</string><string>AppIcon83.5x83.5</string></array></dict></dict>
+  <key>UIApplicationShortcutItems</key><array>
+    <dict><key>UIApplicationShortcutItemType</key><string>daily</string><key>UIApplicationShortcutItemTitle</key><string>Daily puzzle</string><key>UIApplicationShortcutItemIconSymbolName</key><string>sun.max</string></dict>
+    <dict><key>UIApplicationShortcutItemType</key><string>play</string><key>UIApplicationShortcutItemTitle</key><string>Play a bot</string><key>UIApplicationShortcutItemIconSymbolName</key><string>checkerboard.rectangle</string></dict>
+    <dict><key>UIApplicationShortcutItemType</key><string>rush</string><key>UIApplicationShortcutItemTitle</key><string>Puzzle Rush</string><key>UIApplicationShortcutItemIconSymbolName</key><string>flame</string></dict>
+  </array>
   <key>LSApplicationQueriesSchemes</key><array><string>sidehub</string><string>sidestore</string><string>altstore</string></array>
   <key>ITSAppUsesNonExemptEncryption</key><false/>
 </dict></plist>

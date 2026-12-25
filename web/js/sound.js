@@ -39,9 +39,10 @@ const SOUNDS = {
 };
 
 // 📳 iPhone haptics: a tap for every board sound (native shell only)
-const HAPTIC = { move: 'light', capture: 'medium', castle: 'medium', promote: 'heavy', check: 'heavy', end: 'heavy', win: 'heavy', illegal: 'light', correct: 'medium', wrong: 'heavy' };
-function haptic(name) {
-  if (window.__platform !== 'ios' || store.get('haptics', true) === false || !HAPTIC[name]) return;
+const HAPTIC = { move: 'light', capture: 'rigid', castle: 'medium', promote: 'heavy', check: 'heavy', end: 'heavy', win: 'success', lose: 'error', draw: 'warning', illegal: 'error', correct: 'success', wrong: 'error', pickup: 'selection', select: 'selection', tick: 'soft' };
+export function haptic(name) {
+  // iPhone/iPad Taptic Engine, or a Force Touch trackpad on the Mac (Settings › Haptics)
+  if (!window.webkit?.messageHandlers?.native || store.get('haptics', true) === false || !HAPTIC[name]) return;
   try { window.webkit.messageHandlers.native.postMessage({ cmd: 'haptic', style: HAPTIC[name], id: 0 }); } catch {}
 }
 export function play(name) {

@@ -8,6 +8,7 @@ A free, ad-free, offline chess trainer for macOS, in the spirit of the big chess
 - **Review & analysis**: move classification, Explain, "Second opinion" from several engines, and an engine arena and tournaments.
 - **Training**: about 294,000 Lichess puzzles, 220+ lessons, openings, endgames, and a study plan from your own games.
 - **Trainers**: ☀️ Daily puzzle with its own streak, 👁 Vision (find or name squares), ♚ Checkmate Patterns (9 classic mates to learn and drill), ♞ Knight Moves routes, 🔮 Guess the Move through 12 classic games, 🙈 blindfold and ⚖️ odds games against bots, and ⚔️ Puzzle Battle races.
+- **Liquid Glass** looks (dark and light) with a floating glass tab bar, plus 🔔 reminders for the daily puzzle and your streak (skipped on days you've already played), an app-icon badge, richer haptics (iPhone Taptic Engine, Mac Force Touch trackpad) and iPhone Home Screen quick actions.
 - **Achievements**: 42 badges for games, ratings, puzzles, streaks and trainers.
 - **AI players (optional)**: Claude, OpenAI, Gemini, OpenRouter or local Ollama. They play text-only to keep usage tiny, with a usage cap, commentary, and an illegal-moves mode. Keys are stored in the macOS Keychain.
 - **Looks**: 179 boards, 23 piece sets, 14 app themes, accent colours, fonts, and a board choice per game.

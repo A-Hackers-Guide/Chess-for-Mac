@@ -601,3 +601,53 @@ body:has(.update-bar) #toasts { bottom: calc(var(--tabh, 0px) + 140px + env(safe
 @media (min-width: 761px) { body:has(.update-bar) #toasts { bottom: 110px; } }
 /* iOS: no tap delay / double-tap zoom on menus and buttons */
 #tabbar, .tab, .more-item, .nav-item, .btn, .seg button, .op-row, .tile { touch-action: manipulation; }
+
+/* ───────── ✨ Liquid Glass (Settings › App look) ─────────
+   Layered translucent glass: blur + saturation, a bright top edge, soft depth, floating bars. */
+html.ui-liquid body { background:
+  radial-gradient(60vmax 60vmax at 8% 12%, color-mix(in srgb, var(--green) 55%, transparent) 0, transparent 60%),
+  radial-gradient(55vmax 55vmax at 92% 18%, #5b7cfa88 0, transparent 60%),
+  radial-gradient(60vmax 60vmax at 70% 95%, #c15bd980 0, transparent 60%),
+  radial-gradient(45vmax 45vmax at 15% 90%, #2fc4d066 0, transparent 60%), var(--bg); background-attachment: fixed; }
+html.ui-liquid.ui-light body { background:
+  radial-gradient(60vmax 60vmax at 8% 12%, color-mix(in srgb, var(--green) 40%, transparent) 0, transparent 60%),
+  radial-gradient(55vmax 55vmax at 92% 18%, #8fb0ff99 0, transparent 60%),
+  radial-gradient(60vmax 60vmax at 70% 95%, #f0a8ff80 0, transparent 60%), var(--bg); background-attachment: fixed; }
+html.ui-liquid { --glass-edge: inset 0 1px 0 #ffffff59, inset 0 0 0 1px #ffffff1f, inset 0 -1px 0 #ffffff0d; --glass-depth: 0 10px 34px #0000003d; }
+html.ui-liquid.ui-light { --glass-edge: inset 0 1px 0 #ffffffe6, inset 0 0 0 1px #ffffffb3; --glass-depth: 0 10px 30px #1a223a26; }
+html.ui-liquid :where(.panel, .card, .tile, .stat, .modal, .more-panel, .update-bar, .toast, #tabbar, #sidebar, .op-row:hover, .seg, .pz-status, .mate-tip, .week-card, .ood-card) {
+  -webkit-backdrop-filter: blur(26px) saturate(185%); backdrop-filter: blur(26px) saturate(185%);
+  background-image: linear-gradient(160deg, #ffffff1f 0%, #ffffff08 45%, #ffffff03 100%);
+  box-shadow: var(--glass-edge), var(--glass-depth); border-color: transparent; }
+html.ui-liquid :is(.card, .tile, .stat, .modal, .panel) { border-radius: max(var(--radius), 18px); }
+html.ui-liquid .tile { transition: transform .18s cubic-bezier(.2,.9,.3,1.3), box-shadow .18s; }
+html.ui-liquid .tile:active { transform: scale(.97); }
+html.ui-liquid .btn { -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%); background: #ffffff1c; box-shadow: var(--glass-edge); border: none; border-radius: 999px; }
+html.ui-liquid.ui-light .btn { background: #ffffffa6; }
+html.ui-liquid .btn.primary { background: linear-gradient(160deg, color-mix(in srgb, var(--green) 92%, #fff) 0%, var(--green) 55%, var(--green-d) 100%); box-shadow: inset 0 1px 0 #ffffff80, 0 6px 18px color-mix(in srgb, var(--green) 45%, transparent); color: #fff; }
+html.ui-liquid .btn:active { transform: scale(.96); }
+html.ui-liquid .modal-wrap { background: #0006; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+html.ui-liquid .view.split > .panel, html.ui-liquid #main > .view.page .card { background-color: var(--panel); }
+html.ui-liquid .toast { background-color: #20232dcc; }
+/* Mac / iPad: floating glass sidebar */
+@media (min-width: 761px) {
+  html.ui-liquid #sidebar { margin: 10px 0 10px 10px; border-radius: 24px; height: calc(100% - 20px); }
+  html.ui-liquid .nav-item { margin: 1px 8px; border-radius: 14px; border-left: none; }
+  html.ui-liquid .nav-item.on { background: #ffffff26; box-shadow: var(--glass-edge); }
+  html.ui-liquid.ui-light .nav-item.on { background: #ffffffb3; }
+}
+/* iPhone: floating capsule tab bar with a glass "lens" on the current tab */
+@media (max-width: 760px) {
+  html.ui-liquid #tabbar { left: 12px; right: 12px; bottom: max(8px, calc(env(safe-area-inset-bottom) - 12px)); height: var(--tabh); padding: 5px; border-radius: 999px; border: none; background-color: #ffffff12; }
+  html.ui-liquid.ui-light #tabbar { background-color: #ffffff8c; }
+  html.ui-liquid .tab { border-radius: 999px; transition: background .2s, transform .2s cubic-bezier(.2,.9,.3,1.4); }
+  html.ui-liquid .tab.on { background: #ffffff24; box-shadow: var(--glass-edge); }
+  html.ui-liquid.ui-light .tab.on { background: #ffffffc0; }
+  html.ui-liquid .tab:active { transform: scale(.92); }
+  html.ui-liquid .more-panel { margin: 0 8px 8px; border-radius: 28px; background-color: #1b1e28b3; }
+  html.ui-liquid.ui-light .more-panel { background-color: #ffffffb3; }
+  html.ui-liquid .more-item { background: #ffffff14; box-shadow: var(--glass-edge); border-radius: 18px; }
+}
+html.ui-liquid .tile.green { background-image: linear-gradient(160deg, #ffffff40 0%, #ffffff00 50%), linear-gradient(135deg, color-mix(in srgb, var(--green) 95%, #fff), var(--green-d)); color: #fff; }
+html.ui-liquid :is(.panel-foot, .panel-head) { background-color: #171a24d1; -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); border-color: #ffffff1a; }
+html.ui-liquid.ui-light :is(.panel-foot, .panel-head) { background-color: #ffffffd9; border-color: #00000012; }

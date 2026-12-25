@@ -28,7 +28,7 @@ export function dailyPuzzle(all) {
   return pool[(h >>> 0) % pool.length];
 }
 export function dailyStreak() { const d = store.get('daily', {}); let n = 0; const t = new Date(); if (!d[dayKey(t)]) t.setDate(t.getDate() - 1); while (d[dayKey(t)]) { n++; t.setDate(t.getDate() - 1); } return n; }
-function markDaily(clean) { const k = dayKey(); store.update('daily', {}, d => { if (!d[k]) d[k] = clean ? 'clean' : 'solved'; }); const n = dailyStreak(); toast(`☀️ Daily puzzle done! ${n}-day streak`, 'good'); import('../achievements.js').then(a => { a.unlock('daily1'); if (n >= 7) a.unlock('daily7'); }); }
+function markDaily(clean) { const k = dayKey(); store.update('daily', {}, d => { if (!d[k]) d[k] = clean ? 'clean' : 'solved'; }); const n = dailyStreak(); toast(`☀️ Daily puzzle done! ${n}-day streak`, 'good'); import('../achievements.js').then(a => { a.unlock('daily1'); if (n >= 7) a.unlock('daily7'); }); import('../notify.js').then(m => m.reschedule()).catch(() => {}); }
 async function loadPuzzles() { if (PZ) return PZ; try { PZ = (await import('../data/puzzles.js')).PUZZLES; } catch { PZ = []; } return PZ; }
 const THEME_NAMES = { mateIn1: 'Mate in 1', mateIn2: 'Mate in 2', 'mateIn3+': 'Mate in 3+', mateIn3: 'Mate in 3', mateIn4: 'Mate in 4', mateIn5: 'Mate in 5', mate: 'Checkmate', oneMove: 'One move', veryLong: 'Very long', fork: 'Fork', pin: 'Pin', skewer: 'Skewer', discoveredAttack: 'Discovered attack', doubleCheck: 'Double check', hangingPiece: 'Hanging piece', promotion: 'Promotion', sacrifice: 'Sacrifice', backRankMate: 'Back-rank mate', endgame: 'Endgame', crushing: 'Crushing', advantage: 'Advantage', short: 'Short', long: 'Long' };
 

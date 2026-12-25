@@ -24,7 +24,7 @@ export const ratingHistory = kind => store.get('ratingHistory', {})[kind] || [];
 export function logActivity(kind, n = 1) {
   const day = new Date().toISOString().slice(0, 10);
   store.update('activity', {}, a => { a[day] = a[day] || {}; a[day][kind] = (a[day][kind] || 0) + n; });
-  recheck();
+  recheck(); import('./notify.js').then(m => m.reschedule()).catch(() => {});
 }
 export function streakDays() {
   const a = store.get('activity', {}); let n = 0; const d = new Date();

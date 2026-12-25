@@ -1,6 +1,7 @@
 // Settings.
 import { el, store, toast, modal, isNative, native } from '../util.js';
 import { checkNow, updateInfo } from '../update.js';
+import { notifyPrefs, notifyOn, enableNotifications, setNotifyPref } from '../notify.js';
 import { settings, setSetting, BOARD_THEMES, PIECE_SETS } from '../settings.js';
 import { BOARDS, boardCount, swatch, openBoardPicker } from '../boards.js';
 import { pieceNode } from '../board.js';
@@ -9,6 +10,23 @@ import { UI_THEMES, ACCENTS, UI_SIZES } from '../uithemes.js';
 export default {
   id: 'settings', title: 'Settings', icon: '⚙',
   mount(main) { this.main = main; this.draw(); this._u = () => this.paintUpdate(); window.addEventListener('update-info', this._u); native('updateInfo').then(m => { this.uinfo = m; this.paintUpdate(); }).catch(() => {}); },
+  notifyCard() {
+    const p = notifyPrefs(), on = notifyOn();
+    const timeRow = (k, tk, label, sub) => el('div.set-row', el('div.grow', el('div', label), el('div.muted.small', sub)),
+      el('input', { type: 'time', value: p[tk], disabled: !on || !p[k], onchange: e => setNotifyPref(tk, e.target.value || p[tk]) }),
+      el('input', { type: 'checkbox', checked: p[k], disabled: !on, onchange: e => { setNotifyPref(k, e.target.checked); this.draw(); } }));
+    return el('div.card', el('h3', '🔔 Reminders'),
+      el('label.set-row', el('div.grow', el('div', 'Notifications'), el('div.muted.small', 'Gentle reminders. Skipped on days you have already played.')),
+        el('input', { type: 'checkbox', checked: on, onchange: async e => {
+          const ok = await enableNotifications(e.target.checked);
+          if (e.target.checked && !ok) { e.target.checked = false; toast(window.__platform === 'ios' ? 'Allow notifications for Chess in Settings › Notifications (or update the app in ⬆️ Updates)' : 'Allow notifications for Chess in System Settings › Notifications', 'bad'); }
+          else if (ok) toast('🔔 Reminders on', 'good');
+          this.draw(); } })),
+      timeRow('daily', 'dailyTime', '☀️ Daily puzzle', 'When the new puzzle is waiting'),
+      timeRow('streak', 'streakTime', '🔥 Streak saver', "Only if you haven't played yet that day"),
+      el('label.set-row', el('div.grow', el('div', 'App icon badge'), el('div.muted.small', 'A 1 on the icon until you solve the daily puzzle')),
+        el('input', { type: 'checkbox', checked: p.badge, disabled: !on, onchange: e => setNotifyPref('badge', e.target.checked) })));
+  },
   updateCard() {
     this.uStatus = el('div.muted.small');
     const c = el('div.card', el('h3', '⬆️ Updates'),
@@ -27,13 +45,14 @@ export default {
     const s = settings();
     const tog = (k, label, sub) => el('label.set-row', el('div.grow', el('div', label), sub ? el('div.muted.small', sub) : ''), el('input', { type: 'checkbox', checked: !!s[k], onchange: e => setSetting(k, e.target.checked) }));
     const num = (k, label, min, max, step, sub) => el('label.set-row', el('div.grow', el('div', label), sub ? el('div.muted.small', sub) : ''), el('input', { type: 'range', min, max, step, value: s[k], oninput: e => { setSetting(k, +e.target.value); e.target.nextSibling.textContent = e.target.value; } }), el('span.range-val', s[k]));
+    const keep = this.root ? [this.root.scrollTop, this.main.scrollTop, document.scrollingElement.scrollTop] : null;
     this.root?.remove();
     this.root = el('div.view.page.settings', el('h1', '⚙ Settings'),
       el('div.card', el('h3', '🔊 Coach voices'),
         el('div.set-row', el('div.grow', 'How different coaches sound', el('div.muted.small', 'Pushes every coach further from a normal voice')), el('input', { type: 'range', min: 1, max: 3, step: 0.1, value: store.get('voiceSpread', 1.8), oninput: e => store.set('voiceSpread', +e.target.value) })),
         el('div.set-row', el('div.grow', 'Cartoon voices', el('div.muted.small', window.__platform === 'ios' ? 'Uses the fun novelty voices on your device' : "Uses the Mac's fun voices (Zarvox, Bubbles, Jester…)")), el('input', { type: 'checkbox', checked: store.get('cartoonVoices', false), onchange: e => store.set('cartoonVoices', e.target.checked) })),
         el('div.set-row', el('div.grow', 'Bot emotes on the board'), el('input', { type: 'checkbox', checked: store.get('botEmotes', true), onchange: e => store.set('botEmotes', e.target.checked) })),
-        window.__platform === 'ios' ? el('div.set-row', el('div.grow', '📳 Haptics', el('div.muted.small', 'A light tap on every move')), el('input', { type: 'checkbox', checked: store.get('haptics', true), onchange: e => store.set('haptics', e.target.checked) })) : '',
+        isNative ? el('label.set-row', el('div.grow', '📳 Haptics', el('div.muted.small', window.__platform === 'ios' ? 'Taps for moves, a buzz for right and wrong answers' : 'Feel moves on a Force Touch trackpad')), el('input', { type: 'checkbox', checked: store.get('haptics', true), onchange: e => store.set('haptics', e.target.checked) })) : '',
         el('div.set-row', el('div.grow', '♟ Menu icons', el('div.muted.small', 'Chess pieces (in your piece set) or emoji')), el('select', { onchange: e => { setSetting('menuIcons', e.target.value); import('../app.js').then(a => a.refreshMenuIcons()); } }, ['pieces', 'emoji'].map(v => el('option', { value: v, selected: (s.menuIcons || 'pieces') === v }, v === 'pieces' ? 'Chess pieces' : 'Emoji')))),
         el('div.set-row', el('div.grow', 'Animations & confetti'), el('input', { type: 'checkbox', checked: store.get('fx', true), onchange: e => store.set('fx', e.target.checked) }))),
       el('div.card', el('h3', '🖌 App look'),
@@ -55,6 +74,7 @@ export default {
       el('div.card', el('h3', 'Gameplay'), tog('autoQueen', 'Always promote to queen'), tog('premoves', 'Allow premoves'), tog('confirmResign', 'Confirm before resigning'), tog('sound', 'Sounds'), tog('zenMode', 'Zen mode', 'Hide extra UI while playing')),
       el('div.card', el('h3', 'Coach & analysis'), tog('coachLive', 'Live coach on by default', 'Shows 3 good / 3 middling / 3 bad moves on your turn (bots and analysis only)'), tog('coachArrows', 'Coach arrows on board'), tog('coachShowBad', 'Show bad moves'), tog('showEvalBar', 'Eval bar'),
         num('coachDepth', 'Coach depth', 8, 18, 1, 'Higher is stronger but slower'), num('reviewDepth', 'Game Review depth', 10, 20, 1, '14 is fast and accurate; 18+ is slower')),
+      isNative ? this.notifyCard() : '',
       isNative ? this.updateCard() : '',
       el('div.card', el('h3', 'Data'),
         el('div.row', el('button.btn', { onclick: () => { const blob = JSON.stringify(Object.fromEntries(['games', 'ratings', 'ratingHistory', 'mistakes', 'lessonsDone', 'openingProgress', 'repertoire', 'endgameProgress', 'best', 'activity', 'settings'].map(k => [k, store.get(k, null)]))); import('../util.js').then(u => u.download('chess-backup.json', blob)); } }, '⤓ Back up my progress'),
@@ -62,6 +82,7 @@ export default {
       el('div.card.muted.small', el('p', 'Engine: Stockfish 19 (GPLv3) via stockfish.js. Pieces: Colin M.L. Burnett (CC BY-SA 3.0 / GPL). Chess logic: chess.js (BSD-2).'),
         el('p', 'Fair play: the coach and engine never run on live chess.com or ChessKid games. Review those after they finish.')));
     this.main.append(this.root);
+    if (keep) { this.root.style.animation = 'none'; this.root.scrollTop = keep[0]; this.main.scrollTop = keep[1]; document.scrollingElement.scrollTop = keep[2]; }
   },
   unmount() { window.removeEventListener('update-info', this._u); this.root.remove(); },
 };

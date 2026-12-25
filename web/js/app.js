@@ -128,6 +128,7 @@ document.body.append(sidebar(), el('main#main'), tabbar());
 if (window.__platform === 'ios') document.documentElement.classList.add('ios');
 go('home');
 import('./update.js');
+import('./notify.js');
 // iPhone/iPad text size can change while the app is in the background.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && window.__platform === 'ios') applyTheme(); });
 window.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && /^[1-9]$/.test(e.key)) { const ids = NAV.filter(Boolean).map(n => n[0]); const id = ids[+e.key - 1]; if (id) { e.preventDefault(); go(id); } } });
