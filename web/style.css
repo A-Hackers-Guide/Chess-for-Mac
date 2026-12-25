@@ -517,3 +517,12 @@ html.ios #main { height: calc(100vh - env(safe-area-inset-top)); }
 .more-icon.has-piece { width: 34px; height: 34px; display: grid; margin: 0 auto; }
 .nav-item:hover .nav-icon.has-piece { transform: translateY(-1px) scale(1.08); transition: transform .15s; }
 .tile-piece { display: block; width: 44px; height: 44px; filter: drop-shadow(0 2px 3px #0007); }
+.battle-score { display: flex; justify-content: center; align-items: center; gap: 28px; font-weight: 700; } .battle-score .vs { opacity: .5; font-size: 20px; } .battle-bot { color: #e6a817; }
+/* 📱 iPad / tablet portrait: icon-only menu, big board on top, panel below */
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+  #sidebar { width: 64px; } #sidebar .nav-label, #sidebar .logo-text { display: none; } #sidebar .nav-item { justify-content: center; padding-left: 0; padding-right: 0; }
+  .view.split { flex-direction: column; overflow: hidden; height: 100%; gap: 8px; padding: 10px; }
+  .view.split > .stage { flex: none; width: 100%; height: min(calc(100vw - 64px), 62vh); }
+  .view.split > .panel { width: 100%; max-width: none; min-width: 0; flex: 1 1 auto; min-height: 0; }
+  .vision-host { --board: min(78vw, 56vh); }
+}

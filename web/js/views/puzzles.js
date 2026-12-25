@@ -48,7 +48,7 @@ export default {
   unmount() { const S = this.s; S.dead = true; clearInterval(S.timer); S.gv.destroy(); },
 
   home() {
-    const S = this.s; S.active = false; clearInterval(S.timer);
+    const S = this.s; S.battle = null; S.active = false; clearInterval(S.timer);
     S.model = new GameModel(); S.gv.setPlayers({ name: 'White' }, { name: 'Black' }); S.gv.show(S.model, { animate: false });
     const themes = {}; PZ.forEach(p => p.themes.forEach(t => themes[t] = (themes[t] || 0) + 1)); if (LX) Object.entries(LX.themes).forEach(([t, n]) => themes[t] = (themes[t] || 0) + n);
     const mist = mistakes();
@@ -59,6 +59,7 @@ export default {
       el('div.panel-scroll',
         hist.length > 1 ? spark : '',
         card('🎯', 'Rated puzzles', 'Puzzles matched to your rating', () => this.startMode('rated')),
+        card('⚔️', 'Puzzle Battle', 'Race a bot for 3 minutes — first to solve more wins', () => this.battlePick()),
         card('🔥', 'Puzzle Rush · 3 min', 'Solve as many as you can, 3 strikes', () => this.startMode('rush', 180)),
         card('⚡', 'Puzzle Rush · 5 min', 'More time, same 3 strikes', () => this.startMode('rush', 300)),
         card('📈', 'Puzzle Streak', 'Gets harder every puzzle, one mistake ends it', () => this.startMode('streak')),
@@ -119,11 +120,11 @@ export default {
   },
   panel() {
     const S = this.s; const pz = S.pz;
-    const head = S.mode === 'rush' ? el('div.rush-head', S.rushClock = el('div.rush-clock', fmtClock(S.deadline - performance.now())), el('div.rush-score', S.score), el('div.strikes', '✗'.repeat(S.strikes) + '○'.repeat(3 - S.strikes)))
+    const head = S.mode === 'rush' ? el('div.rush-head', S.rushClock = el('div.rush-clock', fmtClock(S.deadline - performance.now())), el('div.rush-score', S.score), el('div.strikes', '✗'.repeat(S.strikes) + '○'.repeat(3 - S.strikes)), S.battle ? (S.battleEl = el('div.rush-score.battle-bot', `${S.battle.ic} ${S.battle.score}`)) : '')
       : S.mode === 'streak' ? el('div.rush-head', el('div.rush-score', '🔥 ' + S.streak))
       : el('div.muted', pz.rating ? `Puzzle rating ${pz.rating} · Your rating ${rating('puzzles')}` : pz.note || '');
     S.statusEl = el('div.pz-status');
-    S.panel.replaceChildren(el('div.panel-head', el('h2', { mode: '', rated: '🎯 Rated', rush: '🔥 Puzzle Rush', streak: '📈 Streak', theme: '🏷 ' + (THEME_NAMES[S.theme] || S.theme), mistakes: '🧠 Your mistakes', daily: '☀️ Daily puzzle', external: '☀️ Chess.com puzzle' }[S.mode] || '🧩 Puzzle'), head),
+    S.panel.replaceChildren(el('div.panel-head', el('h2', { mode: '', rated: '🎯 Rated', rush: S.battle ? '⚔️ vs ' + S.battle.name : '🔥 Puzzle Rush', streak: '📈 Streak', theme: '🏷 ' + (THEME_NAMES[S.theme] || S.theme), mistakes: '🧠 Your mistakes', daily: '☀️ Daily puzzle', external: '☀️ Chess.com puzzle' }[S.mode] || '🧩 Puzzle'), head),
       el('div.panel-scroll', S.statusEl, pz.note && S.mode === 'mistakes' ? el('p.muted.small', pz.note) : '',
         S.themesEl = el('div.themes-reveal')),
       el('div.panel-foot.actions',
@@ -195,13 +196,35 @@ export default {
     this.status('Solution shown', ''); S.nextBtn.hidden = false;
     S.themesEl.replaceChildren(...S.pz.themes.map(t => el('span.chip', THEME_NAMES[t] || t)), el('button.btn.small', { onclick: () => go('analysis', { fen: S.pz.fen }) }, 'Analyze'), this.explainBtn());
   },
+  battlePick() {
+    const S = this.s; const opps = [['🐢', 'Turtle', 0.09], ['🦊', 'Fox', 0.14], ['🦉', 'Owl', 0.2], ['🐉', 'Dragon', 0.28]];
+    S.panel.replaceChildren(el('div.panel-head', el('button.link', { onclick: () => this.home() }, '⟵ Puzzles'), el('h2', '⚔️ Puzzle Battle')),
+      el('div.panel-scroll', el('p.muted', 'Solve as many puzzles as you can in 3 minutes while a bot races you. Three strikes and you\'re out. Puzzles get harder as you go.'),
+        el('div.bot-grid', opps.map(([ic, name, speed]) => el('div.bot-card', { onclick: () => { S.battle = { ic, name, speed, score: 0 }; this.startMode('rush', 180); } }, el('div.bot-emoji', ic), el('b', name), el('div.muted.small', `~${Math.round(speed * 180 / 1.6)} puzzles`))))));
+  },
+  tickBattle() {
+    const S = this.s; if (!S.battle || S.mode !== 'rush') return;
+    // the bot solves a puzzle every ~1/speed seconds on average, slowing down as puzzles get harder
+    if (Math.random() < S.battle.speed / 5 * Math.max(0.35, 1 - S.battle.score * 0.025)) { S.battle.score++; if (S.battleEl) S.battleEl.textContent = `${S.battle.ic} ${S.battle.score}`; }
+  },
   tickRush() {
+    this.tickBattle();
     const S = this.s; const left = S.deadline - performance.now();
     if (S.rushClock) { S.rushClock.textContent = fmtClock(left); S.rushClock.classList.toggle('low', left < 20000); }
     if (left <= 0) this.endRun();
   },
+  endBattle() {
+    const S = this.s; const b = S.battle; S.battle = null; const won = S.score > b.score, tie = S.score === b.score;
+    sfx(won ? 'win' : 'end'); import('../fx.js').then(fx => { fx.resultBanner(won ? 'You win!' : tie ? 'Draw!' : b.name + ' wins', won); if (won) fx.confetti(90); });
+    if (won) { store.update('battleWins', {}, w => { w[b.name] = (w[b.name] || 0) + 1; }); import('../achievements.js').then(a => { a.unlock('battle'); if (b.name === 'Dragon') a.unlock('dragon'); }); }
+    S.panel.replaceChildren(el('div.panel-head', el('h2', '⚔️ Battle over')),
+      el('div.panel-scroll.center', el('div.battle-score', el('div', el('div.huge', S.score), 'You'), el('div.vs', 'vs'), el('div', el('div.huge', b.score), b.ic + ' ' + b.name)),
+        el('p', won ? '🏆 Victory!' : tie ? '🤝 A tie — rematch?' : 'So close — try again!')),
+      el('div.panel-foot.actions', el('button.btn.primary', { onclick: () => { S.battle = { ...b, score: 0 }; this.startMode('rush', 180); } }, 'Rematch'), el('button.btn', { onclick: () => this.battlePick() }, 'Other bot'), el('button.btn', { onclick: () => this.home() }, 'Puzzles home')));
+  },
   endRun() {
     const S = this.s; clearInterval(S.timer); S.active = false;
+    if (S.battle && S.mode === 'rush') return this.endBattle();
     const kind = S.mode === 'rush' ? 'rush' : 'streak'; const val = S.mode === 'rush' ? S.score : S.streak;
     const best = store.get('best', {}); const record = val > (best[kind] || 0); if (record) store.update('best', {}, b => { b[kind] = val; });
     sfx(record ? 'win' : 'end');

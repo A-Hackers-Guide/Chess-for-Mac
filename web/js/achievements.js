@@ -28,6 +28,8 @@ export const ACHIEVEMENTS = [
   ['prating1600', '🔭', 'Eagle Eye', 'Reach a 1600 puzzle rating', 'Puzzles', () => rating('puzzles') >= 1600],
   ['daily1', '☀️', 'Good Morning', 'Solve a daily puzzle', 'Puzzles'],
   ['daily7', '🌅', 'Daily Ritual', 'Solve the daily puzzle 7 days in a row', 'Puzzles'],
+  ['battle', '⚔️', 'Battle Ready', 'Win a Puzzle Battle', 'Puzzles'],
+  ['dragon', '🐉', 'Dragon Slayer', 'Beat the Dragon in Puzzle Battle', 'Puzzles'],
   ['rush15', '🔥', 'Speed Demon', 'Score 15+ in Puzzle Rush', 'Puzzles', () => rating('rush') >= 15],
   ['rush30', '⚡', 'Lightning', 'Score 30+ in Puzzle Rush', 'Puzzles', () => rating('rush') >= 30],
   ['lessons5', '🎓', 'Student', 'Finish 5 lessons', 'Learn', () => total('lessons') >= 5],

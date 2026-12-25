@@ -26,6 +26,16 @@ import { figSan } from '../gameview.js';
 
 const TIMES = [['∞', null, 0], ['1 min', 60, 0], ['3 | 2', 180, 2], ['5 min', 300, 0], ['10 min', 600, 0], ['15 | 10', 900, 10], ['30 min', 1800, 0]];
 
+/** start position where `side` is missing a piece: p = f-pawn, n = b-knight, r = a-rook (castling fixed), q = queen */
+function oddsFen(kind, side) {
+  const rows = ['rnbqkbnr', 'pppppppp', '8', '8', '8', '8', 'PPPPPPPP', 'RNBQKBNR'];
+  const back = side === 'w' ? 7 : 0, pawns = side === 'w' ? 6 : 1; const up = side === 'w' ? s => s.toUpperCase() : s => s;
+  const set = (r, file, ch) => { const a = rows[r].split(''); a[file] = ch; rows[r] = a.join('').replace(/1+/g, m => m.length); };
+  if (kind === 'p') set(pawns, 5, '1'); if (kind === 'n') set(back, 1, '1'); if (kind === 'r') set(back, 0, '1'); if (kind === 'q') set(back, 3, '1');
+  let castle = 'KQkq'; if (kind === 'r') castle = castle.replace(side === 'w' ? 'Q' : 'q', '');
+  void up; return rows.join('/') + ' w ' + castle + ' - 0 1';
+}
+
 export default {
   id: 'play', title: 'Play', icon: '♟',
   mount(main, params = {}) {
@@ -94,6 +104,7 @@ export default {
         el('div.field', el('label', 'Training'),
           el('label.check', el('input', { type: 'checkbox', checked: cfg.coach, onchange: e => { cfg.coach = e.target.checked; save(); } }), ' Live coach (3 good / 3 middling / 3 bad moves)'),
           el('label.check', el('input', { type: 'checkbox', checked: cfg.takebacks, onchange: e => { cfg.takebacks = e.target.checked; save(); } }), ' Allow takebacks & hints'),
+          el('div.row', el('span.muted', '⚖️ Odds: the bot starts without '), el('select', { onchange: e => { cfg.odds = e.target.value; save(); } }, [['', 'nothing (normal game)'], ['p', 'its f-pawn'], ['n', 'a knight'], ['r', 'a rook'], ['q', 'its queen']].map(([v, l]) => el('option', { value: v, selected: (cfg.odds || '') === v }, l)))),
           el('label.check', el('input', { type: 'checkbox', checked: !!cfg.blind, onchange: e => { cfg.blind = e.target.checked; save(); } }), ' 🙈 Blindfold (pieces hidden; tap 👁 to peek)')),
         el('div.field', el('label', 'Start position'), el('div.row', el('input.grow#startfen', { placeholder: 'Standard (or paste a FEN)', value: cfg.fen || '' }),
           el('button.btn.small', { onclick: () => { S.free = !S.free; toast(S.free ? 'Free move mode: move both sides to set up a line, then press Play' : 'Free move mode off'); } }, 'Set up')))),
@@ -115,6 +126,8 @@ export default {
     if (fenIn) { try { new Chess(fenIn); S.model.reset(fenIn); } catch { return toast('That FEN is not valid', 'bad'); } }
     else if (!S.free && !S.model.moves.length) S.model.reset();
     S.color = cfg.color === 'r' ? (Math.random() < 0.5 ? 'w' : 'b') : cfg.color;
+    S.odds = !fenIn && !S.free && cfg.odds && cfg.mode === 'bot' ? cfg.odds : '';
+    if (S.odds) S.model.reset(oddsFen(S.odds, S.color === 'w' ? 'b' : 'w'));
     S.setupCfg = { ...cfg }; S.isCoach = cfg.mode === 'coach';
     S.cfg = { ...cfg, color: S.color, mode: S.isCoach ? 'bot' : cfg.mode, coach: S.isCoach ? true : cfg.coach, takebacks: S.isCoach ? true : cfg.takebacks };
     S.trap = null; S.lastTrapPly = -99; S.paused = false; S.trapsSet = 0; S.trapsFound = 0;
@@ -353,7 +366,7 @@ export default {
     if (userScore === 1) { confetti(); resultBanner('You won! 🎉', true); } else if (userScore === 0) resultBanner(reason === 'checkmate' ? 'Checkmate' : 'Game over', false); else if (userScore === 0.5) resultBanner('Draw', false);
     if (userScore != null && S.isCoach) { ratingLine = `You punished ${S.trapsFound} of ${S.trapsSet} coach mistakes.`; this.coachSay(userScore === 1 ? 'Great game — you earned that win!' : userScore === 0 ? 'Good effort! Let\'s look at the review together to see where it turned.' : 'A hard-fought draw!'); }
     else if (userScore != null) {
-      const before = rating('bots'); const after = elo(before, bot.rating, userScore, S.takebacks || S.hints ? 12 : 32); setRating('bots', after);
+      const before = rating('bots'); const after = S.odds ? before : elo(before, bot.rating, userScore, S.takebacks || S.hints ? 12 : 32); if (!S.odds) setRating('bots', after);
       ratingLine = `Bot rating ${before} → ${after} (${after >= before ? '+' : ''}${after - before})`;
       this.botSay(userScore === 1 ? say('lose') : userScore === 0 ? say('win') : 'A fair result!');
       if (S.setupCfg?.ladder) { const L = store.get('ladder', {}); const lv = L.level || bot.rating;
