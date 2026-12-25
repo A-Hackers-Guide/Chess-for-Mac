@@ -19,12 +19,12 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "1.8.0",
-          "buildVersion": "1.8.0",
-          "date": "2026-12-25T12:57:44Z",
-          "localizedDescription": "Auto-updates, SideHub/AltStore install, menu & text size, iPhone layout fixes.",
-          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.8.0/Chess.ipa",
-          "size": 15658526,
+          "version": "1.8.1",
+          "buildVersion": "1.8.1",
+          "date": "2026-12-25T13:04:55Z",
+          "localizedDescription": "No tap delay on menus; iPhone wording fixes.",
+          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.8.1/Chess.ipa",
+          "size": 15658620,
           "minOSVersion": "17.0"
         }
       ],
@@ -32,11 +32,11 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "1.8.0",
-      "versionDate": "2026-12-25T12:57:44Z",
-      "versionDescription": "Auto-updates, SideHub/AltStore install, menu & text size, iPhone layout fixes.",
-      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.8.0/Chess.ipa",
-      "size": 15658526
+      "version": "1.8.1",
+      "versionDate": "2026-12-25T13:04:55Z",
+      "versionDescription": "No tap delay on menus; iPhone wording fixes.",
+      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.8.1/Chess.ipa",
+      "size": 15658620
     }
   ],
   "news": []
