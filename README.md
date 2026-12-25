@@ -21,6 +21,13 @@ Download `Chess.app.zip` from [Releases](../../releases), unzip it and move it t
 ## iPhone & iPad
 Download `Chess.ipa` from [Releases](../../releases) and install it with a sideloading tool such as **SideStore**, **AltStore** or **LiveContainer**. These tools sign the app with your own Apple ID; the IPA itself is unsigned. You get the same app with a phone layout: bottom tabs, a full-width board and haptics. On iOS the built-in Stockfish 19 does all the analysis, because native engines are Mac-only.
 
+**AltStore / SideStore source:** add `https://raw.githubusercontent.com/A-Hackers-Guide/Chess-for-Mac/main/altstore.json` under Sources, and the store keeps Chess updated.
+
+## Updates
+Both apps check for updates every time they open (Settings › ⬆️ Updates turns this off).
+- **Mac:** the new version downloads by itself. From the Home screen the app restarts into it after a 10-second countdown; anywhere else it installs when you quit.
+- **iPhone/iPad:** new features download by themselves (only the files that changed) and load on the next restart. When an update needs a new IPA, **Update app** opens **SideHub** to install it; without SideHub it adds the Chess source to AltStore or SideStore, or opens this GitHub page.
+
 ## Build from source
 ```bash
 ./build.sh              # builds and installs Chess.app

@@ -35,6 +35,81 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {}
 }
 
+// MARK: - auto-update from this app's GitHub releases (only github.com hosts; installs after the app quits)
+let releaseRepo = "A-Hackers-Guide/Chess-for-Mac"
+let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+func versionNewer(_ a: String, than b: String) -> Bool {
+    let pa = a.split(separator: ".").map { Int($0) ?? 0 }, pb = b.split(separator: ".").map { Int($0) ?? 0 }
+    for i in 0..<max(pa.count, pb.count) { let x = i < pa.count ? pa[i] : 0, y = i < pb.count ? pb[i] : 0; if x != y { return x > y } }
+    return false
+}
+func latestRelease(_ done: @escaping ([String: Any]?) -> Void) {
+    var req = URLRequest(url: URL(string: "https://api.github.com/repos/\(releaseRepo)/releases/latest")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+    req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept"); req.setValue("ChessApp-Updater", forHTTPHeaderField: "User-Agent")
+    URLSession.shared.dataTask(with: req) { d, r, _ in
+        guard (r as? HTTPURLResponse)?.statusCode == 200, let d, let j = try? JSONSerialization.jsonObject(with: d) as? [String: Any] else { return done(nil) }
+        done(j)
+    }.resume()
+}
+func releaseAsset(_ rel: [String: Any], _ name: String) -> URL? {
+    guard let assets = rel["assets"] as? [[String: Any]], let a = assets.first(where: { $0["name"] as? String == name }),
+          let s = a["browser_download_url"] as? String, let u = URL(string: s), u.scheme == "https", u.host == "github.com" else { return nil }
+    return u
+}
+
+final class MacUpdater {
+    static let shared = MacUpdater()
+    weak var app: AppDelegate?
+    var state = "idle", latest: String?, notes = "", staged: URL?, lastCheck = Date.distantPast
+    let dir = supportDir.appendingPathComponent("update")
+    var autoOn: Bool { store.data["autoUpdate"] != "false" }
+    // Dev builds (run from the repo's build folder) never replace themselves.
+    var installable: Bool { let p = Bundle.main.bundleURL.path; return !p.contains("/build/") && FileManager.default.isWritableFile(atPath: Bundle.main.bundleURL.deletingLastPathComponent().path) }
+    func info() -> [String: Any] { ["type": "update", "platform": "mac", "current": appVersion, "latest": latest ?? NSNull(), "state": state, "auto": autoOn, "notes": notes, "installable": installable] }
+    func push() { DispatchQueue.main.async { self.app?.sendToApp(self.info()) } }
+    func check(manual: Bool) {
+        if ["checking", "downloading", "ready"].contains(state) { return push() }
+        lastCheck = Date(); state = "checking"; if manual { push() }
+        latestRelease { rel in
+            guard let rel, let tag = rel["tag_name"] as? String else { self.state = "error"; return self.push() }
+            let v = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+            self.latest = v; self.notes = rel["body"] as? String ?? ""
+            guard versionNewer(v, than: appVersion) else { self.state = "none"; return self.push() }
+            guard self.installable, let zip = releaseAsset(rel, "Chess-mac.zip") else { self.state = "available"; return self.push() }
+            self.download(zip, version: v)
+        }
+    }
+    func download(_ url: URL, version: String) {
+        state = "downloading"; push()
+        URLSession.shared.downloadTask(with: url) { tmp, resp, _ in
+            let fail = { self.state = "error"; self.push() }
+            guard let tmp, (resp as? HTTPURLResponse)?.statusCode == 200 else { return fail() }
+            let fm = FileManager.default
+            try? fm.removeItem(at: self.dir); try? fm.createDirectory(at: self.dir, withIntermediateDirectories: true)
+            let zip = self.dir.appendingPathComponent("Chess-mac.zip"); try? fm.moveItem(at: tmp, to: zip)
+            func run(_ exe: String, _ args: [String]) -> Int32 { let p = Process(); p.executableURL = URL(fileURLWithPath: exe); p.arguments = args; do { try p.run() } catch { return -1 }; p.waitUntilExit(); return p.terminationStatus }
+            guard run("/usr/bin/ditto", ["-x", "-k", zip.path, self.dir.appendingPathComponent("x").path]) == 0 else { return fail() }
+            let app = self.dir.appendingPathComponent("x/Chess.app")
+            let plist = NSDictionary(contentsOf: app.appendingPathComponent("Contents/Info.plist"))
+            guard plist?["CFBundleIdentifier"] as? String == Bundle.main.bundleIdentifier, plist?["CFBundleShortVersionString"] as? String == version,
+                  run("/usr/bin/codesign", ["--verify", "--deep", app.path]) == 0 else { return fail() }
+            try? fm.removeItem(at: zip)
+            self.staged = app; self.state = "ready"; self.push()
+        }.resume()
+    }
+    /// Swaps the new Chess.app in once this process has exited, then optionally reopens it.
+    func install(relaunch: Bool) {
+        guard let staged, state == "ready" else { return }
+        let q = { (s: String) in "'" + s.replacingOccurrences(of: "'", with: "'\\''") + "'" }
+        let t = Bundle.main.bundleURL.path, old = t + ".old"
+        let script = "while kill -0 \(getpid()) 2>/dev/null; do sleep 0.2; done; rm -rf \(q(old)); if mv \(q(t)) \(q(old)); then if mv \(q(staged.path)) \(q(t)); then rm -rf \(q(old)); else mv \(q(old)) \(q(t)); fi; fi; " + (relaunch ? "open \(q(t))" : "")
+        let p = Process(); p.executableURL = URL(fileURLWithPath: "/bin/sh"); p.arguments = ["-c", script]
+        do { try p.run() } catch { return }
+        state = "installing"; self.staged = nil
+        if relaunch { NSApp.terminate(nil) }
+    }
+}
+
 // MARK: - persistent store
 final class Store {
     var data: [String: String] = [:]   // key -> JSON text
@@ -250,11 +325,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         web.load(URLRequest(url: URL(string: "chessapp://app/index.html")!))
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        MacUpdater.shared.app = self
+        DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if MacUpdater.shared.autoOn { MacUpdater.shared.check(manual: false) } }
+        Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { _ in if MacUpdater.shared.autoOn { MacUpdater.shared.check(manual: false) } }
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "chess-adblock", encodedContentRuleList: adBlockRules) { list, err in compiledAdRules = list; if let e = err { NSLog("adblock: \(e)") } }
     }
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { window.makeKeyAndOrderFront(nil); return true }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
-    func applicationWillTerminate(_ n: Notification) { store.flush(); UCIHub.shared.stopAll() }
+    func applicationWillTerminate(_ n: Notification) { store.flush(); UCIHub.shared.stopAll(); if MacUpdater.shared.state == "ready" { MacUpdater.shared.install(relaunch: false) } }
 
     func sendToApp(_ msg: [String: Any]) {
         guard let d = try? JSONSerialization.data(withJSONObject: msg), let s = String(data: d, encoding: .utf8) else { return }
@@ -350,6 +428,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             let dst = URL(fileURLWithPath: src).deletingPathExtension().appendingPathExtension("gif")
             let fps = m["fps"] as? Double ?? 12, width = m["width"] as? Double ?? 800
             Task { do { try await makeGif(src: URL(fileURLWithPath: src), dst: dst, fps: fps, maxWidth: CGFloat(width)); self.reply(id, true, dst.path) } catch { self.reply(id, false, error.localizedDescription) } }
+        case "updateInfo": reply(id, true, MacUpdater.shared.info())
+        case "updateCheck": MacUpdater.shared.check(manual: true); reply(id, true, nil)
+        case "updateRestart": reply(id, true, nil); DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { MacUpdater.shared.install(relaunch: true) }
+        case "openRelease": NSWorkspace.shared.open(URL(string: "https://github.com/\(releaseRepo)/releases/latest")!); reply(id, true, nil)
         default: reply(id, false, "Unknown command")
         }
     }

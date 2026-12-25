@@ -16,7 +16,7 @@ export const PIECE_STYLES = {
 export const PIECE_SETS = Object.fromEntries(Object.entries(PIECE_STYLES).map(([k, v]) => [k, v.name]));
 
 const DEFAULTS = {
-  boardTheme: 'green', pieceSet: 'classic', uiTheme: 'classic', accent: 'green', uiFont: 'system', corners: 'normal', density: 'comfy', sound: true, animMs: 160, coords: true, legalDots: true, highlightLast: true,
+  boardTheme: 'green', pieceSet: 'classic', uiTheme: 'classic', accent: 'green', uiFont: 'system', corners: 'normal', density: 'comfy', uiSize: 'auto', sound: true, animMs: 160, coords: true, legalDots: true, highlightLast: true,
   autoQueen: false, premoves: true, confirmResign: true, showEvalBar: true, coachArrows: true, coachDepth: 12,
   coachLive: true, coachShowBad: true, reviewDepth: 14, moveNotation: 'san', figurine: true, darkMode: true, zenMode: false,
 };

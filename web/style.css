@@ -542,3 +542,60 @@ body.zen .view.split > .stage { width: 100% !important; height: 100% !important;
 /* Trainer boards never overflow a narrow stage (Mac window resized small). */
 .stage:has(> .vision-host) { container-type: inline-size; }
 .vision-host { width: min(var(--board), 96cqw); } .vision-host .board { width: min(var(--board), 96cqw); height: min(var(--board), 96cqw); }
+/* ⬆️ update banner — sits above the phone tab bar and inside the safe area */
+.update-bar { position: fixed; z-index: 3000; left: 50%; transform: translateX(-50%); bottom: calc(16px + env(safe-area-inset-bottom)); width: min(560px, calc(100vw - 24px));
+  display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; padding: 12px 14px; border-radius: 12px; background: var(--card, #2b2926); color: var(--text, #fff);
+  box-shadow: 0 8px 30px #0008; border: 1px solid #ffffff22; font-weight: 600; }
+.update-bar .update-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 760px) { .update-bar { bottom: calc(72px + env(safe-area-inset-bottom)); } }
+
+/* ───────── Menu & text size (Settings › App look) ─────────
+   Scales menus, panels and pages by --ui-zoom. Containers keep their layout size; their contents zoom,
+   so nothing overflows the window and the board keeps its own size. */
+:root { --ui-zoom: 1; --tabh: calc(62px * var(--ui-zoom)); }
+#sidebar { width: calc(168px * var(--ui-zoom)); }
+#sidebar > *, .panel-head, .panel-scroll, .panel-foot, .view.page > *, .more-panel > *, .modal, #toasts, .update-bar { zoom: var(--ui-zoom); }
+body.nav-small #sidebar { width: calc(58px * var(--ui-zoom)); }
+@media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) { #sidebar { width: calc(64px * var(--ui-zoom)); } }
+.seg.wrap { flex-wrap: wrap; }
+/* Touch: every tappable control at least 44 pt tall on iPhone/iPad */
+html.ios .btn, html.ios .seg button, html.ios .nav-item, html.ios .op-row, html.ios select, html.ios .set-row { min-height: 44px; }
+html.ios input[type=checkbox] { width: 22px; height: 22px; }
+@media (max-width: 760px) {
+  #main, html.ios #main { height: calc(100dvh - var(--tabh) - env(safe-area-inset-bottom) - env(safe-area-inset-top)); }
+  #tabbar { height: calc(var(--tabh) + env(safe-area-inset-bottom)); }
+  .tab { font-size: calc(11px * var(--ui-zoom)); min-height: 44px; } .tab-icon { font-size: calc(22px * var(--ui-zoom)); }
+  .tab-icon .menu-piece { width: calc(26px * var(--ui-zoom)); height: calc(26px * var(--ui-zoom)); }
+  .more-sheet { bottom: calc(var(--tabh) + env(safe-area-inset-bottom)); }
+  .update-bar { bottom: calc(var(--tabh) + 10px + env(safe-area-inset-bottom)); }
+  /* toasts sat behind the tab bar on phones */
+  #toasts { bottom: calc(var(--tabh) + 12px + env(safe-area-inset-bottom)); width: calc(100vw - 24px); }
+  .toast { max-width: 100%; text-align: center; }
+}
+/* stacking order: tab bar < sheets < modals < toasts < update banner */
+.modal-wrap { z-index: 1500; } #toasts { z-index: 2000; }
+/* Phones: panels under the board scroll as one page (no tiny inner scroll boxes); action buttons stay pinned. */
+@media (max-width: 760px) {
+  .view.split > .panel { overflow-y: auto; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .view.split > .panel > .panel-scroll { flex: none; overflow: visible; min-height: auto; }
+  .view.split > .panel > .panel-foot { position: sticky; bottom: 0; z-index: 2; margin-top: auto; }
+  .view.split > .panel > .panel-head { flex: none; }
+}
+@media (max-width: 760px) {
+  .view.split > .panel > * { order: 2; }
+  .view.split > .panel > .panel-head { order: 0; } .view.split > .panel > .chat, .view.split > .panel > .list-host { order: 1; }
+  .view.split > .panel > .panel-foot { order: 3; }
+}
+/* Phones: the 🎨 board button sits at the bottom-right corner — keep the clock and "thinking…" clear of it */
+@media (max-width: 760px) { .player.bottom { padding-right: 46px; } html.ios .board-pick { min-height: 0; } }
+
+/* Piece-set previews: shrink to fit their tile instead of spilling into the neighbours */
+.piece-opt { min-width: 0; overflow: hidden; }
+.piece-opt .row-pc > div { width: min(30px, calc((100% - 10px) / 6)) !important; min-width: 0; height: 30px !important; flex: 0 1 30px; }
+@media (max-width: 760px) {
+  .piece-grid { grid-template-columns: repeat(2, 1fr); }
+  .stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; } .stat { min-width: 0; padding: 10px 8px; text-align: center; } .stat-num { font-size: 19px; white-space: nowrap; } .stat-label { font-size: 11px; }
+}
+@media (max-width: 360px) { .stat-row { grid-template-columns: repeat(2, 1fr); } }
+body:has(.update-bar) #toasts { bottom: calc(var(--tabh, 0px) + 140px + env(safe-area-inset-bottom)); }
+@media (min-width: 761px) { body:has(.update-bar) #toasts { bottom: 110px; } }

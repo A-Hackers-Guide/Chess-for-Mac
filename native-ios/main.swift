@@ -6,6 +6,7 @@ import WebKit
 import SafariServices
 import Security
 import UniformTypeIdentifiers
+import CryptoKit
 
 let resDir = Bundle.main.resourceURL!.appendingPathComponent("web")
 let supportDir: URL = {
@@ -15,6 +16,108 @@ let supportDir: URL = {
 }()
 let storeURL = supportDir.appendingPathComponent("store.json")
 
+// MARK: - auto-update. iOS can't reinstall its own (sideloaded) app, so updates download just the changed
+// web files from this app's GitHub release into Application Support and serve them over the bundled ones.
+// If a release needs a newer native shell (nativeAPI), the app says so and links to the new IPA instead.
+let releaseRepo = "A-Hackers-Guide/Chess-for-Mac"
+let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+let nativeAPI = 1
+let updRoot: URL = { let u = supportDir.appendingPathComponent("webupdates"); try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true); return u }()
+func versionNewer(_ a: String, than b: String) -> Bool {
+    let pa = a.split(separator: ".").map { Int($0) ?? 0 }, pb = b.split(separator: ".").map { Int($0) ?? 0 }
+    for i in 0..<max(pa.count, pb.count) { let x = i < pa.count ? pa[i] : 0, y = i < pb.count ? pb[i] : 0; if x != y { return x > y } }
+    return false
+}
+func readJSON(_ u: URL) -> [String: Any]? { (try? Data(contentsOf: u)).flatMap { try? JSONSerialization.jsonObject(with: $0) as? [String: Any] } }
+func sha256(_ d: Data) -> String { SHA256.hash(data: d).map { String(format: "%02x", $0) }.joined() }
+func safeRel(_ p: String) -> Bool { !p.isEmpty && !p.hasPrefix("/") && !p.split(separator: "/").contains("..") }
+
+/// The update folder in use for this run (nil = bundled files only). Chosen at launch or on "restart now".
+struct LiveWeb { let dir: URL; let version: String; let files: [String: String]; let deleted: Set<String> }
+var liveWeb: LiveWeb? = nil
+func loadLiveWeb() {
+    let fm = FileManager.default
+    var keep: String? = nil
+    if let a = readJSON(updRoot.appendingPathComponent("active.json")), let name = a["dir"] as? String, let v = a["version"] as? String,
+       versionNewer(v, than: appVersion), safeRel(name), let m = readJSON(updRoot.appendingPathComponent(name).appendingPathComponent("manifest.json")) {
+        liveWeb = LiveWeb(dir: updRoot.appendingPathComponent(name), version: v, files: m["files"] as? [String: String] ?? [:], deleted: Set(m["deleted"] as? [String] ?? []))
+        keep = name
+    } else { liveWeb = nil; try? fm.removeItem(at: updRoot.appendingPathComponent("active.json")) }
+    for n in (try? fm.contentsOfDirectory(atPath: updRoot.path)) ?? [] where n != keep && n != "active.json" { try? fm.removeItem(at: updRoot.appendingPathComponent(n)) }
+}
+let bundledManifest: [String: String] = (readJSON(Bundle.main.resourceURL!.appendingPathComponent("web-manifest.json"))?["files"] as? [String: String]) ?? [:]
+
+final class WebUpdater {
+    static let shared = WebUpdater()
+    weak var vc: ChessVC?
+    var state = "idle", latest: String?, notes = "", pending: LiveWeb?, lastCheck = Date.distantPast
+    var autoOn: Bool { store.data["autoUpdate"] != "false" }
+    var current: String { liveWeb?.version ?? appVersion }
+    func info() -> [String: Any] { ["type": "update", "platform": "ios", "current": current, "app": appVersion, "latest": latest ?? NSNull(), "state": state, "auto": autoOn, "notes": notes, "installable": true] }
+    func push() { DispatchQueue.main.async { self.vc?.sendToApp(self.info()) } }
+    func check(manual: Bool) {
+        if ["checking", "downloading", "ready"].contains(state) { return push() }
+        lastCheck = Date(); state = "checking"; if manual { push() }
+        Task {
+            do {
+                var req = URLRequest(url: URL(string: "https://api.github.com/repos/\(releaseRepo)/releases/latest")!, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 20)
+                req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept"); req.setValue("ChessApp-Updater", forHTTPHeaderField: "User-Agent")
+                let (d, r) = try await URLSession.shared.data(for: req)
+                guard (r as? HTTPURLResponse)?.statusCode == 200, let rel = try JSONSerialization.jsonObject(with: d) as? [String: Any], let tag = rel["tag_name"] as? String else { throw URLError(.badServerResponse) }
+                let v = tag.hasPrefix("v") ? String(tag.dropFirst()) : tag
+                latest = v; notes = rel["body"] as? String ?? ""
+                guard versionNewer(v, than: current) else { state = "none"; return push() }
+                guard let assets = rel["assets"] as? [[String: Any]], let a = assets.first(where: { $0["name"] as? String == "web-manifest.json" }),
+                      let s = a["browser_download_url"] as? String, let mu = URL(string: s), mu.host == "github.com" else { state = "app-needed"; return push() }
+                let (md, mr) = try await URLSession.shared.data(from: mu)
+                guard (mr as? HTTPURLResponse)?.statusCode == 200, let m = try JSONSerialization.jsonObject(with: md) as? [String: Any],
+                      let files = m["files"] as? [String: String], (m["version"] as? String) == v else { throw URLError(.badServerResponse) }
+                if (m["nativeAPI"] as? Int ?? 99) > nativeAPI { state = "app-needed"; return push() }
+                state = "downloading"; push()
+                try await apply(version: v, tag: tag, files: files)
+                state = "ready"; push()
+            } catch { state = manual || state == "downloading" ? "error" : "idle"; push() }
+        }
+    }
+    private func apply(version: String, tag: String, files: [String: String]) async throws {
+        let fm = FileManager.default
+        let name = "v" + version, stage = updRoot.appendingPathComponent(name + ".part"), final = updRoot.appendingPathComponent(name)
+        try? fm.removeItem(at: stage); try fm.createDirectory(at: stage, withIntermediateDirectories: true)
+        let need = files.filter { safeRel($0.key) && bundledManifest[$0.key] != $0.value }
+        var toFetch: [(String, String)] = []
+        for (p, h) in need {
+            let dst = stage.appendingPathComponent(p)
+            try fm.createDirectory(at: dst.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if let lw = liveWeb, lw.files[p] == h, let d = try? Data(contentsOf: lw.dir.appendingPathComponent(p)), sha256(d) == h { try d.write(to: dst) } else { toFetch.append((p, h)) }
+        }
+        var i = 0
+        while i < toFetch.count {
+            let batch = Array(toFetch[i..<min(i + 6, toFetch.count)]); i += 6
+            try await withThrowingTaskGroup(of: Void.self) { g in
+                for (p, h) in batch { g.addTask {
+                    let enc = p.split(separator: "/").map { String($0).addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? String($0) }.joined(separator: "/")
+                    guard let u = URL(string: "https://raw.githubusercontent.com/\(releaseRepo)/\(tag)/web/\(enc)") else { throw URLError(.badURL) }
+                    let (d, r) = try await URLSession.shared.data(from: u)
+                    guard (r as? HTTPURLResponse)?.statusCode == 200, sha256(d) == h else { throw URLError(.cannotDecodeContentData) }
+                    try d.write(to: stage.appendingPathComponent(p))
+                } }
+                try await g.waitForAll()
+            }
+        }
+        let deleted = bundledManifest.keys.filter { files[$0] == nil }
+        let man = try JSONSerialization.data(withJSONObject: ["version": version, "files": need, "deleted": deleted])
+        try man.write(to: stage.appendingPathComponent("manifest.json"))
+        try? fm.removeItem(at: final); try fm.moveItem(at: stage, to: final)
+        try JSONSerialization.data(withJSONObject: ["dir": name, "version": version]).write(to: updRoot.appendingPathComponent("active.json"), options: .atomic)
+        pending = LiveWeb(dir: final, version: version, files: need, deleted: Set(deleted))
+    }
+    func restart() {
+        guard let p = pending else { return }
+        liveWeb = p; pending = nil; state = "none"
+        DispatchQueue.main.async { self.vc?.web.reload() }
+    }
+}
+
 // MARK: - bundle file server
 final class SchemeHandler: NSObject, WKURLSchemeHandler {
     static let mime: [String: String] = ["html": "text/html", "js": "text/javascript", "mjs": "text/javascript", "css": "text/css", "wasm": "application/wasm",
@@ -22,8 +125,14 @@ final class SchemeHandler: NSObject, WKURLSchemeHandler {
     func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
         guard let url = task.request.url else { return }
         var path = url.path; if path.isEmpty || path == "/" { path = "/index.html" }
-        let file = resDir.appendingPathComponent(String(path.dropFirst())).standardizedFileURL
-        guard file.path.hasPrefix(resDir.standardizedFileURL.path), let data = try? Data(contentsOf: file) else {
+        let rel = String(path.dropFirst())
+        var file = resDir.appendingPathComponent(rel).standardizedFileURL
+        if let lw = liveWeb, safeRel(rel) {
+            if lw.files[rel] != nil { file = lw.dir.appendingPathComponent(rel).standardizedFileURL }
+            else if lw.deleted.contains(rel) { file = resDir.appendingPathComponent("__deleted__") }
+        }
+        let okRoot = file.path.hasPrefix(resDir.standardizedFileURL.path) || file.path.hasPrefix(updRoot.standardizedFileURL.path)
+        guard okRoot, let data = try? Data(contentsOf: file) else {
             task.didReceive(HTTPURLResponse(url: url, statusCode: 404, httpVersion: "HTTP/1.1", headerFields: [:])!); task.didFinish(); return
         }
         let type = SchemeHandler.mime[file.pathExtension.lowercased()] ?? "application/octet-stream"
@@ -134,9 +243,24 @@ final class ChessVC: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
         case "haptic":
             let style: UIImpactFeedbackGenerator.FeedbackStyle = (m["style"] as? String) == "heavy" ? .heavy : (m["style"] as? String) == "light" ? .light : .medium
             UIImpactFeedbackGenerator(style: style).impactOccurred(); reply(id, true, nil)
+        case "updateInfo": reply(id, true, WebUpdater.shared.info())
+        case "updateCheck": WebUpdater.shared.check(manual: true); reply(id, true, nil)
+        case "updateRestart": reply(id, true, nil); WebUpdater.shared.restart()
+        case "openRelease", "installApp": reply(id, true, installApp())
         case "platform": reply(id, true, ["os": "ios", "idiom": UIDevice.current.userInterfaceIdiom == .pad ? "pad" : "phone"])
         default: reply(id, false, "Not available on iPhone/iPad")
         }
+    }
+    /// New IPA: SideHub installs it straight from the release; AltStore/SideStore get the Chess source
+    /// (they then update it themselves); otherwise the GitHub release page opens.
+    func installApp() -> String {
+        let ipa = "https://github.com/\(releaseRepo)/releases/latest/download/Chess.ipa"
+        let source = "https://raw.githubusercontent.com/\(releaseRepo)/main/altstore.json"
+        let enc = { (s: String) in s.addingPercentEncoding(withAllowedCharacters: .alphanumerics) ?? s }
+        let options: [(String, String)] = [("sidehub", "sidehub://install?url=\(enc(ipa))"), ("sidestore", "sidestore://source?url=\(enc(source))"), ("altstore", "altstore://source?url=\(enc(source))")]
+        for (name, link) in options { if let u = URL(string: link), let probe = URL(string: name + "://"), UIApplication.shared.canOpenURL(probe) { UIApplication.shared.open(u); return name } }
+        present(SFSafariViewController(url: URL(string: "https://github.com/\(releaseRepo)/releases/latest")!), animated: true)
+        return "github"
     }
     func documentPicker(_ c: UIDocumentPickerViewController, didPickDocumentsAt urls: [URL]) {
         guard let id = pendingOpen else { return }; pendingOpen = nil
@@ -169,7 +293,7 @@ final class ChessVC: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
 
 // MARK: - app
 final class AppDelegate: UIResponder, UIApplicationDelegate {
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool { true }
+    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool { loadLiveWeb(); return true }
     func application(_ application: UIApplication, configurationForConnecting s: UISceneSession, options: UIScene.ConnectionOptions) -> UISceneConfiguration {
         let c = UISceneConfiguration(name: "Default", sessionRole: s.role); c.delegateClass = SceneDelegate.self; return c
     }
@@ -179,7 +303,13 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options: UIScene.ConnectionOptions) {
         guard let ws = scene as? UIWindowScene else { return }
-        let w = UIWindow(windowScene: ws); w.rootViewController = ChessVC(); w.makeKeyAndVisible(); window = w
+        let vc = ChessVC(); WebUpdater.shared.vc = vc
+        let w = UIWindow(windowScene: ws); w.rootViewController = vc; w.makeKeyAndVisible(); window = w
+        DispatchQueue.main.asyncAfter(deadline: .now() + 5) { if WebUpdater.shared.autoOn { WebUpdater.shared.check(manual: false) } }
+    }
+    func sceneWillEnterForeground(_ scene: UIScene) {
+        let u = WebUpdater.shared
+        if u.autoOn && Date().timeIntervalSince(u.lastCheck) > 3 * 3600 { u.check(manual: false) }
     }
     func sceneDidEnterBackground(_ scene: UIScene) { store.flush() }
 }

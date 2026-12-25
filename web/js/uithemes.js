@@ -23,5 +23,16 @@ export function applyUi(s) {
   const [a, ad] = ACCENTS[s.accent] || ACCENTS.green; r.setProperty('--green', a); r.setProperty('--green-d', ad);
   r.setProperty('font-family', FONTS[s.uiFont] || FONTS.system);
   r.setProperty('--radius', { sharp: '2px', normal: '8px', round: '16px' }[s.corners] || '8px');
+  r.setProperty('--ui-zoom', String(uiZoom(s.uiSize)));
   root.dataset.ui = s.uiTheme || 'classic'; root.classList.toggle('ui-light', !!t.light); root.classList.toggle('ui-glass', !!t.glass); root.classList.toggle('ui-compact', s.density === 'compact');
+}
+
+// Menu & text size: 'auto' follows the iPhone/iPad text size (Settings › Display › Text Size); fixed sizes everywhere.
+export const UI_SIZES = [['auto', 'Auto'], ['s', 'Small'], ['m', 'Normal'], ['l', 'Large'], ['xl', 'Extra large']];
+export function uiZoom(size = 'auto') {
+  const fixed = { s: 0.9, m: 1, l: 1.15, xl: 1.3 }[size]; if (fixed) return fixed;
+  if (window.__platform !== 'ios') return 1;
+  const probe = document.createElement('span'); probe.style.cssText = 'font: -apple-system-body; position: absolute; visibility: hidden'; probe.textContent = 'x';
+  document.documentElement.append(probe); const px = parseFloat(getComputedStyle(probe).fontSize) || 17; probe.remove();
+  return Math.min(1.4, Math.max(0.9, Math.round(px / 17 * 20) / 20));
 }

@@ -19,7 +19,10 @@ sips -z 180 180 build/icon_1024.png --out "$APP/AppIcon60x60@3x.png" >/dev/null
 sips -z 152 152 build/icon_1024.png --out "$APP/AppIcon76x76@2x~ipad.png" >/dev/null
 sips -z 167 167 build/icon_1024.png --out "$APP/AppIcon83.5x83.5@2x~ipad.png" >/dev/null
 echo "› Web app"
-rsync -a --delete --exclude package.json --exclude audience.html web/ "$APP/web/"
+rsync -a --delete --exclude package.json --exclude audience.html --exclude .DS_Store web/ "$APP/web/"
+NATIVE_API=$(grep -m1 '^let nativeAPI' native-ios/main.swift | grep -o '[0-9]*')
+python3 tools/web-manifest.py "$APP/web" "$VERSION" "$NATIVE_API" "$APP/web-manifest.json"
+cp "$APP/web-manifest.json" build/web-manifest.json   # release asset: lets installed iPhone apps update their content
 cat > "$APP/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -45,6 +48,7 @@ cat > "$APP/Info.plist" <<PLIST
   <key>UISupportedInterfaceOrientations~ipad</key><array><string>UIInterfaceOrientationPortrait</string><string>UIInterfaceOrientationPortraitUpsideDown</string><string>UIInterfaceOrientationLandscapeLeft</string><string>UIInterfaceOrientationLandscapeRight</string></array>
   <key>CFBundleIcons</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>AppIcon60x60</string></array><key>CFBundleIconName</key><string>AppIcon</string></dict></dict>
   <key>CFBundleIcons~ipad</key><dict><key>CFBundlePrimaryIcon</key><dict><key>CFBundleIconFiles</key><array><string>AppIcon60x60</string><string>AppIcon76x76</string><string>AppIcon83.5x83.5</string></array></dict></dict>
+  <key>LSApplicationQueriesSchemes</key><array><string>sidehub</string><string>sidestore</string><string>altstore</string></array>
   <key>ITSAppUsesNonExemptEncryption</key><false/>
 </dict></plist>
 PLIST

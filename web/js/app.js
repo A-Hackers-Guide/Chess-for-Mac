@@ -109,6 +109,7 @@ async function reviewFromSite({ site, url, pgn }) {
   }
 }
 window.__fromNative = msg => {
+  if (msg.type === 'update') return import('./update.js').then(m => m.onUpdate(msg));
   if (msg.type === 'siteOpened' && msg.site === 'chesscom') { if (!watch) { watch = { since: null, timer: setInterval(pollChessCom, 30000) }; pollChessCom(); } }
   else if (msg.type === 'siteClosed' && msg.site === 'chesscom') { if (watch) { clearInterval(watch.timer); watch = null; } }
   else if (msg.type === 'review') reviewFromSite(msg);
@@ -126,6 +127,9 @@ if (store.get('navSmall', false)) document.body.classList.add('nav-small');
 document.body.append(sidebar(), el('main#main'), tabbar());
 if (window.__platform === 'ios') document.documentElement.classList.add('ios');
 go('home');
+import('./update.js');
+// iPhone/iPad text size can change while the app is in the background.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && window.__platform === 'ios') applyTheme(); });
 window.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && /^[1-9]$/.test(e.key)) { const ids = NAV.filter(Boolean).map(n => n[0]); const id = ids[+e.key - 1]; if (id) { e.preventDefault(); go(id); } } });
 // Warm up every screen in the background so the first tap on a tab is instant (matters on iPhone).
 setTimeout(() => { const ids = Object.keys(VIEWS); let i = 0; const next = () => { if (i >= ids.length) return; VIEWS[ids[i++]]().catch(() => {}).finally(() => setTimeout(next, 60)); }; next(); }, 1500);
