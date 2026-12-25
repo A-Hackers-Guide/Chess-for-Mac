@@ -20,6 +20,15 @@ export async function lichessPick(target, theme, seen = new Set()) {
   for (const b of bands) { const pool = (await lxBand(b)).filter(p => !seen.has(p.id) && (!theme || p.themes.includes(theme)) && Math.abs(p.rating - target) <= 150); if (pool.length) return pool[Math.floor(Math.random() * pool.length)]; }
   return null;
 }
+/** ☀️ Daily puzzle: the same puzzle for everyone on a given day (offline), from the 900–1400 band */
+export const dayKey = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+export function dailyPuzzle(all) {
+  const pool = all.filter(p => p.rating >= 900 && p.rating <= 1400); if (!pool.length) return all[0];
+  let h = 2166136261; for (const c of dayKey()) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
+  return pool[(h >>> 0) % pool.length];
+}
+export function dailyStreak() { const d = store.get('daily', {}); let n = 0; const t = new Date(); if (!d[dayKey(t)]) t.setDate(t.getDate() - 1); while (d[dayKey(t)]) { n++; t.setDate(t.getDate() - 1); } return n; }
+function markDaily(clean) { const k = dayKey(); store.update('daily', {}, d => { if (!d[k]) d[k] = clean ? 'clean' : 'solved'; }); const n = dailyStreak(); toast(`☀️ Daily puzzle done! ${n}-day streak`, 'good'); import('../achievements.js').then(a => { a.unlock('daily1'); if (n >= 7) a.unlock('daily7'); }); }
 async function loadPuzzles() { if (PZ) return PZ; try { PZ = (await import('../data/puzzles.js')).PUZZLES; } catch { PZ = []; } return PZ; }
 const THEME_NAMES = { mateIn1: 'Mate in 1', mateIn2: 'Mate in 2', 'mateIn3+': 'Mate in 3+', mateIn3: 'Mate in 3', mateIn4: 'Mate in 4', mateIn5: 'Mate in 5', mate: 'Checkmate', oneMove: 'One move', veryLong: 'Very long', fork: 'Fork', pin: 'Pin', skewer: 'Skewer', discoveredAttack: 'Discovered attack', doubleCheck: 'Double check', hangingPiece: 'Hanging piece', promotion: 'Promotion', sacrifice: 'Sacrifice', backRankMate: 'Back-rank mate', endgame: 'Endgame', crushing: 'Crushing', advantage: 'Advantage', short: 'Short', long: 'Long' };
 
@@ -86,6 +95,7 @@ export default {
       const m = S.mistakeQueue.shift(); if (!m) { sfx('win'); toast('All mistakes practiced! 🎉'); return this.home(); }
       return this.load({ id: m.id, fen: m.fen, setup: null, solution: m.best.slice(0, 1), rating: null, themes: [m.cls], note: `From ${m.source}. You played ${m.played}.`, mistake: m });
     }
+    if (S.mode === 'daily') { await loadPuzzles(); const p = dailyPuzzle(PZ); if (S.dead || !p) return this.home(); return this.load({ id: p.id, fen: p.fen, setup: p.moves[0], solution: p.moves.slice(1), rating: p.rating, themes: p.themes, note: '☀️ Daily puzzle · ' + new Date().toLocaleDateString() }); }
     const p = await this.pick(); if (S.dead) return; if (!p) { toast('No puzzles available yet'); return this.home(); }
     this.load({ id: p.id, fen: p.fen, setup: p.moves[0], solution: p.moves.slice(1), rating: p.rating, themes: p.themes });
   },
@@ -113,7 +123,7 @@ export default {
       : S.mode === 'streak' ? el('div.rush-head', el('div.rush-score', '🔥 ' + S.streak))
       : el('div.muted', pz.rating ? `Puzzle rating ${pz.rating} · Your rating ${rating('puzzles')}` : pz.note || '');
     S.statusEl = el('div.pz-status');
-    S.panel.replaceChildren(el('div.panel-head', el('h2', { mode: '', rated: '🎯 Rated', rush: '🔥 Puzzle Rush', streak: '📈 Streak', theme: '🏷 ' + (THEME_NAMES[S.theme] || S.theme), mistakes: '🧠 Your mistakes', external: '☀️ Chess.com puzzle' }[S.mode] || '🧩 Puzzle'), head),
+    S.panel.replaceChildren(el('div.panel-head', el('h2', { mode: '', rated: '🎯 Rated', rush: '🔥 Puzzle Rush', streak: '📈 Streak', theme: '🏷 ' + (THEME_NAMES[S.theme] || S.theme), mistakes: '🧠 Your mistakes', daily: '☀️ Daily puzzle', external: '☀️ Chess.com puzzle' }[S.mode] || '🧩 Puzzle'), head),
       el('div.panel-scroll', S.statusEl, pz.note && S.mode === 'mistakes' ? el('p.muted.small', pz.note) : '',
         S.themesEl = el('div.themes-reveal')),
       el('div.panel-foot.actions',
@@ -162,6 +172,7 @@ export default {
     logActivity('puzzles');
     S.themesEl.replaceChildren(...S.pz.themes.map(t => el('span.chip', THEME_NAMES[t] || t)), this.explainBtn());
     if (S.mode === 'mistakes' && S.pz.mistake) { const id = S.pz.mistake.id; store.update('mistakes', [], l => { const x = l.find(y => y.id === id); if (x) x.solved++; }); }
+    if (S.mode === 'daily') { markDaily(!S.failed); S.nextBtn.textContent = 'Rated puzzles ⟶'; S.mode = 'rated'; }
     if (S.mode === 'rush') { S.score++; this.panel(); return setTimeout(() => !S.dead && this.next(), 350); }
     if (S.mode === 'streak') { S.streak++; return setTimeout(() => !S.dead && this.next(), 500); }
     this.status(S.failed ? 'Solved (with help)' : '🎉 Solved!', 'good');

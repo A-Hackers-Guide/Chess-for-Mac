@@ -2,6 +2,7 @@
 import { el, $, store, toast, isNative, native, getJSON } from './util.js';
 import { applyTheme } from './settings.js';
 import './engines.js';
+import { pieceNode } from './board.js';
 
 const VIEWS = {
   home: () => import('./views/home.js'), play: () => import('./views/play.js'), puzzles: () => import('./views/puzzles.js'),
@@ -15,11 +16,26 @@ const NAV = [
   null, ['analysis', '🔬', 'Analysis'], ['engines', '⚙️', 'Engines'], ['review', '🔍', 'Review'], ['history', '📜', 'My games'],
   null, ['chesscom', '🌐', 'Chess.com'], ['chesskid', '🧒', 'ChessKid'],
 ];
+// chess.com-style menu: the main sections get real piece pictures in your chosen piece set
+const PIECE_ICONS = { home: 'wK', play: 'wP', puzzles: 'wN', learn: 'wB', openings: 'wQ', endgames: 'wR' };
+let iconSet = null;
+function refreshIcons() {
+  const s = store.get('settings', {}); const key = (s.menuIcons || 'pieces') + '|' + (s.pieceSet || '');
+  if (key === iconSet) return; iconSet = key;
+  document.querySelectorAll('.nav-item[data-id], .tab[data-id], .more-item[data-id]').forEach(n => {
+    const id = n.dataset.id, code = PIECE_ICONS[id]; const ic = n.querySelector('.nav-icon, .tab-icon, .mi-icon'); if (!ic) return;
+    if (!ic.dataset.emoji) ic.dataset.emoji = ic.textContent;
+    if (code && s.menuIcons !== 'emoji') { const p = pieceNode(code, 'menu-piece'); ic.replaceChildren(p); ic.classList.add('has-piece'); }
+    else { ic.replaceChildren(ic.dataset.emoji); ic.classList.remove('has-piece'); }
+  });
+}
+function moreIcon(id, ic) { const s = store.get('settings', {}); const code = PIECE_ICONS[id]; return code && s.menuIcons !== 'emoji' ? el('span.more-icon.has-piece', pieceNode(code, 'menu-piece')) : el('span.more-icon', ic); }
+export function refreshMenuIcons() { iconSet = null; refreshIcons(); }
 let current = null, currentId = null, token = 0, recLoaded = false;
 
 export function markRecLoaded() { recLoaded = true; }
 export async function go(id, params = {}) {
-  const my = ++token;
+  const my = ++token; refreshIcons();
   const mod = (await VIEWS[id]()).default; if (my !== token) return;
   try { current && current.unmount && current.unmount(); } catch (e) { console.error(e); }
   const main = $('#main'); main.replaceChildren();
@@ -50,7 +66,7 @@ function openMore() {
   if (document.querySelector('.more-sheet')) { document.querySelector('.more-sheet').remove(); return; }
   const items = [...NAV.filter(n => n && !TABS.includes(n[0])), ['settings', '⚙', 'Settings']].filter(n => !(window.__platform === 'ios' && n[0] === 'slides'));
   const sheet = el('div.more-sheet', { onclick: e => { if (e.target === sheet) sheet.remove(); } },
-    el('div.more-panel', el('div.more-grip'), el('div.more-grid', items.map(([id, ic, label]) => el('button.more-item' + (currentId === id ? '.on' : ''), { onclick: () => { sheet.remove(); go(id); } }, el('span.more-icon', ic), el('span', label))))));
+    el('div.more-panel', el('div.more-grip'), el('div.more-grid', items.map(([id, ic, label]) => el('button.more-item' + (currentId === id ? '.on' : ''), { onclick: () => { sheet.remove(); go(id); } }, moreIcon(id, ic), el('span', label))))));
   document.body.append(sheet);
 }
 
@@ -111,3 +127,5 @@ document.body.append(sidebar(), el('main#main'), tabbar());
 if (window.__platform === 'ios') document.documentElement.classList.add('ios');
 go('home');
 window.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && /^[1-9]$/.test(e.key)) { const ids = NAV.filter(Boolean).map(n => n[0]); const id = ids[+e.key - 1]; if (id) { e.preventDefault(); go(id); } } });
+// Warm up every screen in the background so the first tap on a tab is instant (matters on iPhone).
+setTimeout(() => { const ids = Object.keys(VIEWS); let i = 0; const next = () => { if (i >= ids.length) return; VIEWS[ids[i++]]().catch(() => {}).finally(() => setTimeout(next, 60)); }; next(); }, 1500);

@@ -3,6 +3,9 @@ import { el, store } from '../util.js';
 import { go } from '../app.js';
 import { rating, games, streakDays, today, mistakes } from '../history.js';
 import { botById } from '../bots.js';
+import { dayKey, dailyStreak } from './puzzles.js';
+import { pieceNode } from '../board.js';
+const pic = (code, emoji) => store.get('settings', {}).menuIcons === 'emoji' ? emoji : el('span.tile-piece', pieceNode(code, 'menu-piece'));
 
 export default {
   id: 'home', title: 'Home', icon: '⌂',
@@ -25,12 +28,13 @@ export default {
           el('div.stat', el('div.stat-num', rating('puzzles')), el('div.stat-label', 'puzzles')),
           el('div.stat', el('div.stat-num', (store.get('best', {}).rush || 0)), el('div.stat-label', 'best rush')))),
       el('div.tiles',
-        tile('♟', 'Play a bot', 'With live coach', () => go('play'), '.big.green'),
+        tile(pic('wP', '♟'), 'Play a bot', 'With live coach', () => go('play'), '.big.green'),
+        tile('☀️', 'Daily puzzle', store.get('daily', {})[dayKey()] ? `✅ Done · ${dailyStreak()}-day streak` : 'New puzzle today', () => go('puzzles', { mode: 'daily' }), store.get('daily', {})[dayKey()] ? '' : '.glow'),
         tile('🧩', 'Puzzles', `Rating ${rating('puzzles')}`, () => go('puzzles')),
         tile('🔥', 'Puzzle Rush', '3 minutes', () => go('puzzles', { mode: 'rush', theme: 180 })),
         tile('🎓', 'Lessons', 'Step-by-step courses', () => go('learn')),
         tile('📖', 'Openings', 'Explorer & trainer', () => go('openings')),
-        tile('♔', 'Endgames', 'Drills vs Stockfish', () => go('endgames')),
+        tile(pic('wR', '♔'), 'Endgames', 'Drills vs Stockfish', () => go('endgames')),
         tile('🎯', 'Trainers', 'Vision · Guess the Move', () => go('trainers')),
         tile('🏆', 'Achievements', 'Badges you\'ve earned', () => go('awards')),
         tile('🔬', 'Analysis', 'Free board + engine', () => go('analysis')),

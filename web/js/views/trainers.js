@@ -13,6 +13,12 @@ import { unlock } from '../achievements.js';
 const FILES = 'abcdefgh';
 const randSq = () => FILES[Math.floor(Math.random() * 8)] + (1 + Math.floor(Math.random() * 8));
 
+const sqXY = q => [FILES.indexOf(q[0]), +q[1] - 1], xySq = (x, y) => FILES[x] + (y + 1);
+function knightMoves(q) { const [x, y] = sqXY(q); return [[1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]].map(([dx, dy]) => [x + dx, y + dy]).filter(([a, b]) => a >= 0 && a < 8 && b >= 0 && b < 8).map(([a, b]) => xySq(a, b)); }
+function knightRoute(a, b) { const prev = { [a]: null }; const q = [a]; while (q.length) { const c = q.shift(); if (c === b) break; for (const n of knightMoves(c)) if (!(n in prev)) { prev[n] = c; q.push(n); } } const r = []; for (let c = b; c; c = prev[c]) r.unshift(c); return r; }
+const knightDist = (a, b) => knightRoute(a, b).length - 1;
+function fenWith(kn) { const rows = []; for (let r = 8; r >= 1; r--) { let row = '', e = 0; for (const f of FILES) { if (f + r === kn) { if (e) row += e; e = 0; row += 'N'; } else e++; } if (e) row += e; rows.push(row); } return rows.join('/') + ' w - - 0 1'; }
+
 export default {
   id: 'trainers', title: 'Trainers', icon: '🎯',
   async mount(main, params = {}) {
@@ -32,6 +38,7 @@ export default {
     this.panel.replaceChildren(el('div.panel-head', el('h2', '🎯 Trainers')),
       el('div.panel-scroll',
         el('div.op-row', { onclick: () => this.visionHome() }, el('span.big-ic', '👁'), el('div.grow', el('b', 'Vision'), el('div.muted.small', `Find squares in 30 seconds · best ${v.bestFind || 0} (white) · ${v.bestFindB || 0} (black)`)), '›'),
+        el('div.op-row', { onclick: () => this.knightStart() }, el('span.big-ic', '♞'), el('div.grow', el('b', 'Knight Moves'), el('div.muted.small', `Route the knight to the ⭐ in the fewest moves · best ${store.get('knightBest', 0)} pts`)), '›'),
         el('div.op-row', { onclick: () => this.guessHome() }, el('span.big-ic', '🔮'), el('div.grow', el('b', 'Guess the Move'), el('div.muted.small', `Play through ${CLASSICS.length} classic games and guess each move · ${Object.keys(g).length} played`)), '›')));
   },
 
@@ -92,6 +99,50 @@ export default {
       el('div.panel-scroll', el('p', `${S.miss} misses · ${Math.round(S.score / Math.max(1, S.score + S.miss) * 100)}% accuracy`), el('p.muted', best ? '🏆 Personal best!' : `Best: ${v[k] || 0}`),
         el('p.muted', S.score < 10 ? 'Tip: learn the long diagonals and the d/e files first — they anchor everything.' : S.score < 20 ? 'Nice! Try it from Black\'s side too.' : 'Excellent board sight!')),
       el('div.panel-foot.actions', el('button.btn.primary', { onclick: () => this.visionStart() }, '↻ Again'), el('button.btn', { onclick: () => this.visionHome() }, 'Options')));
+  },
+
+  // ───────── Knight Moves ─────────
+  knightStart() {
+    this.reset(); const S = this.s; Object.assign(S, { kRound: 0, kPts: 0, kTotal: 10 });
+    const host = el('div.vision-host'); this.stage.append(host);
+    S.board = new Board(host, { orientation: 'white', getDests: () => S.kn && new Map([[S.kn, knightMoves(S.kn)]]), onMove: (f, t) => this.knightMove(t), onSquareClick: sq => { if (S.kn && knightMoves(S.kn).includes(sq)) this.knightMove(sq); } });
+    S.kInfo = el('div.pz-status'); S.kScore = el('b');
+    this.panel.replaceChildren(el('div.panel-head', el('button.link', { onclick: () => this.home() }, '⟵ Trainers'), el('h2', '♞ Knight Moves'), S.kScore),
+      el('div.panel-scroll', el('p.muted', 'Tap or drag the knight. Reach the ⭐ in the fewest moves possible — the knight is the trickiest piece to see.'), S.kInfo),
+      el('div.panel-foot.actions', el('button.btn', { onclick: () => this.knightShow() }, '👀 Show a route'), el('button.btn', { onclick: () => this.knightStart() }, '↻ Restart')));
+    this.knightNext();
+  },
+  knightNext() {
+    const S = this.s; if (S.kRound >= S.kTotal) return this.knightEnd();
+    S.kRound++; let a, b; do { a = randSq(); b = randSq(); } while (a === b || knightDist(a, b) < 2);
+    S.kn = a; S.kGoal = b; S.kMoves = 0; S.kMin = knightDist(a, b); S.kPath = [a];
+    this.knightDraw(); S.kScore.textContent = `${S.kPts} pts`;
+    S.kInfo.textContent = `Route ${S.kRound}/${S.kTotal}: ${a} → ${b}. Best possible: ${S.kMin} moves.`;
+  },
+  knightDraw(route) {
+    const S = this.s; const fen = fenWith(S.kn);
+    S.board.setFen(fen, { animate: true });
+    S.board.setHighlights({ [S.kGoal]: 'hint', ...Object.fromEntries(S.kPath.slice(0, -1).map(q => [q, 'move'])) });
+    S.board.setMarks({ [S.kGoal]: { icon: '⭐', color: '#e6a817' } });
+    S.board.setArrows(route ? route.slice(1).map((q, i) => ({ from: route[i], to: q, color: '#2f6fd6cc' })) : []);
+  },
+  knightMove(to) {
+    const S = this.s; if (!S.kn || !knightMoves(S.kn).includes(to)) return;
+    S.kn = to; S.kMoves++; S.kPath.push(to); sfx('move');
+    if (to === S.kGoal) {
+      const extra = S.kMoves - S.kMin; const pts = extra <= 0 ? 3 : extra <= 2 ? 1 : 0; S.kPts += pts;
+      sfx(pts === 3 ? 'correct' : 'move'); toast(pts === 3 ? '⭐ Perfect route! +3' : `Reached in ${S.kMoves} (best ${S.kMin}) +${pts}`, pts === 3 ? 'good' : '');
+      const n = (store.get('knightDone', 0) || 0) + 1; store.set('knightDone', n); if (n >= 10) unlock('knight');
+      this.knightDraw(); S.kn = null; return setTimeout(() => !S.dead && this.knightNext(), 700);
+    }
+    this.knightDraw();
+    S.kInfo.textContent = `${S.kMoves} move${S.kMoves > 1 ? 's' : ''} so far · ${knightDist(to, S.kGoal)} more needed from here`;
+  },
+  knightShow() { const S = this.s; if (!S.kn) return; S.kMoves += 2; this.knightDraw(knightRoute(S.kn, S.kGoal)); S.kInfo.textContent = 'Here is one shortest route (costs 2 moves of score).'; },
+  knightEnd() {
+    const S = this.s; const best = store.get('knightBest', 0); if (S.kPts > best) store.set('knightBest', S.kPts);
+    resultBanner(`${S.kPts} / ${S.kTotal * 3}`, S.kPts >= 20); if (S.kPts >= 24) confetti(70);
+    S.kInfo.textContent = `Finished! ${S.kPts} of ${S.kTotal * 3} points.${S.kPts > best ? ' 🏆 New best!' : ''}`;
   },
 
   // ───────── Guess the Move ─────────

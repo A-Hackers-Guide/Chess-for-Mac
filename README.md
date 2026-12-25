@@ -7,6 +7,8 @@ A free, ad-free, offline chess trainer for macOS, in the spirit of the big chess
 - **Coaches**: 64 animated cartoon coaches (adjustable voice spread, optional cartoon voices, or a manual mode that plays your own imported clips through fun filters), each with their own face, voice and teaching style. They react to your moves with about 20 animations, and you can trade emotes with them. You can also **create your own coach** from a photo (the photo only suggests colours and is never saved).
 - **Review & analysis**: move classification, Explain, "Second opinion" from several engines, and an engine arena and tournaments.
 - **Training**: about 294,000 Lichess puzzles, 220+ lessons, openings, endgames, and a study plan from your own games.
+- **Trainers**: ☀️ Daily puzzle with its own streak, 👁 Vision (find or name squares), ♞ Knight Moves routes, 🔮 Guess the Move through 12 classic games, and 🙈 blindfold games against bots.
+- **Achievements**: 39 badges for games, ratings, puzzles, streaks and trainers.
 - **AI players (optional)**: Claude, OpenAI, Gemini, OpenRouter or local Ollama. They play text-only to keep usage tiny, with a usage cap, commentary, and an illegal-moves mode. Keys are stored in the macOS Keychain.
 - **Looks**: 179 boards, 23 piece sets, 14 app themes, accent colours, fonts, and a board choice per game.
 - **chess.com / ChessKid**: view and import your finished games and analyse them afterwards.

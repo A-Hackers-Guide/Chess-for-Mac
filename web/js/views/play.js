@@ -49,6 +49,11 @@ export default {
     gv.show(model, { animate: false });
     if (params.autostart) this.start();
   },
+  peekBtn(on) {
+    const S = this.s; S.peek?.remove(); S.peek = null; if (!on) return;
+    S.peek = el('button.btn.small.peek-btn', { title: 'Peek at the pieces (hold)', onpointerdown: () => S.gv.root.classList.add('peeking'), onpointerup: () => S.gv.root.classList.remove('peeking'), onpointerleave: () => S.gv.root.classList.remove('peeking') }, '👁');
+    S.gv.root.querySelector('.board-wrap').append(S.peek);
+  },
   unmount() { const S = this.s; clearInterval(S.timer); S.unkeys && S.unkeys(); S.gv.destroy(); engine('coach').stop(); engine('bot').stop(); S.dead = true; stopSpeaking(); stopClip(); },
 
   isUserTurn() { const S = this.s; return S.cfg.mode === 'local' || S.model.turn === S.cfg.color; },
@@ -88,7 +93,8 @@ export default {
         el('div.field', el('label', 'Time control'), el('div.seg.wrap', TIMES.map(([label], i) => el('button' + (cfg.time === i ? '.on' : ''), { onclick: () => { cfg.time = i; save(); this.setupScreen(); } }, label)))),
         el('div.field', el('label', 'Training'),
           el('label.check', el('input', { type: 'checkbox', checked: cfg.coach, onchange: e => { cfg.coach = e.target.checked; save(); } }), ' Live coach (3 good / 3 middling / 3 bad moves)'),
-          el('label.check', el('input', { type: 'checkbox', checked: cfg.takebacks, onchange: e => { cfg.takebacks = e.target.checked; save(); } }), ' Allow takebacks & hints')),
+          el('label.check', el('input', { type: 'checkbox', checked: cfg.takebacks, onchange: e => { cfg.takebacks = e.target.checked; save(); } }), ' Allow takebacks & hints'),
+          el('label.check', el('input', { type: 'checkbox', checked: !!cfg.blind, onchange: e => { cfg.blind = e.target.checked; save(); } }), ' 🙈 Blindfold (pieces hidden; tap 👁 to peek)')),
         el('div.field', el('label', 'Start position'), el('div.row', el('input.grow#startfen', { placeholder: 'Standard (or paste a FEN)', value: cfg.fen || '' }),
           el('button.btn.small', { onclick: () => { S.free = !S.free; toast(S.free ? 'Free move mode: move both sides to set up a line, then press Play' : 'Free move mode off'); } }, 'Set up')))),
       el('div.panel-foot', el('button.btn', { title: 'Board for this game', onclick: async () => { const B = await import('../boards.js'); B.openBoardPicker({ current: S.gameBoard, onPick: (k, sc) => { S.gameBoard = sc === 'game' ? k : null; S.gv.setBoard(S.gameBoard); } }); } }, '🎨'), el('button.btn.primary.big.grow', { onclick: () => this.start() }, '▶  Play')));
@@ -114,6 +120,7 @@ export default {
     S.trap = null; S.lastTrapPly = -99; S.paused = false; S.trapsSet = 0; S.trapsFound = 0;
     const t = TIMES[cfg.time] || TIMES[0];
     S.clock = t[1] ? { w: t[1] * 1000, b: t[1] * 1000, inc: t[2] * 1000, last: null } : null;
+    S.gv.root.classList.toggle('blind', !!cfg.blind && !S.isCoach); this.peekBtn(!!cfg.blind && !S.isCoach);
     S.playing = true; S.free = false; S.marks = {}; S.takebacks = 0; S.hints = 0; S.result = null; S.chat = [];
     const bot = S.isCoach ? coachById(cfg.coachId) : botById(cfg.botId); S.bot = bot;
     const me = { name: 'You', rating: S.cfg.mode === 'bot' && !S.isCoach ? rating('bots') : null };
@@ -355,6 +362,7 @@ export default {
     }
     const white = cfg.mode === 'bot' ? (S.color === 'w' ? 'You' : bot.name) : 'White', black = cfg.mode === 'bot' ? (S.color === 'b' ? 'You' : bot.name) : 'Black';
     const pgn = S.model.pgn({ White: white, Black: black, Result: result, Termination: reason, WhiteElo: S.color === 'w' ? '' : bot?.rating, BlackElo: S.color === 'b' ? '' : bot?.rating });
+    S.gv.root.classList.remove('blind'); this.peekBtn(false); if (S.cfg.blind) import('../achievements.js').then(a => userScore === 1 && a.unlock('blind'));
     const rec = saveGame({ pgn, white, black, result, reason, mode: cfg.mode, userColor: cfg.mode === 'bot' ? S.color : null, botId: bot?.id, oppRating: bot?.rating, myRating: cfg.mode === 'bot' && !S.isCoach ? rb : null, moves: S.model.moves.length, board: S.gameBoard || null });
     logActivity('games');
     sfx(userScore === 1 ? 'win' : 'end');
