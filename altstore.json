@@ -19,12 +19,12 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "1.9.0",
-          "buildVersion": "1.9.0",
-          "date": "2026-12-25T13:13:20Z",
-          "localizedDescription": "Liquid Glass looks, daily-puzzle and streak reminders, richer haptics and Home Screen quick actions.",
-          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.0/Chess.ipa",
-          "size": 15671968,
+          "version": "1.9.1",
+          "buildVersion": "1.9.1",
+          "date": "2026-12-25T19:59:59Z",
+          "localizedDescription": "Share with AI in My games: choose stats, games, PGNs, FENs and mistakes, then send them as text to an AI app, Messages, Notes and more.",
+          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.1/Chess.ipa",
+          "size": 15677176,
           "minOSVersion": "17.0"
         }
       ],
@@ -32,11 +32,11 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "1.9.0",
-      "versionDate": "2026-12-25T13:13:20Z",
-      "versionDescription": "Liquid Glass looks, daily-puzzle and streak reminders, richer haptics and Home Screen quick actions.",
-      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.0/Chess.ipa",
-      "size": 15671968
+      "version": "1.9.1",
+      "versionDate": "2026-12-25T19:59:59Z",
+      "versionDescription": "Share with AI in My games: choose stats, games, PGNs, FENs and mistakes, then send them as text to an AI app, Messages, Notes and more.",
+      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.1/Chess.ipa",
+      "size": 15677176
     }
   ],
   "news": []
