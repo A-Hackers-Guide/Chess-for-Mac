@@ -9,6 +9,7 @@ import { play as sfx } from '../sound.js';
 import { confetti, resultBanner } from '../fx.js';
 import { CLASSICS } from '../data/classics.js';
 import { unlock } from '../achievements.js';
+import { MATES, variants } from '../data/mates.js';
 
 const FILES = 'abcdefgh';
 const randSq = () => FILES[Math.floor(Math.random() * 8)] + (1 + Math.floor(Math.random() * 8));
@@ -25,7 +26,7 @@ export default {
     const S = this.s = { main };
     this.layout = el('div.view.split'); main.append(this.layout);
     this.stage = el('div.stage'); this.panel = el('div.panel'); this.layout.append(this.stage, this.panel);
-    if (params.mode === 'guess') this.guessHome(); else if (params.mode === 'vision') this.visionHome(); else this.home();
+    if (params.mode === 'mates') this.matesHome(); else if (params.mode === 'guess') this.guessHome(); else if (params.mode === 'vision') this.visionHome(); else this.home();
   },
   unmount() { this.stop(); },
   stop() { const S = this.s; clearInterval(S.timer); S.timer = null; S.board?.destroy(); S.board = null; if (S.gv) { S.gv.destroy(); S.gv.root.remove(); } S.gv = null; S.dead = true; engine('analysis').stop?.(); },
@@ -38,6 +39,7 @@ export default {
     this.panel.replaceChildren(el('div.panel-head', el('h2', '🎯 Trainers')),
       el('div.panel-scroll',
         el('div.op-row', { onclick: () => this.visionHome() }, el('span.big-ic', '👁'), el('div.grow', el('b', 'Vision'), el('div.muted.small', `Find squares in 30 seconds · best ${v.bestFind || 0} (white) · ${v.bestFindB || 0} (black)`)), '›'),
+        el('div.op-row', { onclick: () => this.matesHome() }, el('span.big-ic', '♚'), el('div.grow', el('b', 'Checkmate Patterns'), el('div.muted.small', `Learn ${MATES.length} classic mates, then find them yourself · ${Object.values(store.get('mates', {})).filter(n => n >= 5).length}/${MATES.length} mastered`)), '›'),
         el('div.op-row', { onclick: () => this.knightStart() }, el('span.big-ic', '♞'), el('div.grow', el('b', 'Knight Moves'), el('div.muted.small', `Route the knight to the ⭐ in the fewest moves · best ${store.get('knightBest', 0)} pts`)), '›'),
         el('div.op-row', { onclick: () => this.guessHome() }, el('span.big-ic', '🔮'), el('div.grow', el('b', 'Guess the Move'), el('div.muted.small', `Play through ${CLASSICS.length} classic games and guess each move · ${Object.keys(g).length} played`)), '›')));
   },
@@ -143,6 +145,64 @@ export default {
     const S = this.s; const best = store.get('knightBest', 0); if (S.kPts > best) store.set('knightBest', S.kPts);
     resultBanner(`${S.kPts} / ${S.kTotal * 3}`, S.kPts >= 20); if (S.kPts >= 24) confetti(70);
     S.kInfo.textContent = `Finished! ${S.kPts} of ${S.kTotal * 3} points.${S.kPts > best ? ' 🏆 New best!' : ''}`;
+  },
+
+  // ───────── Checkmate Patterns ─────────
+  matesHome() {
+    this.reset(); const S = this.s; const done = store.get('mates', {});
+    this.stage.append(el('div.trainer-hero', el('div.trainer-big', '♚'), el('div.muted', 'Every mate has a shape. Learn the shapes and you will spot them in your games.')));
+    this.panel.replaceChildren(el('div.panel-head', el('button.link', { onclick: () => this.home() }, '⟵ Trainers'), el('h2', '♚ Checkmate Patterns')),
+      el('div.panel-scroll', el('p.muted', 'Pick a pattern. Read the idea, then find the mate in one move — 5 positions each. Get all 5 right in a row to master it.'),
+        ...MATES.map(m => { const n = done[m.id] || 0; return el('div.op-row', { onclick: () => this.mateStart(m) }, el('span.big-ic', m.icon), el('div.grow', el('b', m.name), el('div.muted.small', n >= 5 ? '⭐ Mastered' : n ? `Best streak ${n}/5` : 'New')), n >= 5 ? '⭐' : '›'); }),
+        el('div.op-row', { onclick: () => this.mateStart(null) }, el('span.big-ic', '🎲'), el('div.grow', el('b', 'Mixed review'), el('div.muted.small', 'All patterns shuffled — no names given')), '›')));
+  },
+  mateStart(m) {
+    this.reset(); const S = this.s;
+    const pool = (m ? [m] : MATES).flatMap(p => p.fens.flatMap(f => variants(f).map(v => ({ p, fen: v })))).sort(() => Math.random() - 0.5);
+    Object.assign(S, { mPat: m, mPool: pool, mIdx: 0, mRight: 0, mStreak: 0, mTotal: 5 });
+    const host = el('div.vision-host'); this.stage.append(host);
+    S.board = new Board(host, { orientation: 'white', getDests: () => S.mDests, onMove: (f, t, pr) => this.mateMove(f, t, pr) });
+    S.kInfo = el('div.pz-status'); S.kScore = el('b'); S.mTip = el('div.mate-tip');
+    this.panel.replaceChildren(el('div.panel-head', el('button.link', { onclick: () => this.matesHome() }, '⟵ Patterns'), el('h2', m ? m.icon + ' ' + m.name : '🎲 Mixed review'), S.kScore),
+      el('div.panel-scroll', S.kInfo, S.mTip),
+      el('div.panel-foot.actions', el('button.btn', { onclick: () => this.mateHint() }, '💡 Hint'), el('button.btn', { onclick: () => this.mateShow() }, '👀 Show')));
+    this.mateNext();
+  },
+  mateNext() {
+    const S = this.s; if (S.mIdx >= S.mTotal) return this.mateEnd();
+    const q = S.mPool[S.mIdx % S.mPool.length]; S.mIdx++; S.mQ = q; S.mMiss = 0; S.mHelped = false;
+    S.chess = new Chess(q.fen); const side = S.chess.turn() === 'w' ? 'white' : 'black';
+    S.mDests = new Map(); for (const mv of S.chess.moves({ verbose: true })) { if (!S.mDests.has(mv.from)) S.mDests.set(mv.from, []); S.mDests.get(mv.from).push(mv.to); }
+    S.mMates = S.chess.moves({ verbose: true }).filter(mv => { const c = new Chess(q.fen); c.move(mv); return c.isCheckmate(); });
+    S.board.flip(side); S.board.setFen(q.fen, { animate: false }); S.board.setArrows([]); S.board.setHighlights({});
+    S.kInfo.className = 'pz-status turn-' + side[0]; S.kInfo.textContent = `${S.mIdx}/${S.mTotal} · ${side === 'white' ? 'White' : 'Black'} to move — mate in 1`;
+    S.kScore.textContent = `${S.mRight}/${S.mIdx - 1}`;
+    S.mTip.replaceChildren(...(S.mPat ? [el('b', S.mPat.name), el('p', S.mPat.tip)] : [el('p.muted', 'Which pattern is it? The name appears after you solve it.')]));
+  },
+  mateMove(from, to, promotion) {
+    const S = this.s; if (!S.mQ || S.mSolved) return;
+    const c = new Chess(S.mQ.fen); let mv; try { mv = c.move({ from, to, promotion: promotion || 'q' }); } catch { return; }
+    S.board.setFen(c.fen(), { lastMove: [from, to] });
+    if (c.isCheckmate()) {
+      S.mSolved = true; const clean = !S.mMiss && !S.mHelped; if (clean) { S.mRight++; S.mStreak++; } else S.mStreak = 0;
+      sfx('correct'); S.kInfo.className = 'pz-status good'; S.kInfo.textContent = `✔ ${mv.san} — checkmate!`;
+      if (!S.mPat) S.mTip.replaceChildren(el('b', S.mQ.p.icon + ' ' + S.mQ.p.name), el('p', S.mQ.p.tip));
+      return setTimeout(() => { if (S.dead) return; S.mSolved = false; this.mateNext(); }, 1300);
+    }
+    S.mMiss++; S.mStreak = 0; sfx('wrong');
+    S.kInfo.className = 'pz-status bad'; S.kInfo.textContent = c.isCheck() ? `${mv.san} is check, but the king can escape. Try again!` : `${mv.san} is not checkmate. Look for a check first!`;
+    setTimeout(() => { if (!S.dead && !S.mSolved) S.board.setFen(S.mQ.fen, { animate: true }); }, 700);
+  },
+  mateHint() { const S = this.s; if (!S.mMates?.length) return; S.mHelped = true; S.board.setHighlights({ [S.mMates[0].from]: 'hint' }); S.kInfo.textContent = 'Move the highlighted piece.'; },
+  mateShow() { const S = this.s; if (!S.mMates?.length) return; S.mHelped = true; const m = S.mMates[0]; S.board.setArrows([{ from: m.from, to: m.to, color: '#2f9e44cc' }]); S.kInfo.textContent = `The mate is ${m.san} — now play it.`; },
+  mateEnd() {
+    const S = this.s; S.mQ = null; S.kScore.textContent = `${S.mRight}/${S.mTotal}`;
+    const all = store.get('mates', {}); if (S.mPat && S.mRight > (all[S.mPat.id] || 0)) { all[S.mPat.id] = S.mRight; store.set('mates', all); }
+    if (S.mPat && S.mRight >= 5) toast(`⭐ ${S.mPat.name} mastered!`, 'good');
+    if (MATES.every(m => (all[m.id] || 0) >= 5)) unlock('mates');
+    resultBanner(`${S.mRight} / ${S.mTotal}`, S.mRight >= 4); if (S.mRight === S.mTotal) confetti(70);
+    S.kInfo.className = 'pz-status'; S.kInfo.textContent = `Finished: ${S.mRight} of ${S.mTotal} found without help.`;
+    this.panel.querySelector('.panel-foot').replaceChildren(el('button.btn.primary', { onclick: () => this.mateStart(S.mPat) }, '↻ Again'), el('button.btn', { onclick: () => this.matesHome() }, 'All patterns'));
   },
 
   // ───────── Guess the Move ─────────

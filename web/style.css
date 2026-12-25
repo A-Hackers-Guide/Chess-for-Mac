@@ -538,3 +538,7 @@ body.zen .view.split > .stage { width: 100% !important; height: 100% !important;
 .board-snap { position: absolute; right: 46px; bottom: -34px; z-index: 5; opacity: .55; } .board-snap:hover { opacity: 1; }
 @media (max-width: 760px) { .board-snap { display: none; } }
 .ood-card { margin: 0 0 14px; } .ood-card h3 { margin: 2px 0 4px; } .ood-moves { font-family: ui-monospace, Menlo, monospace; font-size: 13px; opacity: .85; } .ood-card .col { display: flex; flex-direction: column; gap: 6px; }
+.mate-tip { background: var(--card); border-radius: 8px; padding: 10px 12px; line-height: 1.45; } .mate-tip p { margin: 6px 0 0; }
+/* Trainer boards never overflow a narrow stage (Mac window resized small). */
+.stage:has(> .vision-host) { container-type: inline-size; }
+.vision-host { width: min(var(--board), 96cqw); } .vision-host .board { width: min(var(--board), 96cqw); height: min(var(--board), 96cqw); }

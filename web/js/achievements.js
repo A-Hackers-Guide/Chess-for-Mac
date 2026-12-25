@@ -45,6 +45,7 @@ export const ACHIEVEMENTS = [
   ['guess70', '🧙', 'Think Like a Master', 'Score 70%+ in Guess the Move', 'Trainers'],
   ['blind', '🙈', 'Mind\'s Eye', 'Win a blindfold game', 'Special'],
   ['knight', '♞', 'Knight Rider', 'Finish 10 Knight Moves routes', 'Trainers'],
+  ['mates', '♚', 'Mate Master', 'Master every checkmate pattern', 'Trainers'],
   ['brilliant', '💎', 'Brilliant!', 'Play a brilliant move', 'Special'],
   ['coach', '🎨', 'Coach Maker', 'Create your own coach', 'Special', () => store.get('customCoaches', []).length >= 1],
   ['legend', '🏛️', 'History Lesson', 'Play a Legends bot', 'Special', () => games().some(g => String(g.botId || '').startsWith('legend-'))],
