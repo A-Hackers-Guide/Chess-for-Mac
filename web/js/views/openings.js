@@ -18,6 +18,8 @@ export default {
     S.unkeys = bindKeys(S.model, () => this.refresh(false), { f: () => S.gv.flip() });
     S.open = await loadOpenings();
     this.render();
+    if (params.train) { const o = S.open.find(x => x.name === params.train); if (o) this.startTrain(o); }
+    if (params.preview) { const o = S.open.find(x => x.name === params.preview); if (o) { this.preview(o); this.refresh(false); } }
   },
   unmount() { const S = this.s; S.dead = true; S.unkeys(); S.gv.destroy(); engine('coach').stop(); },
 

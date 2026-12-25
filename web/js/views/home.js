@@ -9,6 +9,18 @@ const pic = (code, emoji) => store.get('settings', {}).menuIcons === 'emoji' ? e
 
 export default {
   id: 'home', title: 'Home', icon: '⌂',
+  /** 📖 Opening of the day (same for everyone each day, named lines of 3+ moves) */
+  openingCard() {
+    const host = el('div.card.ood-card'); const k = dayKey();
+    import('../data/openings.js').then(({ OPENINGS }) => {
+      const pool = OPENINGS.filter(o => o.moves.split(' ').length >= 4 && o.idea); if (!pool.length) return;
+      let h = 7; for (const c of k + 'open') h = (h * 31 + c.charCodeAt(0)) >>> 0; const o = pool[h % pool.length];
+      const moves = o.moves.split(' ').map((m, i) => (i % 2 ? '' : (i / 2 + 1) + '. ') + m).join(' ');
+      host.append(el('div.row', el('div.grow', el('div.muted.small', '📖 OPENING OF THE DAY · ' + o.eco), el('h3', o.name), el('div.ood-moves', moves), el('p.muted', o.idea)),
+        el('div.col', el('button.btn.primary', { onclick: () => go('openings', { preview: o.name }) }, 'Explore'), el('button.btn', { onclick: () => go('openings', { tab: 'train', train: o.name }) }, '🏋️ Practise'))));
+    });
+    return host;
+  },
   /** 📅 This week: activity per day plus wins / puzzles / accuracy */
   weekCard() {
     const act = store.get('activity', {}); const days = []; const d = new Date(); d.setDate(d.getDate() - 6);
@@ -57,7 +69,7 @@ export default {
         tile('🔬', 'Analysis', 'Free board + engine', () => go('analysis')),
         tile('🌐', 'Chess.com', user || 'Link account', () => go('chesscom')),
         tile('🧒', 'ChessKid', 'Play & review', () => go('chesskid'))),
-      this.weekCard(),
+      this.weekCard(), this.openingCard(),
       el('div.home-cols',
         el('div.card', el('h3', '🎯 Today\'s goals'), ...goals.map(([k, label, n]) => { const v = Math.min(n, t[k] || 0); return el('div.goal' + (v >= n ? '.done' : ''), el('span', v >= n ? '✅' : '⬜'), el('span.grow', label), el('span.muted', `${v}/${n}`)); }),
           tips.length ? el('h3', '💡 Suggested next') : '', ...tips.map(([i, text, fn]) => el('div.tip', { onclick: fn }, el('span', i), el('span', text)))),

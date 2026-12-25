@@ -535,3 +535,6 @@ body.zen .view.split > .stage { width: 100% !important; height: 100% !important;
 .week-bars { display: flex; gap: 8px; align-items: flex-end; height: 74px; }
 .wb { display: flex; flex-direction: column; align-items: center; gap: 4px; } .wb-bar { width: 18px; border-radius: 5px; background: var(--line); } .wb-bar.on { background: linear-gradient(var(--green), #5d8f2f); }
 .wb-l { font-size: 11px; opacity: .6; } .week-stats { display: grid; grid-template-columns: repeat(2, auto); gap: 6px 22px; font-size: 18px; }
+.board-snap { position: absolute; right: 46px; bottom: -34px; z-index: 5; opacity: .55; } .board-snap:hover { opacity: 1; }
+@media (max-width: 760px) { .board-snap { display: none; } }
+.ood-card { margin: 0 0 14px; } .ood-card h3 { margin: 2px 0 4px; } .ood-moves { font-family: ui-monospace, Menlo, monospace; font-size: 13px; opacity: .85; } .ood-card .col { display: flex; flex-direction: column; gap: 6px; }

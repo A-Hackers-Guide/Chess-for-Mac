@@ -76,9 +76,10 @@ export class GameView {
     this.top = el('div.player.top'); this.bottom = el('div.player.bottom');
     this.boardHost = el('div.board-host');
     this.pickBtn = el('button.btn.small.board-pick', { title: 'Change board', onclick: async () => { const { openBoardPicker } = await import('./boards.js'); openBoardPicker({ current: this.boardKey, onPick: (k, sc) => { if (sc === 'game') this.setBoard(k); else this.setBoard(null); this.onBoardPick?.(k, sc); } }); } }, '🎨');
-    this.root.append(el('div.board-wrap', this.evalbar, el('div.board-col', this.top, this.boardHost, this.bottom), this.pickBtn));
+    this.snapBtn = el('button.btn.small.board-snap', { title: 'Save position as image', onclick: async () => { const { savePosition } = await import('./snapshot.js'); const p = this.players || {}; savePosition(this.board, `${p.white?.name || 'White'} vs ${p.black?.name || 'Black'}`); } }, '📸');
+    this.root.append(el('div.board-wrap', this.evalbar, el('div.board-col', this.top, this.boardHost, this.bottom), this.pickBtn, this.snapBtn));
     host.append(this.root);
-    this.board = new Board(this.boardHost, { orientation, getDests, onMove, premoveColor, onPremove });
+    this.board = new Board(this.boardHost, { orientation, getDests, onMove, premoveColor, onPremove }); this.board.host = this.boardHost;
     this.players = { white: { name: 'White' }, black: { name: 'Black' } };
     this.showEval(settings().showEvalBar);
     this._ro = new ResizeObserver(() => this.fit()); this._ro.observe(this.root); this.fit();
