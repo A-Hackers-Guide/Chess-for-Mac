@@ -19,12 +19,12 @@
       "screenshots": [],
       "versions": [
         {
-          "version": "1.9.1",
-          "buildVersion": "1.9.1",
-          "date": "2026-12-25T19:59:59Z",
-          "localizedDescription": "Share with AI in My games: choose stats, games, PGNs, FENs and mistakes, then send them as text to an AI app, Messages, Notes and more.",
-          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.1/Chess.ipa",
-          "size": 15677176,
+          "version": "1.9.2",
+          "buildVersion": "1.9.2",
+          "date": "2026-12-25T21:30:30Z",
+          "localizedDescription": "Privacy card in Settings, AI players ask before sending moves, phone header fix.",
+          "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.2/Chess.ipa",
+          "size": 15678461,
           "minOSVersion": "17.0"
         }
       ],
@@ -32,11 +32,11 @@
         "entitlements": [],
         "privacy": {}
       },
-      "version": "1.9.1",
-      "versionDate": "2026-12-25T19:59:59Z",
-      "versionDescription": "Share with AI in My games: choose stats, games, PGNs, FENs and mistakes, then send them as text to an AI app, Messages, Notes and more.",
-      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.1/Chess.ipa",
-      "size": 15677176
+      "version": "1.9.2",
+      "versionDate": "2026-12-25T21:30:30Z",
+      "versionDescription": "Privacy card in Settings, AI players ask before sending moves, phone header fix.",
+      "downloadURL": "https://github.com/A-Hackers-Guide/Chess-for-Mac/releases/download/v1.9.2/Chess.ipa",
+      "size": 15678461
     }
   ],
   "news": []
