@@ -379,6 +379,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             p.beginSheetModal(for: window) { r in
                 if r == .OK, let u = p.url { do { try (m["text"] as? String ?? "").write(to: u, atomically: true, encoding: .utf8); self.reply(id, true, u.lastPathComponent) } catch { self.reply(id, false, error.localizedDescription) } } else { self.reply(id, true, nil) }
             }
+        case "shareText":
+            // macOS share menu (Messages, Notes, Mail, AirDrop, Reminders…) anchored to the window's middle
+            let text = m["text"] as? String ?? ""
+            guard let cv = window.contentView else { reply(id, false, "no window"); break }
+            let picker = NSSharingServicePicker(items: [text])
+            picker.show(relativeTo: NSRect(x: cv.bounds.midX - 1, y: cv.bounds.midY, width: 2, height: 2), of: cv, preferredEdge: .minY)
+            reply(id, true, true)
         case "copy":
             NSPasteboard.general.clearContents(); NSPasteboard.general.setString(m["text"] as? String ?? "", forType: .string); reply(id, true, nil)
         case "paste": reply(id, true, NSPasteboard.general.string(forType: .string) ?? "")

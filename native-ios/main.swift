@@ -221,6 +221,13 @@ final class ChessVC: UIViewController, WKScriptMessageHandler, WKNavigationDeleg
             av.popoverPresentationController?.sourceView = view; av.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
             av.completionWithItemsHandler = { _, done, _, _ in self.reply(id, true, done ? name : nil) }
             present(av, animated: true)
+        case "shareText":
+            // plain-text share menu: Messages, Notes, Mail, ChatGPT/Claude/Gemini apps, Copy…
+            let text = m["text"] as? String ?? ""
+            let av = UIActivityViewController(activityItems: [text], applicationActivities: nil)
+            av.popoverPresentationController?.sourceView = view; av.popoverPresentationController?.sourceRect = CGRect(x: view.bounds.midX, y: view.bounds.midY, width: 1, height: 1)
+            av.completionWithItemsHandler = { _, done, _, _ in self.reply(id, true, done) }
+            present(av, animated: true)
         case "copy": UIPasteboard.general.string = m["text"] as? String ?? ""; reply(id, true, nil)
         case "paste": reply(id, true, UIPasteboard.general.string ?? "")
         case "openSite":

@@ -4,6 +4,7 @@ import { go } from '../app.js';
 import { allGames, SOURCES, TCS, syncChessCom, syncBotGames, importPgnText, deleteGame, ccUser } from '../gamesdb.js';
 import { analyzeAll, onJob, jobState, pauseJob, stopJob, trueElo, computeRatings, analysisOf, CAT_NAMES, matchLevel } from '../analyzeall.js';
 import { catalogById } from '../engines.js';
+import { shareWithAI } from '../shareai.js';
 
 const RES_TXT = { W: 'W', L: 'L', D: 'D', '–': '–' };
 const TC_ICON = { bullet: '🔫', blitz: '⚡', rapid: '⏱', daily: '☀️', bot: '🤖', other: '♟' };
@@ -27,6 +28,7 @@ export default {
         el('button.btn', { onclick: () => this.syncCC() }, '🔄 Sync chess.com games'),
         el('button.btn', { onclick: () => this.syncBots() }, '🤖 Sync chess.com bot games'),
         el('button.btn', { onclick: () => this.importDialog() }, '📥 Import PGN'),
+        el('button.btn.primary', { onclick: () => shareWithAI(this.filtered()) }, '🤖 Share with AI'),
         el('button.btn.small', { onclick: () => download('my-games.pgn', allGames().map(g => g.pgn).join('\n\n')) }, '⤓ Export all')),
       this.eloBlock(), S.jobEl, S.listEl);
     this.renderJob(); this.renderList();
@@ -79,7 +81,7 @@ export default {
     const S = this.s, f = S.f; const all = allGames();
     const seg = (key, opts) => el('div.seg.small', opts.map(([l, v]) => el('button' + (f[key] === v ? '.on' : ''), { onclick: () => { f[key] = v; S.show = 150; this.renderList(); } }, l)));
     const q = f.q.toLowerCase();
-    const list = all.filter(g => (f.src === 'all' || g.source === f.src) && (f.tc === 'all' || g.tc === f.tc) && (f.res === 'all' || g.res === f.res) && (!q || `${g.white} ${g.black}`.toLowerCase().includes(q)));
+    const list = this.filtered(all);
     const cnt = k => all.filter(g => g.source === k).length;
     const W = list.filter(g => g.res === 'W').length, L = list.filter(g => g.res === 'L').length, D = list.filter(g => g.res === 'D').length;
     const rows = list.slice(0, S.show).map(g => {
@@ -103,6 +105,10 @@ export default {
         el('span.muted.small', `${list.length} games · ${W}W ${L}L ${D}D`)),
       el('div.game-rows', rows.length ? rows : el('div.muted.pad', all.length ? 'No games match.' : 'No games yet. Play here, or sync your chess.com games.')),
       list.length > S.show ? el('button.btn.center-btn', { onclick: () => { S.show += 300; this.renderList(); } }, `Show more (${list.length - S.show})`) : '');
+  },
+  filtered(all = allGames()) {
+    const f = this.s.f, q = f.q.toLowerCase();
+    return all.filter(g => (f.src === 'all' || g.source === f.src) && (f.tc === 'all' || g.tc === f.tc) && (f.res === 'all' || g.res === f.res) && (!q || `${g.white} ${g.black}`.toLowerCase().includes(q)));
   },
   review(g) { go('review', { pgn: g.pgn, userColor: g.userColor, gameId: g.id, username: g.source === 'cc' ? ccUser() : undefined }); },
 
