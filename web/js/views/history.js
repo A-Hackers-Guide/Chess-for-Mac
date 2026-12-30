@@ -25,7 +25,7 @@ export default {
     S.jobEl = el('div'); S.listEl = el('div');
     this.root.replaceChildren(
       el('div.row.wrap', el('h1.grow', '📜 My games'),
-        el('button.btn', { onclick: () => this.syncCC() }, '🔄 Sync chess.com games'),
+        el('button.btn', { onclick: () => isStore && !ccUser() ? go('chesscom') : this.syncCC() }, isStore ? '📥 Import games by username' : '🔄 Sync chess.com games'),
         isStore ? '' : el('button.btn', { onclick: () => this.syncBots() }, '🤖 Sync chess.com bot games'),
         el('button.btn', { onclick: () => this.importDialog() }, '📥 Import PGN'),
         el('button.btn.primary', { onclick: () => shareWithAI(this.filtered()) }, '🤖 Share with AI'),
@@ -98,12 +98,12 @@ export default {
         el('button.icon-btn.small', { title: 'Remove from list', onclick: async e => { e.stopPropagation(); if (await modal('Remove game?', 'It will be hidden from My games (chess.com games come back if you clear hidden games).', [{ label: 'Cancel' }, { label: 'Remove', primary: true, value: 'y' }]) === 'y') { deleteGame(g.key); this.renderList(); } } }, '🗑'));
     });
     S.listEl.replaceChildren(
-      el('div.row.wrap.filters', seg('src', [['All ' + all.length, 'all'], [`🏠 App ${cnt('app')}`, 'app'], [`🌐 Chess.com ${cnt('cc')}`, 'cc'], [`🤖 Chess.com bots ${cnt('ccbot')}`, 'ccbot'], [`📥 Imported ${cnt('imp')}`, 'imp']])),
+      el('div.row.wrap.filters', seg('src', [['All ' + all.length, 'all'], [`🏠 App ${cnt('app')}`, 'app'], ...(isStore ? [[`🌐 Public ${cnt('cc')}`, 'cc']] : [[`🌐 Chess.com ${cnt('cc')}`, 'cc'], [`🤖 Chess.com bots ${cnt('ccbot')}`, 'ccbot']]), [`📥 Imported ${cnt('imp')}`, 'imp']])),
       el('div.row.wrap.filters', seg('tc', [['Any', 'all'], ['🔫 Bullet', 'bullet'], ['⚡ Blitz', 'blitz'], ['⏱ Rapid', 'rapid'], ['☀️ Daily', 'daily'], ['🤖 Bots', 'bot']]),
         seg('res', [['Any', 'all'], ['Wins', 'W'], ['Losses', 'L'], ['Draws', 'D']]),
         el('input.search', { placeholder: 'Search player…', value: f.q, oninput: e => { f.q = e.target.value; clearTimeout(S.qt); S.qt = setTimeout(() => this.renderList(), 250); } }),
         el('span.muted.small', `${list.length} games · ${W}W ${L}L ${D}D`)),
-      el('div.game-rows', rows.length ? rows : el('div.muted.pad', all.length ? 'No games match.' : 'No games yet. Play here, or sync your chess.com games.')),
+      el('div.game-rows', rows.length ? rows : el('div.muted.pad', all.length ? 'No games match.' : isStore ? 'No games yet. Play here, or import your games by username.' : 'No games yet. Play here, or sync your chess.com games.')),
       list.length > S.show ? el('button.btn.center-btn', { onclick: () => { S.show += 300; this.renderList(); } }, `Show more (${list.length - S.show})`) : '');
   },
   filtered(all = allGames()) {
@@ -114,10 +114,10 @@ export default {
 
   // ---------- syncing ----------
   async syncCC(quiet = false) {
-    if (!ccUser()) { if (!quiet) { toast('Link your chess.com username first'); go('chesscom'); } return; }
-    const t = quiet ? null : toast('Syncing chess.com games…');
-    try { const r = await syncChessCom({ onProgress: p => { if (t) t.textContent = p; } }); if (!quiet) toast(`Chess.com synced: ${r.months} months${r.added > 0 ? `, ${r.added} new games` : ''}`, 'good'); if (!this.s.dead) this.renderList(); }
-    catch (e) { if (!quiet) toast('Chess.com sync failed: ' + e.message, 'bad'); }
+    if (!ccUser()) { if (!quiet) { toast(isStore ? 'Enter a username first' : 'Link your chess.com username first'); go('chesscom'); } return; }
+    const t = quiet ? null : toast(isStore ? 'Importing public games…' : 'Syncing chess.com games…');
+    try { const r = await syncChessCom({ onProgress: p => { if (t) t.textContent = p; } }); if (!quiet) toast(`${isStore ? 'Imported' : 'Chess.com synced'}: ${r.months} months${r.added > 0 ? `, ${r.added} new games` : ''}`, 'good'); if (!this.s.dead) this.renderList(); }
+    catch (e) { if (!quiet) toast((isStore ? 'Import failed: ' : 'Chess.com sync failed: ') + e.message, 'bad'); }
   },
   async syncBots() {
     if (!isNative) return this.importDialog('Bot-game sync needs the Mac app (it reads your signed-in Chess.com window). Here you can paste or open PGNs instead:');
@@ -135,7 +135,7 @@ export default {
   },
   async importDialog(note) {
     const ta = el('textarea', { rows: 10, placeholder: 'Paste one or more PGN games here…' });
-    const names = el('input', { placeholder: 'Your name in these PGNs (if not your chess.com username)', value: store.get('myNames', []).join(', ') });
+    const names = el('input', { placeholder: isStore ? 'Your name in these PGNs' : 'Your name in these PGNs (if not your chess.com username)', value: store.get('myNames', []).join(', ') });
     const file = el('input', { type: 'file', accept: '.pgn,.txt', multiple: true, onchange: async () => { ta.value = (await Promise.all([...file.files].map(f => f.text()))).join('\n\n'); } });
     const body = el('div', note ? el('p.small', note) : '', ta, el('div.row', el('span.small', 'or open files: '), file), names);
     if (await modal('📥 Import PGN', body, [{ label: 'Cancel' }, { label: 'Import', primary: true, value: 'y' }]) !== 'y' || !ta.value.trim()) return;

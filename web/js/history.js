@@ -17,13 +17,14 @@ export function setRating(kind, v) {
   store.update('ratingHistory', {}, h => { (h[kind] = h[kind] || []).push([Date.now(), v]); if (h[kind].length > 1000) h[kind].shift(); });
   recheck();
 }
-const recheck = () => import('./achievements.js').then(m => m.checkAll()).catch(() => {});
+const recheck = () => { import('./achievements.js').then(m => m.checkAll()).catch(() => {}); import('./progress.js').then(m => m.progressChanged()).catch(() => {}); };
 export const ratingHistory = kind => store.get('ratingHistory', {})[kind] || [];
 
 /** daily activity for streaks / goals */
 export function logActivity(kind, n = 1) {
   const day = new Date().toISOString().slice(0, 10);
   store.update('activity', {}, a => { a[day] = a[day] || {}; a[day][kind] = (a[day][kind] || 0) + n; });
+  import('./challenges.js').then(c => c.record(kind, n)).catch(() => {});
   recheck(); import('./notify.js').then(m => m.reschedule()).catch(() => {});
 }
 export function streakDays() {

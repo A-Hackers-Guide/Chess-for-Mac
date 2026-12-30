@@ -2,10 +2,32 @@
 import { el, store, toast } from '../util.js';
 import { GameView, GameModel, MoveList, navBar, bindKeys, figSan } from '../gameview.js';
 import { loadOpenings, openingFor, evalText, pvToSan } from '../analysis.js';
-import { engine } from '../engine.js';
+import { engine, builtinName } from '../engine.js';
 import { play as sfx, playMove } from '../sound.js';
 import { logActivity } from '../history.js';
 import { go } from '../app.js';
+import { allGames } from '../gamesdb.js';
+
+/** SAN moves of a PGN without parsing the whole game (first `max` plies) */
+function pgnSans(pgn, max = 24) {
+  const body = String(pgn || '').replace(/\[[^\]]*\]/g, ' ').replace(/\{[^}]*\}/g, ' ').replace(/;[^\n]*/g, ' ');
+  let depth = 0, flat = ''; for (const ch of body) { if (ch === '(') depth++; else if (ch === ')') depth = Math.max(0, depth - 1); else if (!depth) flat += ch; }
+  return flat.replace(/\$\d+/g, ' ').replace(/\d+\.(\.\.)?/g, ' ').split(/\s+/).filter(t => t && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(t)).map(t => t.replace(/[!?]+$/, '')).slice(0, max);
+}
+/** your results after each opening line: key = SANs joined by spaces → {n, w, d, l} (from your side) */
+let MINE = null;
+function myStats() {
+  if (MINE) return MINE; MINE = new Map();
+  for (const g of allGames()) {
+    if (!g.userColor || !['W', 'D', 'L'].includes(g.res)) continue;
+    const sans = pgnSans(g.pgn); let key = '';
+    for (const s of sans) { key = key ? key + ' ' + s : s; const x = MINE.get(key) || { n: 0, w: 0, d: 0, l: 0 }; x.n++; x[g.res.toLowerCase()]++; MINE.set(key, x); }
+  }
+  return MINE;
+}
+const wdl = x => x && x.n ? el('span.wdl-mini', { title: `You: ${x.w} won, ${x.d} drawn, ${x.l} lost`, 'aria-label': `Your games: ${x.n}, ${Math.round(x.w / x.n * 100)} percent won` },
+  el('span.muted.small', `${x.n} game${x.n > 1 ? 's' : ''} `), el('span.wdl-bar', el('i.w', { style: { flex: x.w } }), el('i.d', { style: { flex: x.d } }), el('i.l', { style: { flex: x.l } })),
+  el('span.small', ` ${Math.round(x.w / x.n * 100)}%`)) : '';
 
 export default {
   id: 'openings', title: 'Openings', icon: '📖',
@@ -33,13 +55,38 @@ export default {
 
   // ---------- explorer ----------
   explorer() {
-    const S = this.s; S.nameEl = el('div.op-name'); S.bookEl = el('div.book'); S.engEl = el('div.lines');
-    const listHost = el('div.list-host');
-    S.body.replaceChildren(S.nameEl, el('h4', 'Book moves'), S.bookEl, el('h4', 'Stockfish'), S.engEl, listHost,
+    const S = this.s; S.nameEl = el('div.op-name'); S.bookEl = el('div.book'); S.engEl = el('div.lines'); S.mineEl = el('div.book'); S.treeEl = el('div.op-tree');
+    const listHost = el('div.list-host'); const results = el('div.op-search-res');
+    const search = el('input.grow', { type: 'search', placeholder: 'Search by name, ECO (C50) or moves (e4 c5 Nf3)…', 'aria-label': 'Search openings', value: S.eq || '', oninput: e => { S.eq = e.target.value; this.searchOpenings(results); } });
+    S.body.replaceChildren(el('div.row', search), results, S.nameEl, el('h4', 'Book moves · your results'), S.bookEl, S.mineEl, el('h4', 'Engine'), S.engEl,
+      el('details.op-tree-box', { ontoggle: e => { S.treeOpen = e.target.open; if (S.treeOpen) this.tree(); } , open: !!S.treeOpen }, el('summary', '🌳 Move tree from here'), S.treeEl), listHost,
       el('div.row', el('button.btn.small', { onclick: () => { S.model.reset(); this.refresh(); } }, 'Reset'), el('button.btn.small', { onclick: () => go('play', { pgn: S.model.pgn() }) }, '▶ Play from here'), el('button.btn.small', { onclick: () => go('analysis', { pgn: S.model.pgn() }) }, 'Analyze')));
     S.list = new MoveList(listHost, { onJump: p => { S.model.go(p); this.refresh(false); } });
     listHost.append(navBar(S.model, () => this.refresh(false)));
-    this.refresh(false);
+    this.searchOpenings(results); this.refresh(false);
+  },
+  /** search the bundled openings by name, ECO code or moves */
+  searchOpenings(host) {
+    const S = this.s; const q = (S.eq || '').trim().toLowerCase(); if (!q) { host.replaceChildren(); return; }
+    const mv = q.replace(/\d+\.+\s*/g, '').split(/\s+/).filter(Boolean);
+    const hit = o => o.name.toLowerCase().includes(q) || o.eco.toLowerCase().startsWith(q) || (mv.length && mv.every((m, i) => (o.list[i] || '').toLowerCase() === m));
+    const items = S.open.filter(hit).sort((a, b) => (b.name.toLowerCase().startsWith(q) - a.name.toLowerCase().startsWith(q)) || a.list.length - b.list.length || a.name.localeCompare(b.name)).slice(0, 12);
+    host.replaceChildren(...(items.length ? items.map(o => el('div.op-row', { onclick: () => { S.eq = ''; host.replaceChildren(); this.playLine(o.list); } },
+      el('span.eco', o.eco), el('div.grow', el('b', o.name), el('div.muted.small', o.moves)), wdl(myStats().get(o.list.join(' '))))) : [el('div.muted.small.pad', 'No opening matches.')]));
+  },
+  playLine(list) { const S = this.s; S.model.reset(); for (const s of list) if (!S.model.play(s)) break; this.refresh(); },
+  /** nested tree of named lines from the current position (bundled openings data) */
+  tree() {
+    const S = this.s; if (!S.treeOpen) return; const base = S.model.sans.slice(0, S.model.cursor);
+    const kids = prefix => { const m = new Map(); for (const o of S.open) if (o.list.length > prefix.length && prefix.every((s, i) => o.list[i] === s)) { const mv = o.list[prefix.length]; const named = o.list.length === prefix.length + 1 ? o : null; const cur = m.get(mv) || { n: 0, named: null }; cur.n++; if (named) cur.named = named; m.set(mv, cur); } return [...m.entries()].sort((a, b) => b[1].n - a[1].n); };
+    const node = (prefix, depth) => el('ul', { role: depth ? 'group' : 'tree' }, kids(prefix).map(([mv, x]) => {
+      const line = [...prefix, mv]; const ply = line.length - 1; const num = Math.floor(ply / 2) + 1; const label = (ply % 2 ? `${num}…` : `${num}.`) + figSan(mv);
+      const li = el('li', { role: 'treeitem' }); const mine = myStats().get(line.join(' '));
+      const head = el('span.tree-mv', { onclick: e => { e.preventDefault(); this.playLine(line); } }, el('b', label), x.named ? el('span.muted.small', ' ' + x.named.name) : '', x.n > 1 ? el('span.tree-n', ` ${x.n}`) : '', wdl(mine));
+      if (x.n > 1 && depth < 6) { const d = el('details', el('summary', head)); d.addEventListener('toggle', () => { if (d.open && d.children.length === 1) d.append(node(line, depth + 1)); }, { once: false }); li.append(d); } else li.append(head);
+      return li;
+    }));
+    const t = node(base, 0); S.treeEl.replaceChildren(t.children.length ? t : el('div.muted.small', 'No named lines continue from here.'));
   },
   refresh(animate = true) {
     const S = this.s; S.gv.show(S.model, { animate });
@@ -51,8 +98,14 @@ export default {
     // next book moves
     const next = new Map();
     for (const o of S.open) if (o.list.length > sans.length && sans.every((s, i) => o.list[i] === s)) { const mv = o.list[sans.length]; const cur = next.get(mv); if (!cur || o.list.length < cur.list.length) next.set(mv, o); }
-    S.bookEl.replaceChildren(...[...next.entries()].map(([san, o]) => el('div.book-row', { onclick: () => this.move(san) }, el('b', figSan(san)), el('span.muted', ' ' + o.name))));
+    const stats = myStats(); const pre = sans.join(' '); const keyOf = mv => pre ? pre + ' ' + mv : mv;
+    S.bookEl.replaceChildren(...[...next.entries()].map(([san, o]) => el('div.book-row', { onclick: () => this.move(san) }, el('b', figSan(san)), el('span.muted.grow', ' ' + o.name), wdl(stats.get(keyOf(san))))));
     if (!next.size) S.bookEl.append(el('div.muted.small', 'No more book moves.'));
+    // moves you have played here that aren't in the book list
+    const yours = []; for (const [k, x] of stats) { if (!k.startsWith(pre ? pre + ' ' : '')) continue; const rest = pre ? k.slice(pre.length + 1) : k; if (rest.includes(' ') || next.has(rest)) continue; yours.push([rest, x]); }
+    yours.sort((a, b) => b[1].n - a[1].n);
+    S.mineEl.replaceChildren(...(yours.length ? [el('div.muted.small', 'Also played in your games:'), ...yours.slice(0, 6).map(([san, x]) => el('div.book-row', { onclick: () => this.move(san) }, el('b', figSan(san)), el('span.grow'), wdl(x)))] : []));
+    this.tree();
     const fen = S.model.fen; S.engEl.replaceChildren(el('div.muted', 'Thinking…'));
     engine('coach').analyse(fen, { depth: 16, multipv: 3, onInfo: l => S.model.fen === fen && this.lines(fen, l) }).then(r => S.model.fen === fen && r.lines.length && this.lines(fen, r.lines));
   },

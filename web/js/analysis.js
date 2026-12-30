@@ -26,18 +26,19 @@ export function gameAccuracy(list) {
 export function accuracyToRating(acc) { if (acc == null) return null; return Math.round(Math.max(100, Math.min(3200, 3200 / (1 + Math.exp(-(acc - 82) / 7.5)) + 200)) / 50) * 50; }
 
 // ---------- classification ----------
+// Our own look for move labels: standard annotation symbols (!!, !, !?, ?!, ?, ??, □) and this app's colour set.
 export const CLASS = {
-  brilliant: { label: 'Brilliant', icon: '!!', color: '#26c2a3', desc: 'A strong sacrifice that works.' },
-  great: { label: 'Great', icon: '!', color: '#5c8bb0', desc: 'The only good move here.' },
-  best: { label: 'Best', icon: '★', color: '#81b64c', desc: 'The engine\'s top choice.' },
-  excellent: { label: 'Excellent', icon: '👍', color: '#81b64c', desc: 'Almost as good as the best move.' },
-  good: { label: 'Good', icon: '✓', color: '#95af8a', desc: 'A solid move.' },
-  book: { label: 'Book', icon: '📖', color: '#a88865', desc: 'A known opening move.' },
-  forced: { label: 'Forced', icon: '→', color: '#97a1a8', desc: 'The only legal move.' },
-  inaccuracy: { label: 'Inaccuracy', icon: '?!', color: '#f7c631', desc: 'A slightly weaker move.' },
-  mistake: { label: 'Mistake', icon: '?', color: '#ffa459', desc: 'A move that gives away part of your advantage.' },
-  miss: { label: 'Miss', icon: '✗', color: '#ff7769', desc: 'Missed a chance to punish your opponent.' },
-  blunder: { label: 'Blunder', icon: '??', color: '#fa412d', desc: 'A serious error.' },
+  brilliant: { label: 'Brilliant', icon: '!!', color: '#a35cf0', desc: 'A strong sacrifice that works.' },
+  great: { label: 'Great', icon: '!', color: '#3b7cf0', desc: 'The only good move here.' },
+  best: { label: 'Best', icon: '◆', color: '#14a37f', desc: 'The engine\'s top choice.' },
+  excellent: { label: 'Excellent', icon: '◇', color: '#3fb58f', desc: 'Almost as good as the best move.' },
+  good: { label: 'Good', icon: '○', color: '#7d9c8f', desc: 'A solid move.' },
+  book: { label: 'Book', icon: '≡', color: '#7c8aa5', desc: 'A known opening move.' },
+  forced: { label: 'Forced', icon: '□', color: '#8e959b', desc: 'The only legal move.' },
+  inaccuracy: { label: 'Inaccuracy', icon: '?!', color: '#d9a21b', desc: 'A slightly weaker move.' },
+  mistake: { label: 'Mistake', icon: '?', color: '#ef7b2d', desc: 'A move that gives away part of your advantage.' },
+  miss: { label: 'Miss', icon: '⊘', color: '#e0567f', desc: 'Missed a chance to punish your opponent.' },
+  blunder: { label: 'Blunder', icon: '??', color: '#d42f3c', desc: 'A serious error.' },
 };
 export const CLASS_ORDER = ['brilliant', 'great', 'best', 'excellent', 'good', 'book', 'inaccuracy', 'mistake', 'miss', 'blunder'];
 

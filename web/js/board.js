@@ -1,9 +1,13 @@
 // Interactive chessboard: drag/click moves, animation, highlights, arrows, promotion picker, premoves.
-import { el } from './util.js';
-import { settings, PIECE_STYLES } from './settings.js';
+import { el, reducedMotion } from './util.js';
+import { settings, PIECE_STYLES, DEFAULT_PIECES, pieceUrl } from './settings.js';
 
 const FILES = 'abcdefgh';
 const GLYPH = { wK: '♔', wQ: '♕', wR: '♖', wB: '♗', wN: '♘', wP: '♙', bK: '♚', bQ: '♛', bR: '♜', bB: '♝', bN: '♞', bP: '♟' };
+const PNAME = { K: 'king', Q: 'queen', R: 'rook', B: 'bishop', N: 'knight', P: 'pawn' };
+/** spoken name of a piece code like 'wN' → 'white knight' */
+export const pieceName = code => (code[0] === 'w' ? 'white ' : 'black ') + PNAME[code[1]];
+let boardSeq = 0;
 export const ARROW_COLORS = { green: '#15781bcc', red: '#c33a3acc', blue: '#2f6fd6cc', yellow: '#e6a817cc', good: '#5fb34bdd', mid: '#e0b33ad0', bad: '#d9473fd0', best: '#4aa3ffdd', user: '#f1a33ccc', engine: '#3f8fe0cc' };
 
 export function parseFen(fen) {
@@ -13,9 +17,9 @@ export function parseFen(fen) {
 }
 export function pieceNode(code, cls = 'piece', set = null) {
   const s = settings();
-  const st = PIECE_STYLES[set || s.pieceSet] || PIECE_STYLES.classic;
+  const st = PIECE_STYLES[set || s.pieceSet] || PIECE_STYLES[DEFAULT_PIECES];
   if (st.glyph) return el('div.' + cls + '.glyph.' + code[0] + (st.fx ? '.fx-' + st.fx : ''), GLYPH[code]);
-  return el('div.' + cls + (st.fx ? '.fx-' + st.fx + '.fx-' + st.fx + '-' + code[0] : ''), { style: { backgroundImage: `url(img/pieces/${st.dir ? st.dir + '/' : ''}${code}.svg)` } });
+  return el('div.' + cls + (st.fx ? '.fx-' + st.fx + '.fx-' + st.fx + '-' + code[0] : ''), { style: { backgroundImage: `url(${pieceUrl(code, set || s.pieceSet)})` } });
 }
 
 export class Board {
@@ -24,13 +28,20 @@ export class Board {
     this.orientation = this.opts.orientation;
     this.pos = {}; this.pieceEls = {}; this.lastMove = null; this.check = null; this.selected = null;
     this.engineArrows = []; this.userShapes = []; this.marks = {}; this.hl = {}; this.premove = null;
-    this.root = el('div.board', { oncontextmenu: e => e.preventDefault() });
+    this.uid = 'bd' + (++boardSeq);
+    // VoiceOver / keyboard: the squares form an 8×8 grid (rows are linked with aria-owns, so the layout stays one flat layer)
+    this.root = el('div.board', { oncontextmenu: e => e.preventDefault(), role: 'grid', 'aria-label': opts.label || 'Chess board' });
     this.sqLayer = el('div.squares'); this.pcLayer = el('div.pieces');
     this.svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); this.svg.setAttribute('viewBox', '0 0 8 8'); this.svg.classList.add('arrows');
     this.markLayer = el('div.marks');
-    this.root.append(this.sqLayer, this.pcLayer, this.svg, this.markLayer);
+    for (const n of [this.pcLayer, this.svg, this.markLayer]) n.setAttribute('aria-hidden', 'true');
+    const rows = el('div.sr-rows');
+    this.root.append(this.sqLayer, this.pcLayer, this.svg, this.markLayer, rows);
     this.squares = {};
-    for (let i = 0; i < 64; i++) { const s = el('div.sq'); this.sqLayer.append(s); }
+    for (let i = 0; i < 64; i++) { const s = el('div.sq', { id: `${this.uid}-${i}`, role: 'gridcell', tabindex: -1 }); this.sqLayer.append(s); }
+    for (let y = 0; y < 8; y++) rows.append(el('div', { role: 'row', 'aria-owns': [0, 1, 2, 3, 4, 5, 6, 7].map(x => `${this.uid}-${y * 8 + x}`).join(' ') }));
+    this.root.addEventListener('keydown', e => this._key(e));
+    this.root.addEventListener('focusin', e => { const sq = e.target.dataset?.sq; if (sq) this.focusSq = sq; });
     host.append(this.root);
     this._layoutSquares();
     this.root.addEventListener('pointerdown', e => this._down(e));
@@ -52,8 +63,8 @@ export class Board {
     for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) {
       const sq = this.orientation === 'white' ? FILES[x] + (8 - y) : FILES[7 - x] + (y + 1);
       const n = nodes[y * 8 + x]; n.className = 'sq ' + ((x + y) % 2 ? 'dark' : 'light'); n.dataset.sq = sq; n.innerHTML = '';
-      if (x === 0) n.append(el('span.coord.rank', sq[1]));
-      if (y === 7) n.append(el('span.coord.file', sq[0]));
+      if (x === 0) n.append(el('span.coord.rank', { 'aria-hidden': 'true' }, sq[1]));
+      if (y === 7) n.append(el('span.coord.file', { 'aria-hidden': 'true' }, sq[0]));
       this.squares[sq] = n;
     }
   }
@@ -62,7 +73,7 @@ export class Board {
   // ---------- position ----------
   setFen(fen, { lastMove = null, check = null, animate = true } = {}) {
     const next = parseFen(fen); this.fen = fen;
-    const ms = animate ? settings().animMs : 0;
+    const ms = animate && !reducedMotion() ? settings().animMs : 0;
     const old = this.pieceEls; const keep = {}; const gone = {};
     for (const [sq, node] of Object.entries(old)) { if (next[sq] === this.pos[sq]) keep[sq] = node; else gone[sq] = node; }
     const fresh = {};
@@ -101,6 +112,44 @@ export class Board {
       if (s.legalDots) for (const d of this._dests(this.selected)) this.squares[d]?.classList.add(this.pos[d] ? 'cap' : 'dot');
     }
     for (const sh of this.userShapes) if (!sh.to) this.squares[sh.from]?.classList.add('circle');
+    this._label();
+  }
+  /** aria labels like "e4, white knight, last move" and one keyboard tab stop */
+  _label() {
+    if (!this.focusSq || !this.squares[this.focusSq]) this.focusSq = this.orientation === 'white' ? 'e2' : 'e7';
+    for (const [sq, n] of Object.entries(this.squares)) {
+      const p = this.pos[sq]; const parts = [sq, p ? pieceName(p) : 'empty'];
+      if (n.classList.contains('sel')) parts.push('selected'); if (n.classList.contains('dot') || n.classList.contains('cap')) parts.push(p ? 'can capture' : 'can move here');
+      if (n.classList.contains('last')) parts.push('last move'); if (n.classList.contains('check')) parts.push('in check');
+      const label = parts.join(', '); if (n.getAttribute('aria-label') !== label) n.setAttribute('aria-label', label);
+      n.setAttribute('aria-selected', sq === this.selected ? 'true' : 'false');
+      n.tabIndex = sq === this.focusSq ? 0 : -1;
+    }
+  }
+  /** keyboard play: arrows move between squares, Enter/Space picks a piece and drops it, Escape cancels */
+  _key(e) {
+    const sq = e.target.dataset?.sq; if (!sq) return;
+    const d = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[e.key];
+    if (d) {
+      const [x, y] = this._xy(sq); const nx = Math.max(0, Math.min(7, x + d[0])), ny = Math.max(0, Math.min(7, y + d[1]));
+      const to = this.orientation === 'white' ? FILES[nx] + (8 - ny) : FILES[7 - nx] + (ny + 1);
+      this.focusSq = to; this._label(); this.squares[to].focus(); e.preventDefault(); e.stopPropagation(); return;
+    }
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); this._activate(sq); }
+    else if (e.key === 'Escape' && this.selected) { e.stopPropagation(); this.selected = null; this._paintSquares(); }
+  }
+  _activate(sq) {
+    if (this.premove && !this._movable(sq)) { this.premove = null; this.opts.onPremove && this.opts.onPremove(null); }
+    this.opts.onSquareClick && this.opts.onSquareClick(sq);
+    if (this.selected && this.selected !== sq && this._dests(this.selected).includes(sq)) { this._attempt(this.selected, sq); return; }
+    this.selected = this._movable(sq) && this.selected !== sq ? sq : null; this._paintSquares();
+  }
+  /** play a move given as squares (typed moves); goes through the same checks as a click */
+  tryMove(from, to, promo) {
+    if (!this._dests(from).includes(to)) return false;
+    const isPremove = !(this.opts.getDests && this.opts.getDests()?.get(from)?.includes(to));
+    if (isPremove) { this.premove = { from, to, promotion: promo }; this.opts.onPremove && this.opts.onPremove(this.premove); this._paintSquares(); return true; }
+    this.selected = null; this._paintSquares(); this.opts.onMove && this.opts.onMove(from, to, promo); return true;
   }
   setHighlights(map = {}) { this.hl = map; this._paintSquares(); }
   setMarks(map = {}) { this.marks = map; this._drawMarks(); }
@@ -222,9 +271,10 @@ export class Board {
       const [x] = this._xy(sq); const top = (this.orientation === 'white') === (color === 'w');
       const box = el('div.promo', { style: { left: x * 12.5 + '%', top: top ? '0' : '50%' } });
       const opts = ['q', 'n', 'r', 'b']; if (!top) opts.reverse();
-      opts.forEach(p => box.append(el('div.promo-opt', { onpointerdown: e => { e.stopPropagation(); cover.remove(); res(p); } }, pieceNode(color + p.toUpperCase(), 'pp'))));
-      const cover = el('div.promo-cover', { onpointerdown: e => { e.stopPropagation(); cover.remove(); res(null); } }, box);
-      this.root.append(cover);
+      let done = false; const pick = (e, v) => { e.stopPropagation(); e.preventDefault?.(); if (done) return; done = true; cover.remove(); res(v); this.squares[this.focusSq]?.focus?.(); };
+      opts.forEach(p => box.append(el('button.promo-opt', { type: 'button', 'aria-label': 'Promote to ' + PNAME[p.toUpperCase()], onpointerdown: e => pick(e, p), onclick: e => pick(e, p), onkeydown: e => { if (e.key === 'Escape') pick(e, null); } }, pieceNode(color + p.toUpperCase(), 'pp'))));
+      const cover = el('div.promo-cover', { onpointerdown: e => { if (e.target === cover) pick(e, null); } }, box);
+      this.root.append(cover); box.querySelector('button')?.focus();
     });
   }
 }

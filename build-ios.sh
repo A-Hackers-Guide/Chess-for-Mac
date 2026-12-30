@@ -10,7 +10,10 @@ cd "$(dirname "$0")"
 VERSION=$(grep -m1 '^VERSION=' build.sh | cut -d= -f2)
 MODE=${1:-device}
 STORE=0; BUNDLE_ID=local.chesstrainer.ios; FLAGS=()
-case "$MODE" in store|storesim) STORE=1; BUNDLE_ID=${STORE_BUNDLE_ID:-io.github.ahackersguide.chess}; FLAGS=(-DSTORE);; esac
+# The App Store edition leaves out the updater, other-store links and site proxying, and by default all third-party GPL
+# code (Stockfish, GPL piece sets): the built-in Chess Core engine takes over. STORE_GPL=1 keeps Stockfish (see STORE.md).
+# The full App Store build (widgets, Game Center, iCloud, SharePlay, Vision Pro) is the Xcode project: apple/project.yml.
+case "$MODE" in store|storesim) STORE=1; BUNDLE_ID=${STORE_BUNDLE_ID:-com.ahackersguide.chess}; FLAGS=(-DSTORE); [ "${STORE_GPL:-0}" = 1 ] && FLAGS+=(-DSTORE_GPL);; esac
 case "$MODE" in
   sim) SDK=iphonesimulator; TARGET=arm64-apple-ios17.0-simulator; OUT=build/ios-sim;;
   storesim) SDK=iphonesimulator; TARGET=arm64-apple-ios17.0-simulator; OUT=build/store-ios-sim;;
@@ -20,7 +23,7 @@ esac
 APP=$OUT/Chess.app
 echo "› Compiling iOS shell ($SDK)"
 rm -rf "$OUT"; mkdir -p "$APP"
-xcrun -sdk $SDK swiftc -O $FLAGS -target $TARGET -o "$APP/Chess" native-ios/main.swift \
+xcrun -sdk $SDK swiftc -O $FLAGS -target $TARGET -o "$APP/Chess" native-ios/Shell.swift native-ios/main.swift apple/Shared/Bridge/Bridge.swift apple/Shared/ChessCore/*.swift \
   -framework UIKit -framework WebKit -framework SafariServices -framework Security -framework UniformTypeIdentifiers
 echo "› Icons"
 [ -f build/icon_1024.png ] || { swiftc -O -o build/make_icon native/make_icon.swift -framework AppKit; ./build/make_icon build/icon_1024.png; }
@@ -29,8 +32,10 @@ sips -z 180 180 build/icon_1024.png --out "$APP/AppIcon60x60@3x.png" >/dev/null
 sips -z 152 152 build/icon_1024.png --out "$APP/AppIcon76x76@2x~ipad.png" >/dev/null
 sips -z 167 167 build/icon_1024.png --out "$APP/AppIcon83.5x83.5@2x~ipad.png" >/dev/null
 echo "› Web app"
-rsync -a --delete --exclude package.json --exclude audience.html --exclude .DS_Store web/ "$APP/web/"
-NATIVE_API=$(grep -m1 '^let nativeAPI' native-ios/main.swift | grep -o '[0-9]*')
+EXCL=(--exclude package.json --exclude audience.html --exclude .DS_Store)
+[ $STORE = 1 ] && [ "${STORE_GPL:-0}" != 1 ] && EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes')
+rsync -a --delete "${EXCL[@]}" web/ "$APP/web/"
+NATIVE_API=$(grep -m1 '^let nativeAPI' native-ios/Shell.swift | grep -o '[0-9]*')
 if [ $STORE = 0 ]; then
   python3 tools/web-manifest.py "$APP/web" "$VERSION" "$NATIVE_API" "$APP/web-manifest.json"
   cp "$APP/web-manifest.json" build/web-manifest.json   # release asset: lets installed iPhone apps update their content

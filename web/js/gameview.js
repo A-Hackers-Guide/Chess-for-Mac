@@ -1,11 +1,21 @@
 // Shared game layout: eval bar + board + player bars, a move list, and a position model.
-import { el, fmtClock } from './util.js';
-import { Board, parseFen } from './board.js';
+import { el, fmtClock, announce } from './util.js';
+import { Board, parseFen, pieceName } from './board.js';
 import { Chess } from './vendor/chess.js';
-import { settings } from './settings.js';
+import { settings, pieceUrl, PIECE_STYLES, DEFAULT_PIECES } from './settings.js';
 import { evalText, winPct, toCp, VAL, CLASS } from './analysis.js';
 
 const FIG = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞' };
+/** a move in words for VoiceOver: "Black knight takes e5, check" */
+export function speakMove(m) {
+  if (!m) return '';
+  const side = m.color === 'w' ? 'White' : 'Black';
+  let t = /k/.test(m.flags || '') ? `${side} castles kingside` : /q/.test(m.flags || '') ? `${side} castles queenside`
+    : `${pieceName(m.color + (m.piece || 'p').toUpperCase())[0].toUpperCase()}${pieceName(m.color + (m.piece || 'p').toUpperCase()).slice(1)} ${m.captured ? 'takes' : 'to'} ${m.to}`;
+  if (m.promotion) t += `, promotes to ${pieceName('w' + m.promotion.toUpperCase()).slice(6)}`;
+  return t + (m.mate ? ', checkmate' : m.check ? ', check' : '');
+}
+export const announceMove = m => m && announce(speakMove(m));
 export function figSan(san) { return settings().figurine ? san.replace(/[KQRBN]/g, c => FIG[c]) : san; }
 
 /** Linear game with a cursor. moves[i] = {san, uci, from, to, fen (after), color, captured, piece, flags} */
@@ -77,9 +87,13 @@ export class GameView {
     this.boardHost = el('div.board-host');
     this.pickBtn = el('button.btn.small.board-pick', { title: 'Change board', onclick: async () => { const { openBoardPicker } = await import('./boards.js'); openBoardPicker({ current: this.boardKey, onPick: (k, sc) => { if (sc === 'game') this.setBoard(k); else this.setBoard(null); this.onBoardPick?.(k, sc); } }); } }, '🎨');
     this.snapBtn = el('button.btn.small.board-snap', { title: 'Save position as image', onclick: async () => { const { savePosition } = await import('./snapshot.js'); const p = this.players || {}; savePosition(this.board, `${p.white?.name || 'White'} vs ${p.black?.name || 'Black'}`); } }, '📸');
-    this.root.append(el('div.board-wrap', this.evalbar, el('div.board-col', this.top, this.boardHost, this.bottom), this.pickBtn, this.snapBtn));
+    // ⌨️ typed moves ("e4", "Nf3", "O-O", "e7e8q") for keyboard and screen-reader players
+    this.moveIn = el('input.move-entry', { type: 'text', placeholder: '⌨️ Type a move: e4, Nf3, O-O', 'aria-label': 'Type a move, then press Return', autocomplete: 'off', autocapitalize: 'off', spellcheck: false,
+      onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); this.typedMove(this.moveIn.value); } else if (e.key === 'Escape') this.moveIn.blur(); } });
+    this.root.append(el('div.board-wrap', this.evalbar, el('div.board-col', this.top, this.boardHost, this.bottom, this.moveIn), this.pickBtn, this.snapBtn));
     host.append(this.root);
     this.board = new Board(this.boardHost, { orientation, getDests, onMove, premoveColor, onPremove }); this.board.host = this.boardHost;
+    this._st = () => { this.moveIn.hidden = !settings().moveEntry; this.fit(); }; window.addEventListener('settings', this._st); this.moveIn.hidden = !settings().moveEntry;
     this.players = { white: { name: 'White' }, black: { name: 'Black' } };
     this.showEval(settings().showEvalBar);
     this._ro = new ResizeObserver(() => this.fit()); this._ro.observe(this.root); this.fit();
@@ -88,10 +102,24 @@ export class GameView {
   async setBoard(key) { this.boardKey = key || null; const { applyBoard } = await import('./boards.js'); if (key) applyBoard(key, this.root); else for (const v of ['--sq-light', '--sq-dark', '--sq-tex']) this.root.style.removeProperty(v); }
   fit() {
     const r = this.root.getBoundingClientRect(); const bar = this.evalbar.style.display === 'none' ? 0 : 34;
-    const size = Math.max(240, Math.floor(Math.min(r.width - bar - 8, r.height - 2 * 44 - 8) / 8) * 8);
+    const extra = this.moveIn && !this.moveIn.hidden ? 40 : 0;
+    const size = Math.max(240, Math.floor(Math.min(r.width - bar - 8, r.height - 2 * 44 - 8 - extra) / 8) * 8);
     this.root.style.setProperty('--board', size + 'px');
   }
-  destroy() { this._ro.disconnect(); this.board.destroy(); this.root.remove(); }
+  destroy() { this._ro.disconnect(); window.removeEventListener('settings', this._st); this.board.destroy(); this.root.remove(); }
+  /** play a typed move through the board (same rules as clicking) */
+  typedMove(text) {
+    const fen = this.board.fen; if (!fen) return;
+    let t = String(text).trim().replace(/[!?]+$/, '').replace(/0-0-0/g, 'O-O-O').replace(/0-0/g, 'O-O').replace(/^o-o(-o)?$/i, m => m.toUpperCase());
+    if (!t) return;
+    const c = new Chess(fen); let m = null;
+    const tries = [t, t.replace(/[+#]$/, ''), /^[kqrn][a-h1-8x]/.test(t) ? t[0].toUpperCase() + t.slice(1) : null, /^b[1-8]?x?[a-h][1-8]/.test(t) && !/^b[a-h]?x[a-h][1-8]$/.test(t) ? 'B' + t.slice(1) : null].filter(Boolean);
+    for (const x of tries) { try { m = c.move(x, { strict: false }); } catch { m = null; } if (m) break; }
+    if (!m && /^[a-h][1-8]-?[a-h][1-8][qrbn]?$/i.test(t)) { const u = t.replace('-', '').toLowerCase(); try { m = c.move({ from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4] }); } catch { m = null; } }
+    if (!m) { announce(`${text} is not a legal move here`); this.moveIn.classList.add('bad'); setTimeout(() => this.moveIn.classList.remove('bad'), 700); return; }
+    if (this.board.tryMove(m.from, m.to, m.promotion)) { this.moveIn.value = ''; }
+    else { announce('You can’t move right now'); this.moveIn.classList.add('bad'); setTimeout(() => this.moveIn.classList.remove('bad'), 700); }
+  }
   showEval(on) { this.evalbar.style.display = on ? '' : 'none'; this.fit(); }
   get orientation() { return this.board.orientation; }
   flip() { this.board.flip(); this.evalbar.classList.toggle('flipped', this.board.orientation === 'black'); this.renderPlayers(); }
@@ -111,7 +139,7 @@ export class GameView {
       return [
         el('div.avatar' + (p.avatar ? '' : '.blank'), { style: p.avatar ? { backgroundImage: `url(${p.avatar})` } : null }, p.avatar ? '' : (p.icon || (color === 'white' ? '♔' : '♚'))),
         el('div.pinfo', el('div.pname', p.name || color, p.rating ? el('span.prating', ` (${p.rating})`) : '', p.flag ? el('span.flag', ' ' + p.flag) : ''),
-          el('div.captured', mat.captured[c].map(code => el('span.cap.cap-' + code[1], { style: { backgroundImage: `url(img/pieces/${code}.svg)` } })), diff > 0 ? el('span.matdiff', '+' + diff) : '')),
+          el('div.captured', mat.captured[c].map(code => el('span.cap.cap-' + code[1], { style: { backgroundImage: `url(${pieceUrl(code, PIECE_STYLES[settings().pieceSet]?.glyph ? DEFAULT_PIECES : undefined)})` } })), diff > 0 ? el('span.matdiff', '+' + diff) : '')),
         p.clock != null ? el('div.clock' + (p.active ? '.active' : '') + (p.clock < 20000 ? '.low' : ''), fmtClock(p.clock)) : (p.thinking ? el('div.thinking', 'thinking…') : ''),
       ];
     };
@@ -158,7 +186,7 @@ export function navBar(model, refresh, extra = []) {
 /** keyboard arrows for a model; returns remover */
 export function bindKeys(model, refresh, more = {}) {
   const h = e => {
-    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) return;
+    if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.closest?.('.board')) return;
     const k = e.key;
     if (k === 'ArrowLeft') { model.go(model.cursor - 1); refresh(); }
     else if (k === 'ArrowRight') { model.go(model.cursor + 1); refresh(); }

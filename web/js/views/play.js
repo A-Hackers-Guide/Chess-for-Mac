@@ -1,6 +1,6 @@
-// Play vs bots or a friend on the same Mac, with live coach, clocks, hints and takebacks.
-import { el, $, store, modal, toast, sleep } from '../util.js';
-import { GameView, GameModel, MoveList, navBar, bindKeys } from '../gameview.js';
+// Play vs bots, a friend on the same device (pass & play) or over SharePlay, with live coach, clocks, hints and takebacks.
+import { el, $, store, modal, toast, sleep, feature, native, announce, isStore } from '../util.js';
+import { GameView, GameModel, MoveList, navBar, bindKeys, announceMove, speakMove } from '../gameview.js';
 import { Coach, judgeCard } from '../coach.js';
 import { BOTS, BANDS, botById, botForRating, botEngine, botMove, say } from '../bots.js';
 import { trueElo, matchLevel } from '../analyzeall.js';
@@ -40,6 +40,9 @@ export default {
   id: 'play', title: 'Play', icon: '♟',
   mount(main, params = {}) {
     const S = this.s = { cfg: { botId: 'maple', color: 'w', time: 0, mode: 'bot', coach: true, takebacks: true, ...store.get('playCfg', {}), ...(params.cfg || {}) }, playing: false, marks: {} };
+    if (S.cfg.mode === 'shareplay' && !feature('shareplay')) S.cfg.mode = 'bot';
+    if (params.mode === 'shareplay' && feature('shareplay')) S.cfg.mode = 'shareplay';
+    this._sp = e => this.spMsg(e.detail); window.addEventListener('native-shareplay', this._sp);
     loadOpenings();
     const model = S.model = new GameModel(params.fen);
     const layout = el('div.view.split'); main.append(layout);
@@ -58,6 +61,7 @@ export default {
     this.setupScreen();
     gv.show(model, { animate: false });
     if (params.autostart) this.start();
+    if (params.mode === 'shareplay' && feature('shareplay')) { if (params.join) this.spMsg(params.join); else this.spStart(); }
   },
   zen(on) {
     const S = this.s; const z = on ?? !document.body.classList.contains('zen'); document.body.classList.toggle('zen', z);
@@ -70,15 +74,15 @@ export default {
     S.peek = el('button.btn.small.peek-btn', { title: 'Peek at the pieces (hold)', onpointerdown: () => S.gv.root.classList.add('peeking'), onpointerup: () => S.gv.root.classList.remove('peeking'), onpointerleave: () => S.gv.root.classList.remove('peeking') }, '👁');
     S.gv.root.querySelector('.board-wrap').append(S.peek);
   },
-  unmount() { const S = this.s; this.zen(false); clearInterval(S.timer); S.unkeys && S.unkeys(); S.gv.destroy(); engine('coach').stop(); engine('bot').stop(); S.dead = true; stopSpeaking(); stopClip(); },
+  unmount() { const S = this.s; window.removeEventListener('native-shareplay', this._sp); if (S.sp) native('shareplayLeave').catch(() => {}); this.zen(false); clearInterval(S.timer); S.unkeys && S.unkeys(); S.gv.destroy(); engine('coach').stop(); engine('bot').stop(); S.dead = true; stopSpeaking(); stopClip(); },
 
   isUserTurn() { const S = this.s; return S.cfg.mode === 'local' || S.model.turn === S.cfg.color; },
 
   // ---------------- setup ----------------
   setupScreen() {
     const S = this.s; const cfg = S.cfg; S.playing = false; S.free = false;
-    const bot = cfg.mode === 'coach' ? coachById(cfg.coachId) : botById(cfg.botId); const vsAI = cfg.mode !== 'local';
-    S.gv.setPlayers({ name: vsAI && cfg.color === 'b' ? bot.name : 'You', rating: vsAI && cfg.color === 'b' ? bot.rating : null, clock: null }, { name: vsAI && cfg.color === 'w' ? bot.name : cfg.mode === 'local' ? 'Friend' : 'You', rating: vsAI && cfg.color === 'w' ? bot.rating : null, clock: null });
+    const bot = cfg.mode === 'coach' ? coachById(cfg.coachId) : botById(cfg.botId); const vsAI = cfg.mode !== 'local' && cfg.mode !== 'shareplay';
+    S.gv.setPlayers({ name: vsAI && cfg.color === 'b' ? bot.name : 'You', rating: vsAI && cfg.color === 'b' ? bot.rating : null, clock: null }, { name: vsAI && cfg.color === 'w' ? bot.name : !vsAI ? 'Friend' : 'You', rating: vsAI && cfg.color === 'w' ? bot.rating : null, clock: null });
     S.gv.setOrientation(cfg.color === 'b' ? 'black' : 'white');
     const save = () => store.set('playCfg', { ...cfg });
     const seg = (opts, key, rerender = true) => el('div.seg', opts.map(([label, val]) => el('button' + (cfg[key] === val ? '.on' : ''), { onclick: () => { cfg[key] = val; save(); rerender && this.setupScreen(); } }, label)));
@@ -92,7 +96,10 @@ export default {
     S.panel.replaceChildren(
       el('div.panel-head', el('h2', '♟ Play')),
       el('div.panel-scroll',
-        el('div.field', el('label', 'Opponent'), seg([['🎓 Coach', 'coach'], ['🤖 Computer', 'bot'], ['👥 Friend', 'local']], 'mode')),
+        el('div.field', el('label', 'Opponent'), seg([['🎓 Coach', 'coach'], ['🤖 Computer', 'bot'], ['👥 Pass & play', 'local'], ...(feature('shareplay') ? [['📡 SharePlay', 'shareplay']] : [])], 'mode')),
+        cfg.mode === 'local' ? el('p.muted.small', 'Two players, one device: take turns making moves. Flip the board with ⇅ if you like.') : '',
+        cfg.mode === 'shareplay' ? el('div.card.sp-card', el('b', '📡 Play a friend over FaceTime'), el('p.muted.small', 'Start a FaceTime call with a friend who has this app, then press Start SharePlay. You each play on your own device. For fair play there are no engine hints, eval bar or coach during the game; the Game Recap opens up afterwards.'),
+          el('button.btn.primary', { onclick: () => this.spStart() }, '📡 Start SharePlay')) : '',
         cfg.mode === 'coach' ? [el('p.muted.small', 'Play a real game against a coach who plays at your level, makes deliberate mistakes for you to punish, and explains every important moment.'),
           (() => { const cur = coachById(cfg.coachId); const f = makeFace(cur.look, 88); return el('div.bot-feature', f, el('div', el('b', `${cur.name} · ${cur.rating}`), el('div.muted', cur.style), el('button.btn.small', { onclick: () => { f.setMood('happy'); speak(COACH_LINES.hello(cur).replace(/<[^>]+>/g, ''), cur.voice, f); } }, '🔊 Say hello'))); })(),
           el('h4', 'Your coaches'), el('div.coach-grid', ...allCoaches().filter(c => c.custom).map(c => el('div.coach-card' + (cfg.coachId === c.id ? '.on' : ''), { onclick: () => { cfg.coachId = c.id; save(); this.setupScreen(); }, ondblclick: () => openCoachMaker(store.get('customCoaches', []).find(x => x.id === c.id), () => this.setupScreen()) }, makeFace(c.look, 60), el('b', c.name), el('div.muted', `${c.rating} · double-click to edit`))),
@@ -105,7 +112,7 @@ export default {
           cfg.ladder ? el('button.btn.small', { onclick: () => { store.set('ladder', { level: matchR }); cfg.botId = botForRating(matchR).id; save(); this.setupScreen(); } }, '↺ Restart ladder at my level') : '',
           bandTabs, S.band === 'Players' ? this.playerBuilder() : '', S.band === 'Legends' ? el('div.field', el('label', 'Legend strength'), el('div.seg.small', LEGEND_LEVELS.map(v => el('button' + (store.get('legendLevel', 2000) === v ? '.on' : ''), { onclick: () => { store.set('legendLevel', v); this.setupScreen(); } }, v)))) : '', botGrid,
           el('div.muted.small', `Your bot rating: ${rating('bots')}`)] : '',
-        el('div.field', el('label', 'I play as'), seg([['♔ White', 'w'], ['🎲 Random', 'r'], ['♚ Black', 'b']], 'color')),
+        cfg.mode === 'shareplay' ? '' : [el('div.field', el('label', 'I play as'), seg([['♔ White', 'w'], ['🎲 Random', 'r'], ['♚ Black', 'b']], 'color')),
         el('div.field', el('label', 'Time control'), el('div.seg.wrap', TIMES.map(([label], i) => el('button' + (cfg.time === i ? '.on' : ''), { onclick: () => { cfg.time = i; save(); this.setupScreen(); } }, label)))),
         el('div.field', el('label', 'Training'),
           el('label.check', el('input', { type: 'checkbox', checked: cfg.coach, onchange: e => { cfg.coach = e.target.checked; save(); } }), ' Live coach (3 good / 3 middling / 3 bad moves)'),
@@ -113,8 +120,8 @@ export default {
           el('div.row', el('span.muted', '⚖️ Odds: the bot starts without '), el('select', { onchange: e => { cfg.odds = e.target.value; save(); } }, [['', 'nothing (normal game)'], ['p', 'its f-pawn'], ['n', 'a knight'], ['r', 'a rook'], ['q', 'its queen']].map(([v, l]) => el('option', { value: v, selected: (cfg.odds || '') === v }, l)))),
           el('label.check', el('input', { type: 'checkbox', checked: !!cfg.blind, onchange: e => { cfg.blind = e.target.checked; save(); } }), ' 🙈 Blindfold (pieces hidden; tap 👁 to peek)')),
         el('div.field', el('label', 'Start position'), el('div.row', el('input.grow#startfen', { placeholder: 'Standard (or paste a FEN)', value: cfg.fen || '' }),
-          el('button.btn.small', { onclick: () => { S.free = !S.free; toast(S.free ? 'Free move mode: move both sides to set up a line, then press Play' : 'Free move mode off'); } }, 'Set up')))),
-      el('div.panel-foot', el('button.btn', { title: 'Board for this game', onclick: async () => { const B = await import('../boards.js'); B.openBoardPicker({ current: S.gameBoard, onPick: (k, sc) => { S.gameBoard = sc === 'game' ? k : null; S.gv.setBoard(S.gameBoard); } }); } }, '🎨'), el('button.btn.primary.big.grow', { onclick: () => this.start() }, '▶  Play')));
+          el('button.btn.small', { onclick: () => { S.free = !S.free; toast(S.free ? 'Free move mode: move both sides to set up a line, then press Play' : 'Free move mode off'); } }, 'Set up')))]),
+      el('div.panel-foot', el('button.btn', { title: 'Board for this game', onclick: async () => { const B = await import('../boards.js'); B.openBoardPicker({ current: S.gameBoard, onPick: (k, sc) => { S.gameBoard = sc === 'game' ? k : null; S.gv.setBoard(S.gameBoard); } }); } }, '🎨'), el('button.btn.primary.big.grow', { onclick: () => cfg.mode === 'shareplay' ? this.spStart() : this.start() }, cfg.mode === 'shareplay' ? '📡 Start SharePlay' : '▶  Play')));
   },
 
   playerBuilder() {
@@ -165,12 +172,12 @@ export default {
     const coachHost = el('div.coach-host');
     const listHost = el('div.list-host');
     S.panel.replaceChildren(
-      el('div.panel-head', el('h2', cfg.mode === 'bot' ? `${S.bot.icon} vs ${S.bot.name}` : '👥 Two players'), S.openingEl),
+      el('div.panel-head', el('h2', cfg.mode === 'bot' ? `${S.bot.icon} vs ${S.bot.name}` : cfg.mode === 'shareplay' ? '📡 SharePlay game' : '👥 Pass & play'), S.openingEl),
       cfg.mode === 'bot' ? S.chatEl : '',
       S.judgeEl,
       el('div.panel-scroll.grow', coachHost),
       listHost,
-      cfg.mode !== 'local' ? el('div.emote-bar', ['👍', '👏', '😂', '😮', '😅', '🔥', '🤝', '❤️', '🤔', '😎'].map(e => el('button', { title: 'Send emote', onclick: () => {
+      cfg.mode === 'bot' ? el('div.emote-bar', ['👍', '👏', '😂', '😮', '😅', '🔥', '🤝', '❤️', '🤔', '😎'].map(e => el('button', { title: 'Send emote', onclick: () => {
         boardEmote(S.gv.boardHost, e, 'bottom');
         // the coach / bot answers your emote
         const back = { '👍': ['thumbs', '👍'], '👏': ['clap', '😊'], '😂': ['laugh', '😂'], '😮': ['gasp', '😮'], '😅': ['sweat', '😅'], '🔥': ['fire', '🔥'], '🤝': ['nod', '🤝'], '❤️': ['hearts', '❤️'], '🤔': ['think', '🤔'], '😎': ['cool', '😎'] }[e];
@@ -181,12 +188,13 @@ export default {
         el('button.btn', { onclick: () => S.gv.flip(), title: 'Flip (F)' }, '⇅'),
         el('button.btn', { onclick: () => this.zen(), title: 'Zen mode (Z): just the board' }, '🧘'),
         el('button.btn', { onclick: () => this.offerDraw() }, '½ Draw'),
-        el('button.btn.danger', { onclick: () => this.resign() }, '🏳 Resign')));
+        el('button.btn.danger', { onclick: () => this.resign() }, '🏳 Resign'),
+        cfg.mode === 'shareplay' ? el('button.btn', { onclick: () => this.spLeave() }, '🚪 Leave') : ''));
     S.coach = new Coach(coachHost, S.gv, { onPlay: uci => this.isUserTurn() && S.model.atEnd && this.userMove(uci) });
     S.coach.onEval = best => { const t = S.coach.fen.split(' ')[1] === 'w' ? 1 : -1; S.gv.setEval(best.cp != null ? best.cp * t : null, best.mate != null ? best.mate * t : null); };
     S.coach.setVisible(cfg.coach);
     if (S.isCoach) S.coach.veil(true);
-    if (!cfg.coach) coachHost.append(el('div.muted.pad', 'Coach is off for this game. Use Review afterwards to see how you played.'));
+    if (!cfg.coach) coachHost.append(el('div.muted.pad', cfg.mode === 'shareplay' ? '🤝 Fair play: no engine help during a SharePlay game. Recap it together afterwards.' : 'Coach is off for this game. Use Review afterwards to see how you played.'));
     S.list = new MoveList(listHost, { onJump: p => { S.model.go(p); this.refresh(false); } });
     listHost.append(navBar(S.model, () => this.refresh(false)));
   },
@@ -239,7 +247,7 @@ export default {
     else if (j && Math.random() < 0.25) this.coachSay(`${COACH_LINES.good()} <b>${san}</b> — ${j.reasons.join(', ').toLowerCase()}.`);
     return false;
   },
-  /** coach face reaction + chess.com-style board emote from the opponent */
+  /** coach face reaction + board emote from the opponent */
   reactTo(kind, emote) {
     const S = this.s; if (!kind) return;
     if (S.isCoach && S.face) { react(S.face, kind); S.reacted = true; setTimeout(() => { S.reacted = false; }, 50); }
@@ -266,7 +274,7 @@ export default {
       S.gv.players[botColor].thinking = true; S.gv.renderPlayers();
       const t0 = performance.now();
       let uci, trap = null;
-      const book = S.isCoach && S.bot.styleBot ? bookMove(playerBotById(S.bot.styleBot), fen) : null;
+      const book = S.isCoach && S.bot.styleBot && !isStore ? bookMove(playerBotById(S.bot.styleBot), fen) : null;
       if (book) uci = book; else if (S.isCoach) { const r = await coachMove(fen, S.bot, ply, S.lastTrapPly); uci = r.uci; trap = r.trap; } else uci = await botMove(fen, S.bot);
       const minDelay = S.clock ? 150 : 350 + Math.random() * 400;
       const wait = minDelay - (performance.now() - t0); if (wait > 0) await sleep(wait);
@@ -277,7 +285,7 @@ export default {
       const m = S.model.play(uci); if (!m) return;
       if (trap) { S.trap = trap; S.lastTrapPly = ply; S.trapsSet++; S.trapHint = 0; S.coach.veil(true); if (S.bot.announce) this.coachSay(COACH_LINES.trap(), [['💡 Hint', () => this.trapHint()]]); }
       else if (S.isCoach && S.model.moves.length > 2 && Math.random() < 0.15) this.coachSay(['Your move.', 'Let\'s see what you do here.', 'Take your time and check for threats.'][Math.floor(Math.random() * 3)]);
-      this.afterMove(m);
+      this.afterMove(m); announceMove(m);
       // premove
       const pm = S.gv.board.takePremove();
       if (pm && S.playing) { const legal = S.model.dests().get(pm.from)?.includes(pm.to); if (legal) setTimeout(() => this.userMove(pm.from + pm.to + (pm.promotion || '')), 30); }
@@ -310,6 +318,7 @@ export default {
 
   afterMove(m) {
     const S = this.s;
+    if (S.cfg.mode === 'shareplay' && m.color === S.color) native('shareplayMove', { uci: m.uci, fen: m.fen, san: m.san }).catch(() => toast('Could not send your move — is SharePlay still on?', 'bad'));
     if (S.clock) { const c = m.color; S.clock[c] += S.clock.inc; S.clock.last = performance.now(); }
     playMove(m, m.check);
     S.gv.board.clearUserShapes();
@@ -350,6 +359,7 @@ export default {
   },
   async offerDraw() {
     const S = this.s; if (!S.playing) return;
+    if (S.cfg.mode === 'shareplay') { native('shareplayEvent', { kind: 'drawOffer' }).then(() => toast('½ Draw offered')).catch(() => {}); return; }
     if (S.cfg.mode === 'local') { const ok = await modal('Draw?', 'Both players agree to a draw?', [{ label: 'Cancel' }, { label: 'Agree', primary: true, value: 1 }]); if (ok) this.finish('1/2-1/2', 'agreement'); return; }
     const r = await engine('coach').analyse(S.model.fen, { depth: 10 });
     const cp = r.lines[0]?.wcp ?? 0; const botSide = S.color === 'w' ? -1 : 1;
@@ -360,6 +370,7 @@ export default {
     const S = this.s; if (!S.playing) return;
     if (settings().confirmResign) { const ok = await modal('Resign?', 'Are you sure you want to resign this game?', [{ label: 'Keep playing' }, { label: 'Resign', primary: true, value: 1 }]); if (!ok) return; }
     const loser = S.cfg.mode === 'local' ? S.model.turn : S.color;
+    if (S.cfg.mode === 'shareplay') native('shareplayEvent', { kind: 'resign' }).catch(() => {});
     this.finish(loser === 'w' ? '0-1' : '1-0', 'resignation');
   },
 
@@ -372,7 +383,7 @@ export default {
     if (S.isCoach && S.face) react(S.face, userScore === 1 ? 'hearts' : userScore === 0 ? 'laugh' : 'shrug');
     if (userScore === 1) { confetti(); resultBanner('You won! 🎉', true); } else if (userScore === 0) resultBanner(reason === 'checkmate' ? 'Checkmate' : 'Game over', false); else if (userScore === 0.5) resultBanner('Draw', false);
     if (userScore != null && S.isCoach) { ratingLine = `You punished ${S.trapsFound} of ${S.trapsSet} coach mistakes.`; this.coachSay(userScore === 1 ? 'Great game — you earned that win!' : userScore === 0 ? 'Good effort! Let\'s look at the review together to see where it turned.' : 'A hard-fought draw!'); }
-    else if (userScore != null) {
+    else if (userScore != null && cfg.mode === 'bot') {
       const before = rating('bots'); const after = S.odds ? before : elo(before, bot.rating, userScore, S.takebacks || S.hints ? 12 : 32); if (!S.odds) setRating('bots', after);
       ratingLine = `Bot rating ${before} → ${after} (${after >= before ? '+' : ''}${after - before})`;
       this.botSay(userScore === 1 ? say('lose') : userScore === 0 ? say('win') : 'A fair result!');
@@ -380,10 +391,11 @@ export default {
         if (userScore === 1) { L.level = Math.min(3600, lv + 50); L.best = Math.max(L.best || 0, L.level); ratingLine += ` · 🪜 Ladder: up to ${L.level}!`; } else ratingLine += userScore === 0 ? ` · 🪜 Ladder: stay at ${lv} — learn from this game and try again` : ` · 🪜 Ladder: draw, stay at ${lv}`;
         (L.log = L.log || []).push([Date.now(), lv, userScore]); if (L.log.length > 500) L.log.shift(); store.set('ladder', L); }
     }
-    const white = cfg.mode === 'bot' ? (S.color === 'w' ? 'You' : bot.name) : 'White', black = cfg.mode === 'bot' ? (S.color === 'b' ? 'You' : bot.name) : 'Black';
+    const sp = cfg.mode === 'shareplay';
+    const white = cfg.mode === 'bot' ? (S.color === 'w' ? 'You' : bot.name) : sp ? (S.color === 'w' ? 'You' : 'Friend') : 'White', black = cfg.mode === 'bot' ? (S.color === 'b' ? 'You' : bot.name) : sp ? (S.color === 'b' ? 'You' : 'Friend') : 'Black';
     const pgn = S.model.pgn({ White: white, Black: black, Result: result, Termination: reason, WhiteElo: S.color === 'w' ? '' : bot?.rating, BlackElo: S.color === 'b' ? '' : bot?.rating });
     S.gv.root.classList.remove('blind'); this.peekBtn(false); if (S.cfg.blind) import('../achievements.js').then(a => userScore === 1 && a.unlock('blind'));
-    const rec = saveGame({ pgn, white, black, result, reason, mode: cfg.mode, userColor: cfg.mode === 'bot' ? S.color : null, botId: bot?.id, oppRating: bot?.rating, myRating: cfg.mode === 'bot' && !S.isCoach ? rb : null, moves: S.model.moves.length, board: S.gameBoard || null });
+    const rec = saveGame({ pgn, white, black, result, reason, mode: sp ? 'friend' : cfg.mode, userColor: cfg.mode === 'bot' || sp ? S.color : null, botId: bot?.id, oppRating: bot?.rating, myRating: cfg.mode === 'bot' && !S.isCoach ? rb : null, moves: S.model.moves.length, board: S.gameBoard || null });
     logActivity('games');
     sfx(userScore === 1 ? 'win' : 'end');
     this.refresh(false);
@@ -391,7 +403,10 @@ export default {
     const counts = {}; Object.values(S.marks).forEach(k => counts[k] = (counts[k] || 0) + 1);
     const body = el('div', el('p.center.big', `${result} · by ${reason}`), ratingLine ? el('p.center', ratingLine) : '',
       Object.keys(counts).length ? el('div.mini-counts', Object.entries(counts).map(([k, n]) => el('span.chip', { style: { borderColor: CLASS[k].color } }, `${CLASS[k].icon} ${n} ${CLASS[k].label}`))) : '');
-    modal(title, body, [{ label: 'New game', value: 'new' }, { label: S.setupCfg?.ladder ? (userScore === 1 ? '🪜 Next rung' : '🪜 Try again') : 'Rematch', value: 'rematch' }, ...(userScore === 0 && !S.isCoach ? [{ label: '📚 Lesson from this loss', value: 'lesson' }] : []), { label: '🔍 Game Review', primary: true, value: 'review' }]).then(async v => {
+    if (sp) { S.gv.showEval(settings().showEvalBar); announce(`${title.replace(/[^\w ]/g, '').trim()}: ${result} by ${reason}`);
+      return modal(title, body, [{ label: '🚪 Leave', value: 'leave' }, { label: '🔁 Rematch', value: 'rematch' }, { label: '🔍 Game Recap', primary: true, value: 'review' }]).then(v => {
+        if (v === 'review') { this.spLeave(true); go('review', { pgn, gameId: rec.id, userColor: S.color }); } else if (v === 'rematch') this.spRematch(); else if (v === 'leave') this.spLeave(); }); }
+    modal(title, body, [{ label: 'New game', value: 'new' }, { label: S.setupCfg?.ladder ? (userScore === 1 ? '🪜 Next rung' : '🪜 Try again') : 'Rematch', value: 'rematch' }, ...(userScore === 0 && !S.isCoach ? [{ label: '📚 Lesson from this loss', value: 'lesson' }] : []), { label: '🔍 Game Recap', primary: true, value: 'review' }]).then(async v => {
       if (v === 'review') go('review', { pgn, gameId: rec.id, userColor: S.color });
       else if (v === 'lesson') { toast('Building a lesson from your mistakes…'); const { analyseGame } = await import('../analyzeall.js'); const { bestAnalysisId } = await import('../engines.js'); const { mistakes } = await import('../history.js'); const key = 'app:' + rec.id;
         await analyseGame({ key, pgn, userColor: S.color }, { engineId: bestAnalysisId(), ...(bestAnalysisId().startsWith('wasm') ? { nodes: 150000 } : { depth: 16 }) });
@@ -404,5 +419,61 @@ export default {
           el('button.btn', { onclick: () => { S.model.reset(); S.cfg = { ...S.setupCfg }; this.setupScreen(); S.gv.show(S.model, { animate: false }); } }, 'New game'));
       }
     });
+  },
+
+  // ---------------- 📡 SharePlay ----------------
+  async spStart() {
+    const S = this.s; if (!feature('shareplay')) return toast('SharePlay is not available here', 'bad');
+    S.cfg.mode = 'shareplay'; store.set('playCfg', { ...store.get('playCfg', {}), mode: 'shareplay' }); S.sp = { state: 'starting', peers: 0 }; this.spWaiting();
+    let ok = false; try { ok = await native('shareplayStart'); } catch { ok = false; }
+    if (!ok && S.sp?.state === 'starting') { S.sp = null; toast('SharePlay needs a FaceTime call — start one with a friend, then try again', 'bad'); this.setupScreen(); }
+  },
+  spWaiting() {
+    const S = this.s; if (S.playing) return;
+    S.panel.replaceChildren(el('div.panel-head', el('h2', '📡 SharePlay')),
+      el('div.panel-scroll', el('div.sp-wait', el('div.big-icon.sp-pulse', '📡'), el('h3', S.sp?.state === 'waiting' ? 'Waiting for your friend to join…' : 'Starting SharePlay…'),
+        el('p.muted', 'Your friend gets an invitation in your FaceTime call. The game starts as soon as they join.'), S.sp?.peers ? el('p.muted.small', `${S.sp.peers} in the call`) : '')),
+      el('div.panel-foot', el('button.btn.grow', { onclick: () => this.spLeave() }, 'Cancel')));
+  },
+  spMsg(msg) {
+    const S = this.s; if (!msg || S.dead) return;
+    if (msg.type === 'shareplay') {
+      if (msg.state === 'ended') { const was = S.sp; S.sp = null; if (S.playing && S.cfg.mode === 'shareplay') { S.playing = false; S.gv.showEval(settings().showEvalBar); toast('📡 SharePlay ended — game stopped'); this.setupScreen(); } else if (was) { toast('📡 SharePlay ended'); this.setupScreen(); } return; }
+      S.sp = { ...(S.sp || {}), state: msg.state, peers: msg.peers || 0 };
+      if (msg.state === 'joined' && !(S.playing && S.cfg.mode === 'shareplay')) this.spBegin(msg.color, null);
+      else if (msg.state === 'waiting') this.spWaiting();
+    } else if (msg.type === 'shareplayNew') this.spBegin(msg.color, msg.fen);
+    else if (msg.type === 'shareplayMove') {
+      if (!S.playing || S.cfg.mode !== 'shareplay' || this.isUserTurn()) return;
+      S.model.go(S.model.moves.length); const m = S.model.play(msg.uci);
+      const key = f => (f || '').split(' ').slice(0, 4).join(' ');
+      if (!m || (msg.fen && key(m.fen) !== key(msg.fen))) { if (m) S.model.undo(); if (msg.fen) { S.model.reset(msg.fen); toast('Board re-synced with your friend'); this.refresh(false); const st = S.model.status(); if (st.over) this.finish(st.result, st.reason); } return; }
+      this.afterMove(m); announceMove(m);
+    } else if (msg.type === 'shareplayEvent' && S.playing && S.cfg.mode === 'shareplay') {
+      if (msg.kind === 'resign') { toast('Your friend resigned'); this.finish(S.color === 'w' ? '1-0' : '0-1', 'resignation'); }
+      else if (msg.kind === 'drawAccept') this.finish('1/2-1/2', 'agreement');
+      else if (msg.kind === 'drawOffer') modal('½ Draw offered', 'Your friend offers a draw.', [{ label: 'Keep playing' }, { label: 'Accept draw', primary: true, value: 1 }]).then(ok => { if (ok && S.playing) { native('shareplayEvent', { kind: 'drawAccept' }).catch(() => {}); this.finish('1/2-1/2', 'agreement'); } });
+    }
+  },
+  spBegin(color, fen) {
+    const S = this.s; S.sp = { ...(S.sp || {}), state: 'playing' };
+    try { S.model.reset(fen || undefined); } catch { S.model.reset(); }
+    S.color = color === 'b' ? 'b' : 'w'; S.odds = ''; S.isCoach = false; S.trap = null; S.paused = false; S.clock = null; clearInterval(S.timer); S.bot = null;
+    S.setupCfg = { ...S.cfg, mode: 'shareplay' }; S.cfg = { ...S.cfg, mode: 'shareplay', color: S.color, coach: false, takebacks: false, blind: false, odds: '' };
+    S.gv.root.classList.remove('blind'); this.peekBtn(false); S.gv.showEval(false); S.gv.board.setArrows([]); S.gv.board.setHighlights({});
+    S.playing = true; S.free = false; S.marks = {}; S.takebacks = 0; S.hints = 0; S.result = null; S.chat = [];
+    const me = { name: 'You', rating: null }, opp = { name: 'Friend', rating: null, icon: '📡' };
+    S.gv.setPlayers(S.color === 'w' ? me : opp, S.color === 'w' ? opp : me); S.gv.setOrientation(S.color === 'w' ? 'white' : 'black');
+    this.gameScreen(); sfx('start'); this.refresh(false);
+    const msg = `SharePlay game started. You play ${S.color === 'w' ? 'White' : 'Black'}.`; toast('📡 ' + msg, 'good'); announce(msg);
+  },
+  spRematch() {
+    const S = this.s; const color = S.color === 'w' ? 'b' : 'w'; const fen = new GameModel().fen;
+    native('shareplayNew', { fen, color: color === 'w' ? 'b' : 'w' }).then(() => this.spBegin(color, fen)).catch(() => toast('Could not start a new game — is SharePlay still on?', 'bad'));
+  },
+  spLeave(quiet) {
+    const S = this.s; native('shareplayLeave').catch(() => {}); S.sp = null;
+    if (S.playing && S.cfg.mode === 'shareplay') { S.playing = false; S.gv.showEval(settings().showEvalBar); }
+    if (quiet) return; S.cfg = { ...(S.setupCfg || S.cfg), mode: 'shareplay' }; S.model.reset(); S.gv.show(S.model, { animate: false }); this.setupScreen();
   },
 };

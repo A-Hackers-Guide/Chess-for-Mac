@@ -80,7 +80,7 @@ export function buildText(list, p) {
     out.push(...['## My stats',
       `- Games shared: ${games.length} (${W} wins, ${L} losses, ${D} draws · win rate ${pct(W, games.length)})`,
       r ? `- True Elo (estimated from analysed games): ${r.rating} from ${r.games} games` : '',
-      `- App ratings: vs bots ${rating('bots')}, puzzles ${rating('puzzles')}, best Puzzle Rush ${rating('rush')}`,
+      `- App ratings: vs bots ${rating('bots')}, puzzles ${rating('puzzles')}, best Puzzle Sprint ${Math.max(rating('rush') || 0, store.get('best', {}).rush || 0)}`,
       accs.length ? `- Average accuracy: ${(accs.reduce((a, b) => a + b, 0) / accs.length).toFixed(1)} over ${accs.length} analysed games` : '',
       `- Current streak: ${streakDays()} days`,
       `- Sources: ${Object.entries(SOURCES).map(([k, n]) => [n, games.filter(g => g.source === k).length]).filter(x => x[1]).map(([n, c]) => `${n} ${c}`).join(', ')}`].filter(Boolean), '');

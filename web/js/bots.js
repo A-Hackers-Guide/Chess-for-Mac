@@ -8,7 +8,8 @@ import { Chess } from './vendor/chess.js';
 //  3200–3600  full-strength engines held back by thinking time
 //  Maximum  the strongest installed engine with long thinking time
 import { engineFor, isInstalled, bestAnalysisId } from './engines.js';
-import { store } from './util.js';
+import { store, isStore } from './util.js';
+import { CORE, BUILTIN_ID } from './engine.js';
 import { playerBots, playerBotById, bookMove, asBot } from './playerbot.js';
 const NAMES = ['Pebble', 'Pip', 'Sprout', 'Button', 'Mossy', 'Tadpole', 'Pudding', 'Waffle', 'Biscuit', 'Clover', 'Bramble', 'Maple', 'Hazel', 'Juniper', 'Rowan', 'Willow', 'Cedar', 'Aspen', 'Birch', 'Linden', 'Sage', 'Ember', 'Flint', 'Quill', 'Harbor', 'Atlas', 'Beacon', 'Comet', 'Drift', 'Echo', 'Falcon', 'Garnet', 'Halo', 'Indigo', 'Jasper', 'Kestrel', 'Lumen', 'Marlow', 'Nova', 'Onyx', 'Pike', 'Quartz', 'Raven', 'Sable', 'Talon', 'Umbra', 'Vega', 'Wren', 'Xenon', 'Yarrow', 'Zephyr', 'Argent', 'Basalt', 'Cobalt', 'Dynamo', 'Eclipse', 'Fathom', 'Granite', 'Helix', 'Ion', 'Javelin', 'Krypton', 'Lodestar', 'Monolith', 'Nebula', 'Obsidian', 'Paragon', 'Quasar', 'Radiant', 'Sentinel', 'Titan', 'Zenith'];
 export const BANDS = [['Beginner', 50, 750, '🌱'], ['Improver', 800, 1150, '🍀'], ['Club', 1200, 1650, '🌲'], ['Strong club', 1700, 1950, '🗿'], ['Expert', 2000, 2350, '🛡️'], ['Master', 2400, 2750, '🏹'], ['Grandmaster', 2800, 3100, '🏔️'], ['Engine', 3150, 3600, '🐟']];
@@ -32,18 +33,21 @@ const LEGENDS = [['tal', 'Tal style', 'Wild sacrifices and attacks — like the 
   ['rubinstein', 'Rubinstein style', 'Positional mastery and rook endgames.'], ['steinitz', 'Steinitz style', 'Accumulating small advantages.'], ['reti', 'Réti style', 'Hypermodern control from a distance.'],
   ['kortchnoi', 'Korchnoi style', 'Stubborn counter-attacker.'], ['tarrasch', 'Tarrasch style', 'Space and active pieces.'], ['pawnsacker', 'Pawn Sacker', 'Throws pawns at you for activity.'], ['grumpy', 'Grumpy', 'Hates trading pieces.']];
 export const LEGEND_LEVELS = [1200, 1600, 2000, 2400, 2800];
-for (const [k, name, style] of LEGENDS) BOTS.push({ id: 'legend-' + k, name, get rating() { return store.get('legendLevel', 2000); }, icon: '🏛️', band: 'Legends', style: style + ' (Rodent IV personality, inspired by public games.)', rodent: k + '.txt' });
-BANDS.push(['Legends', 1200, 2800, '🏛️'], ['Players', 0, 0, '👤']);
+// the built-in core engine tops out around 2200, so its edition only offers honest levels (plus its full strength as Maximum)
+if (CORE) { for (let i = BOTS.length - 1; i >= 0; i--) if (!BOTS[i].max && BOTS[i].rating > 2200) BOTS.splice(i, 1); BANDS.splice(0, BANDS.length, ...BANDS.filter(b => b[1] <= 2200 || b[0] === 'Engine')); BOTS.find(b => b.max).style = 'The built-in engine at full strength, thinking for a few seconds.'; }
+// Legends are Rodent IV personalities (Mac add-on engine) named after historical players: not part of the App Store edition
+if (!isStore) for (const [k, name, style] of LEGENDS) BOTS.push({ id: 'legend-' + k, name, get rating() { return store.get('legendLevel', 2000); }, icon: '🏛️', band: 'Legends', style: style + ' (Rodent IV personality, inspired by public games.)', rodent: k + '.txt' });
+if (!isStore) BANDS.push(['Legends', 1200, 2800, '🏛️'], ['Players', 0, 0, '👤']);
 const OLD = { pebble: 250, sprout: 400, pip: 600, clover: 800, maple: 1000, juniper: 1200, atlas: 1400, nova: 1600, vega: 1800, titan: 2000, orion: 2200, zenith: 2500 };
 export const botById = id => (typeof id === 'string' && id.startsWith('pb:') && playerBotById(id) ? asBot(playerBotById(id)) : null) || BOTS.find(b => b.id === id) || (OLD[id] ? BOTS.find(b => b.rating === OLD[id]) : null) || BOTS.find(b => b.rating === 1000);
-export const botForRating = r => BOTS.find(b => b.rating === r) || botById(null);
+export const botForRating = r => BOTS.find(b => b.rating === r && !b.rodent) || BOTS.filter(b => !b.rodent && !b.max).sort((a, b) => Math.abs(a.rating - r) - Math.abs(b.rating - r))[0] || botById(null);
 /** which engine plays a level (for display) */
 export function botEngine(bot) {
   const r = bot.rating;
   if (bot.max) return bestAnalysisId();
   if (bot.rodent) return isInstalled('rodent') ? 'rodent' : bestAnalysisId();
   if (r >= 1100 && r <= 1900) { const m = 'maia-' + Math.round(r / 100) * 100; if (isInstalled(m)) return m; }
-  return r >= 1900 ? bestAnalysisId() : 'wasm-sf18-lite';
+  return r >= 1900 ? bestAnalysisId() : BUILTIN_ID;
 }
 
 const LINES = {

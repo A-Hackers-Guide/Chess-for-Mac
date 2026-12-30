@@ -1,5 +1,5 @@
-// App shell: sidebar navigation, routing, native events (chess.com / ChessKid windows).
-import { el, $, store, toast, isNative, native, getJSON } from './util.js';
+// App shell: sidebar navigation, routing, native events (site windows in the GitHub edition, SharePlay, iCloud, widgets).
+import { el, $, store, toast, isNative, isStore, native, getJSON } from './util.js';
 import { applyTheme } from './settings.js';
 import './engines.js';
 import { pieceNode } from './board.js';
@@ -8,15 +8,17 @@ const VIEWS = {
   home: () => import('./views/home.js'), play: () => import('./views/play.js'), puzzles: () => import('./views/puzzles.js'),
   learn: () => import('./views/learn.js'), openings: () => import('./views/openings.js'), endgames: () => import('./views/endgames.js'), free: () => import('./views/free.js'), slides: () => import('./views/slides.js'), engines: () => import('./views/engines.js'),
   analysis: () => import('./views/analysis.js'), review: () => import('./views/review.js'), history: () => import('./views/history.js'),
-  chesscom: () => import('./views/chesscom.js'), chesskid: () => import('./views/chesskid.js'), settings: () => import('./views/settings.js'),
-  trainers: () => import('./views/trainers.js'), awards: () => import('./views/awards.js'),
+  chesscom: () => isStore ? import('./views/importer.js') : import('./views/chesscom.js'), settings: () => import('./views/settings.js'),
+  trainers: () => import('./views/trainers.js'), awards: () => import('./views/awards.js'), plan: () => import('./views/plan.js'),
 };
+// App Store edition: no embedded chess.com / ChessKid windows; games come in by public username instead
+if (!isStore) VIEWS.chesskid = () => import('./views/chesskid.js');
 const NAV = [
-  ['home', '⌂', 'Home'], ['play', '♟', 'Play'], ['puzzles', '🧩', 'Puzzles'], ['learn', '🎓', 'Learn'], ['openings', '📖', 'Openings'], ['endgames', '♔', 'Endgames'], ['trainers', '🎯', 'Trainers'], ['awards', '🏆', 'Achievements'], ['free', '🧪', 'Free'], ['slides', '🎬', 'Slideshow'],
+  ['home', '⌂', 'Home'], ['play', '♟', 'Play'], ['puzzles', '🧩', 'Puzzles'], ['learn', '🎓', 'Learn'], ['openings', '📖', 'Openings'], ['endgames', '♔', 'Endgames'], ['trainers', '🎯', 'Trainers'], ['plan', '🗓', 'Training plan'], ['awards', '🏆', 'Achievements'], ['free', '🧪', 'Free'], ['slides', '🎬', 'Slideshow'],
   null, ['analysis', '🔬', 'Analysis'], ['engines', '⚙️', 'Engines'], ['review', '🔍', 'Review'], ['history', '📜', 'My games'],
-  null, ['chesscom', '🌐', 'Chess.com'], ['chesskid', '🧒', 'ChessKid'],
+  ...(isStore ? [null, ['chesscom', '📥', 'Import games']] : [null, ['chesscom', '🌐', 'Chess.com'], ['chesskid', '🧒', 'ChessKid']]),
 ];
-// chess.com-style menu: the main sections get real piece pictures in your chosen piece set
+// menu: the main sections get real piece pictures in your chosen piece set
 const PIECE_ICONS = { home: 'wK', play: 'wP', puzzles: 'wN', learn: 'wB', openings: 'wQ', endgames: 'wR' };
 let iconSet = null;
 function refreshIcons() {
@@ -31,15 +33,23 @@ function refreshIcons() {
 }
 function moreIcon(id, ic) { const s = store.get('settings', {}); const code = PIECE_ICONS[id]; return code && s.menuIcons !== 'emoji' ? el('span.more-icon.has-piece', pieceNode(code, 'menu-piece')) : el('span.more-icon', ic); }
 export function refreshMenuIcons() { iconSet = null; refreshIcons(); }
-let current = null, currentId = null, token = 0, recLoaded = false;
+let current = null, currentId = null, currentParams = {}, token = 0, recLoaded = false;
+export const currentView = () => currentId;
+/** redraw the current screen after data changed elsewhere (iCloud, another device); game screens are left alone */
+export function refreshView() { if (['home', 'awards', 'trainers', 'history', 'learn', 'plan', 'settings', 'openings', 'endgames'].includes(currentId) && !document.querySelector('.modal-wrap')) go(currentId, currentParams); }
 
 export function markRecLoaded() { recLoaded = true; }
 export async function go(id, params = {}) {
+  if (!VIEWS[id]) id = 'home';
+  if (id === 'review' && params.last) { // "review my last game" (Siri, widgets, notifications)
+    const g = (await import('./history.js')).games()[0];
+    if (!g) { toast('No games yet — play one first!'); id = 'play'; params = {}; } else params = { pgn: g.pgn, gameId: g.id, userColor: g.userColor };
+  }
   const my = ++token; refreshIcons();
   const mod = (await VIEWS[id]()).default; if (my !== token) return;
   try { current && current.unmount && current.unmount(); } catch (e) { console.error(e); }
   const main = $('#main'); main.replaceChildren();
-  current = mod; currentId = id; store.set('lastView', ['play', 'review'].includes(id) ? id : id);
+  current = mod; currentId = id; currentParams = params; store.set('lastView', ['play', 'review'].includes(id) ? id : id);
   document.querySelectorAll('.nav-item, .tab').forEach(n => n.classList.toggle('on', n.dataset.id === id || (n.dataset.id === 'more' && !TABS.includes(id))));
   document.querySelector('.more-sheet')?.remove();
   if (recLoaded) import('./recorder.js').then(m => m.onRoute(id));
@@ -81,7 +91,7 @@ async function pollChessCom() {
     if (watch.since == null) { watch.since = g.end_time; return; }
     if (g.end_time > watch.since) {
       watch.since = g.end_time;
-      toast('♟ Your chess.com game finished — opening Game Review', 'good');
+      toast('♟ Your chess.com game finished — opening its Game Recap', 'good');
       if (isNative) native('focusMain').catch(() => {});
       reviewChessComGame(g, user);
     }
@@ -110,6 +120,10 @@ async function reviewFromSite({ site, url, pgn }) {
 }
 window.__fromNative = msg => {
   if (msg.type === 'update') return import('./update.js').then(m => m.onUpdate(msg));
+  if (msg.type === 'dailySync') return onDailySync(msg.dates);
+  if (msg.type === 'storeSync') return import('./sync.js').then(m => { const ch = m.applySync(msg.values || {}); if (!ch.length) return; if (ch.includes('settings')) { applyTheme(); refreshMenuIcons(); window.dispatchEvent(new CustomEvent('settings')); } refreshView(); });
+  if (/^shareplay/.test(msg.type)) return onSharePlay(msg);
+  if (isStore && ['siteOpened', 'siteClosed', 'review', 'botSync'].includes(msg.type)) return; // no site windows in this edition
   if (msg.type === 'siteOpened' && msg.site === 'chesscom') { if (!watch) { watch = { since: null, timer: setInterval(pollChessCom, 30000) }; pollChessCom(); } }
   else if (msg.type === 'siteClosed' && msg.site === 'chesscom') { if (watch) { clearInterval(watch.timer); watch = null; } }
   else if (msg.type === 'review') reviewFromSite(msg);
@@ -121,14 +135,30 @@ window.__fromNative = msg => {
   else if (msg.type === 'uci' || msg.type === 'botSync') window.dispatchEvent(new CustomEvent('native-' + msg.type, { detail: msg }));
 };
 
+/** other devices solved the daily puzzle on these days: mark them (a day counts once) */
+function onDailySync(dates = []) {
+  const d = store.get('daily', {}); const add = dates.filter(k => /^\d{4}-\d\d-\d\d$/.test(k) && !d[k]); if (!add.length) return;
+  store.update('daily', {}, x => { for (const k of add) x[k] = 'synced'; });
+  import('./progress.js').then(m => m.progressChanged()); if (['home', 'puzzles', 'trainers'].includes(currentId) && currentId !== 'puzzles') refreshView();
+}
+/** SharePlay: the Play screen handles the game; a friend joining (or a new game) from anywhere opens it */
+function onSharePlay(msg) {
+  window.dispatchEvent(new CustomEvent('native-shareplay', { detail: msg }));
+  const opens = (msg.type === 'shareplay' && msg.state === 'joined') || msg.type === 'shareplayNew';
+  if (opens && !(currentId === 'play' && current?.s?.cfg?.mode === 'shareplay')) go('play', { mode: 'shareplay', join: msg });
+}
+
 // ---------- boot ----------
 applyTheme();
 if (store.get('navSmall', false)) document.body.classList.add('nav-small');
 document.body.append(sidebar(), el('main#main'), tabbar());
 if (window.__platform === 'ios') document.documentElement.classList.add('ios');
 go('home');
-import('./update.js');
+if (!isStore) import('./update.js');
 import('./notify.js');
+import('./sync.js').then(m => m.initSync());
+setTimeout(() => import('./progress.js').then(m => m.progressChanged()), 1200);
+if (window.matchMedia) document.documentElement.classList.toggle('reduce-motion', matchMedia('(prefers-reduced-motion: reduce)').matches);
 // iPhone/iPad text size can change while the app is in the background.
 document.addEventListener('visibilitychange', () => { if (!document.hidden && window.__platform === 'ios') applyTheme(); });
 window.addEventListener('keydown', e => { if ((e.metaKey || e.ctrlKey) && /^[1-9]$/.test(e.key)) { const ids = NAV.filter(Boolean).map(n => n[0]); const id = ids[+e.key - 1]; if (id) { e.preventDefault(); go(id); } } });

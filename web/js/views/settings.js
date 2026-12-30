@@ -2,7 +2,8 @@
 import { el, store, toast, modal, isNative, isStore, native } from '../util.js';
 import { checkNow, updateInfo } from '../update.js';
 import { notifyPrefs, notifyOn, enableNotifications, setNotifyPref } from '../notify.js';
-import { settings, setSetting, BOARD_THEMES, PIECE_SETS } from '../settings.js';
+import { settings, setSetting, BOARD_THEMES, PIECE_SETS, PIECE_CREDITS } from '../settings.js';
+import { CORE, builtinName } from '../engine.js';
 import { BOARDS, boardCount, swatch, openBoardPicker } from '../boards.js';
 import { pieceNode } from '../board.js';
 import { UI_THEMES, ACCENTS, UI_SIZES } from '../uithemes.js';
@@ -69,20 +70,23 @@ export default {
         el('h4', `Pieces · ${Object.keys(PIECE_SETS).length} sets`),
         el('div.piece-grid', Object.entries(PIECE_SETS).map(([k, l]) => el('div.piece-opt' + (s.pieceSet === k ? '.on' : ''), { onclick: () => { setSetting('pieceSet', k); this.draw(); import('../app.js').then(a => a.refreshMenuIcons()); } },
           el('div.row-pc', ['wK', 'wQ', 'wN', 'bK', 'bB', 'bP'].map(c => pieceNode(c, 'pp', k))), l))),
+        tog('highContrast', '◐ High-contrast board', 'Stark light and dark squares with bold highlights, easier to see'),
         tog('coords', 'Show coordinates'), tog('legalDots', 'Show legal moves'), tog('highlightLast', 'Highlight last move'), tog('figurine', 'Piece icons in notation (♘f3)'),
         num('animMs', 'Animation speed (ms)', 0, 400, 20)),
-      el('div.card', el('h3', 'Gameplay'), tog('autoQueen', 'Always promote to queen'), tog('premoves', 'Allow premoves'), tog('confirmResign', 'Confirm before resigning'), tog('sound', 'Sounds'), tog('zenMode', 'Zen mode', 'Hide extra UI while playing')),
+      el('div.card', el('h3', 'Gameplay'), tog('autoQueen', 'Always promote to queen'), tog('premoves', 'Allow premoves'), tog('confirmResign', 'Confirm before resigning'), tog('sound', 'Sounds'), tog('zenMode', 'Zen mode', 'Hide extra UI while playing'),
+        tog('moveEntry', '⌨️ Typed moves', 'A box under the board: type e4, Nf3 or O-O and press Return. With a keyboard you can also move between squares with the arrow keys and press Space to pick up and drop a piece.')),
       el('div.card', el('h3', 'Coach & analysis'), tog('coachLive', 'Live coach on by default', 'Shows 3 good / 3 middling / 3 bad moves on your turn (bots and analysis only)'), tog('coachArrows', 'Coach arrows on board'), tog('coachShowBad', 'Show bad moves'), tog('showEvalBar', 'Eval bar'),
-        num('coachDepth', 'Coach depth', 8, 18, 1, 'Higher is stronger but slower'), num('reviewDepth', 'Game Review depth', 10, 20, 1, '14 is fast and accurate; 18+ is slower')),
+        num('coachDepth', 'Coach depth', 8, 18, 1, 'Higher is stronger but slower'), num('reviewDepth', 'Game Recap depth', 10, 20, 1, '14 is fast and accurate; 18+ is slower')),
       isNative ? this.notifyCard() : '',
       isNative && !isStore ? this.updateCard() : '',
       el('div.card', el('h3', 'Data'),
         el('div.row', el('button.btn', { onclick: () => { const blob = JSON.stringify(Object.fromEntries(['games', 'ratings', 'ratingHistory', 'mistakes', 'lessonsDone', 'openingProgress', 'repertoire', 'endgameProgress', 'best', 'activity', 'settings'].map(k => [k, store.get(k, null)]))); import('../util.js').then(u => u.download('chess-backup.json', blob)); } }, '⤓ Back up my progress'),
           el('button.btn.danger', { onclick: async () => { if (await modal('Reset all progress?', 'This deletes your games, ratings and progress. It cannot be undone.', [{ label: 'Cancel' }, { label: 'Reset everything', primary: true, value: 1 }])) { ['games', 'ratings', 'ratingHistory', 'mistakes', 'lessonsDone', 'openingProgress', 'repertoire', 'endgameProgress', 'best', 'activity', 'seenPuzzles'].forEach(k => store.set(k, null)); toast('Progress reset'); } } }, 'Reset progress'))),
       el('div.card.small', el('h3', '🔒 About & privacy'),
-        el('p.muted', 'Privacy: everything you do here stays on this device. The app has no account, no ads, no tracking and no analytics. It only goes online when you ask it to: fetching your public chess.com games, an AI player you set up with your own key (only the board and moves are sent, after you agree), or reminders scheduled on this device.'),
-        el('p.muted', 'Engine: Stockfish 19 (GPLv3) via stockfish.js. Pieces: Colin M.L. Burnett (CC BY-SA 3.0 / GPL). Chess logic: chess.js (BSD-2). Puzzle and move data: Lichess open database (CC0).'),
-        el('p.muted', 'Fair play: the coach and engine never run on live chess.com or ChessKid games. Review those after they finish.'),
+        el('p.muted', `Privacy: everything you do here stays on ${isStore ? 'your devices (synced through your own iCloud account when iCloud is on)' : 'this device'}. The app has no account, no ads, no tracking and no analytics. It only goes online when you ask it to: ${isStore ? 'importing public games for a username you type' : 'fetching your public chess.com games'}, an AI player you set up with your own key (only the board and moves are sent, after you agree), or reminders scheduled on this device.`),
+        el('p.muted', CORE ? `Engine: ${builtinName()}, the app's own native chess engine${window.__engineCredits ? ' (' + window.__engineCredits + ')' : ''}.` : 'Engine: Stockfish 19 (GPLv3) via stockfish.js.', ' Chess logic: chess.js (BSD-2). Puzzle and move data: Lichess open database (CC0).'),
+        el('p.muted', 'Piece sets: ' + PIECE_CREDITS.map(([n, who, lic]) => `${n} by ${who} (${lic})`).join(' · ') + '.'),
+        el('p.muted', isStore ? 'Fair play: the engine never helps in a live game on another site or in a SharePlay game. Imported games are recapped only after they finish.' + ' Not affiliated with Chess.com.' : 'Fair play: the coach and engine never run on live chess.com or ChessKid games. Review those after they finish.'),
         el('div.row.wrap', el('button.btn.small', { onclick: () => openLink('https://github.com/A-Hackers-Guide/Chess-for-Mac/blob/main/PRIVACY.md') }, 'Privacy policy'),
           el('button.btn.small', { onclick: () => openLink('https://github.com/A-Hackers-Guide/Chess-for-Mac') }, 'Source code (GPLv3)'))));
     this.main.append(this.root);

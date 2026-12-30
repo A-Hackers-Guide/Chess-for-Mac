@@ -1,5 +1,7 @@
 # App Store edition
 
+> The full App Store build (iPhone, iPad, Mac, Apple TV, Apple Watch, Vision Pro, widgets, Game Center, iCloud, SharePlay) is now the Xcode project in `apple/`. The listing, review notes, licensing decision and checklist are in [STORE.md](../STORE.md). This page covers the quick script builds.
+
 The same app as the GitHub version, built with a `STORE` switch that leaves out what App Review doesn't allow.
 
 | GitHub edition | App Store edition | Why (App Review Guidelines) |
@@ -7,7 +9,8 @@ The same app as the GitHub version, built with a `STORE` switch that leaves out 
 | Updates itself (Mac app swap, iPhone web-content updates) | Updates only through the App Store | 2.5.2, 2.4.5(vii) |
 | "Install the latest app" via SideHub / AltStore / SideStore | Removed | 2.3.10, 3.2.2 |
 | Add-on UCI engine programs (Mac) | Built-in Stockfish only | 2.4.5(iv), sandbox |
-| Chess.com bot-game sync that reads the signed-in chess.com window | Removed (public chess.com API sync stays) | 5.2.2 |
+| Chess.com / ChessKid windows, bot-game sync, API proxy | Removed; finished games import by public username only | 5.2.2 |
+| Stockfish 19 and GPL / BY-SA piece sets | Chess Core engine and permissive piece sets (`STORE_GPL=1` keeps Stockfish) | GPL vs App Store terms |
 | Not sandboxed (Mac) | App Sandbox with network, user-chosen files, Movies, microphone | 2.4.5(i) |
 
 Both editions ask before an AI player sends moves to a third-party AI service (5.1.2(i)) and show **Settings › About & privacy**.
@@ -20,7 +23,7 @@ Both editions ask before an AI player sends moves to a third-party AI service (5
 ./build.sh store          # build/store/Chess.app (Mac, sandboxed)
 ```
 
-Bundle ID defaults to `io.github.ahackersguide.chess`. Change it with `STORE_BUNDLE_ID=…`.
+Bundle ID defaults to `com.ahackersguide.chess`. Change it with `STORE_BUNDLE_ID=…`.
 
 ## Before submitting (needs your Apple Developer account, $99/year)
 

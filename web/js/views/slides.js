@@ -15,7 +15,7 @@ import * as REC from '../recorder.js';
 const STD = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 const V = E.compile({ id: 'slides', w: 8, h: 8, setup: STD });
 const COLORS = { green: '#15781B', red: '#d9302c', blue: '#2b6fd6', yellow: '#e6a700' };
-const TABS = [['home', 'Home'], ['play', 'Play'], ['puzzles', 'Puzzles'], ['learn', 'Learn'], ['openings', 'Openings'], ['endgames', 'Endgames'], ['free', 'Free'], ['analysis', 'Analysis'], ['review', 'Review'], ['history', 'My games'], ['chesscom', 'Chess.com tab'], ['chesskid', 'ChessKid tab'], ['slides', 'Slideshow']];
+const TABS = [['home', 'Home'], ['play', 'Play'], ['puzzles', 'Puzzles'], ['learn', 'Learn'], ['openings', 'Openings'], ['endgames', 'Endgames'], ['free', 'Free'], ['analysis', 'Analysis'], ['review', 'Review'], ['history', 'My games'], ...(window.__store ? [] : [['chesscom', 'Chess.com tab'], ['chesskid', 'ChessKid tab']]), ['slides', 'Slideshow']];
 const clone = o => JSON.parse(JSON.stringify(o));
 const opp = c => (c === 'w' ? 'b' : 'w');
 const startSt = () => { const st = E.initial(V); return st; };

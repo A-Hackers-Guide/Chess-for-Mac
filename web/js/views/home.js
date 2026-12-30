@@ -1,5 +1,8 @@
 // Home dashboard: quick actions, ratings, streak, daily goals, recent games, suggestions.
-import { el, store } from '../util.js';
+import { el, store, isStore, feature, native, toast } from '../util.js';
+import { builtinName } from '../engine.js';
+import { challengesCard } from '../challenges.js';
+import { planCard } from './plan.js';
 import { go } from '../app.js';
 import { rating, games, streakDays, today, mistakes } from '../history.js';
 import { botById } from '../bots.js';
@@ -40,7 +43,6 @@ export default {
   },
   mount(main) {
     const t = today(); const recent = games().slice(0, 6); const mist = mistakes().filter(m => !m.solved).length;
-    const goals = [['puzzles', '🧩 Solve 5 puzzles', 5], ['games', '♟ Play 1 game', 1], ['lessons', '🎓 Finish 1 lesson', 1]];
     const tile = (icon, title, sub, fn, cls = '') => el('div.tile' + cls, { onclick: fn }, el('div.tile-icon', icon), el('div.tile-title', title), el('div.tile-sub', sub));
     const user = store.get('chesscomUser', '');
     const tips = [];
@@ -48,36 +50,46 @@ export default {
     const lastBot = games().find(g => g.mode === 'bot');
     if (lastBot && !lastBot.accuracy) tips.push(['🔍', 'Review your last game against ' + (botById(lastBot.botId)?.name || 'a bot') + '.', () => go('review', { pgn: lastBot.pgn, gameId: lastBot.id, userColor: lastBot.userColor })]);
     if (!Object.keys(store.get('lessonsDone', {})).length) tips.push(['🎓', 'Start with the first lesson — the fundamentals make everything else easier.', () => go('learn')]);
-    if (!user) tips.push(['🌐', 'Link your chess.com account to review your online games.', () => go('chesscom')]);
+    if (!user) tips.push(isStore ? ['📥', 'Import your finished online games by username to recap them here.', () => go('chesscom')] : ['🌐', 'Link your chess.com account to review your online games.', () => go('chesscom')]);
     this.root = el('div.view.page.home',
-      el('div.home-hero', el('div', el('h1', 'Chess'), el('div.muted', 'Play, review, and train — no ads, all offline with Stockfish 19.')),
+      el('div.home-hero', el('div', el('h1', 'Chess'), el('div.muted', `Play, review, and train — no ads, all offline with ${builtinName()}.`)),
         el('div.stat-row',
           el('div.stat', el('div.stat-num', '🔥 ' + streakDays()), el('div.stat-label', 'day streak')),
           el('div.stat', el('div.stat-num', rating('bots')), el('div.stat-label', 'vs bots')),
           el('div.stat', el('div.stat-num', rating('puzzles')), el('div.stat-label', 'puzzles')),
-          el('div.stat', el('div.stat-num', (store.get('best', {}).rush || 0)), el('div.stat-label', 'best rush')))),
+          el('div.stat', el('div.stat-num', (store.get('best', {}).rush || 0)), el('div.stat-label', 'best sprint')))),
       el('div.tiles',
         tile(pic('wP', '♟'), 'Play a bot', 'With live coach', () => go('play'), '.big.green'),
         tile('☀️', 'Daily puzzle', store.get('daily', {})[dayKey()] ? `✅ Done · ${dailyStreak()}-day streak` : 'New puzzle today', () => go('puzzles', { mode: 'daily' }), store.get('daily', {})[dayKey()] ? '' : '.glow'),
         tile('🧩', 'Puzzles', `Rating ${rating('puzzles')}`, () => go('puzzles')),
-        tile('🔥', 'Puzzle Rush', '3 minutes', () => go('puzzles', { mode: 'rush', theme: 180 })),
+        tile('🔥', 'Puzzle Sprint', '3 minutes', () => go('puzzles', { mode: 'rush', theme: 180 })),
         tile('🎓', 'Lessons', 'Step-by-step courses', () => go('learn')),
         tile('📖', 'Openings', 'Explorer & trainer', () => go('openings')),
-        tile(pic('wR', '♔'), 'Endgames', 'Drills vs Stockfish', () => go('endgames')),
+        tile(pic('wR', '♔'), 'Endgames', 'Drills vs the engine', () => go('endgames')),
         tile('🎯', 'Trainers', 'Vision · Guess the Move', () => go('trainers')),
         tile('🏆', 'Achievements', 'Badges you\'ve earned', () => go('awards')),
         tile('🔬', 'Analysis', 'Free board + engine', () => go('analysis')),
-        tile('🌐', 'Chess.com', user || 'Link account', () => go('chesscom')),
-        tile('🧒', 'ChessKid', 'Play & review', () => go('chesskid'))),
+        ...(isStore ? [tile('📥', 'Import games', user || 'By username', () => go('chesscom'))] : [tile('🌐', 'Chess.com', user || 'Link account', () => go('chesscom')), tile('🧒', 'ChessKid', 'Play & review', () => go('chesskid'))]),
+        feature('shareplay') ? tile('📡', 'Play a friend', 'SharePlay over FaceTime', () => go('play', { mode: 'shareplay' })) : ''),
+      el('div.home-cols.home-daily', challengesCard(go), planCard()),
+      feature('gamecenter') ? gcCard() : '',
       this.weekCard(), this.openingCard(),
       el('div.home-cols',
-        el('div.card', el('h3', '🎯 Today\'s goals'), ...goals.map(([k, label, n]) => { const v = Math.min(n, t[k] || 0); return el('div.goal' + (v >= n ? '.done' : ''), el('span', v >= n ? '✅' : '⬜'), el('span.grow', label), el('span.muted', `${v}/${n}`)); }),
-          tips.length ? el('h3', '💡 Suggested next') : '', ...tips.map(([i, text, fn]) => el('div.tip', { onclick: fn }, el('span', i), el('span', text)))),
+        el('div.card', el('h3', '💡 Suggested next'), tips.length ? '' : el('p.muted', 'You\'re all caught up. Try a daily challenge above!'), ...tips.map(([i, text, fn]) => el('div.tip', { onclick: fn }, el('span', i), el('span', text)))),
         el('div.card', el('h3', 'Recent games'), recent.length ? recent.map(g => el('div.recent', { onclick: () => go('review', { pgn: g.pgn, gameId: g.id, userColor: g.userColor }) },
           el('span.res.' + (g.result === '1/2-1/2' ? 'D' : (g.result === '1-0') === (g.userColor === 'w') ? 'W' : 'L'), g.result === '1/2-1/2' ? 'D' : (g.result === '1-0') === (g.userColor === 'w') ? 'W' : 'L'),
           el('span.grow', `${g.white} vs ${g.black}`), g.accuracy ? el('span.acc-chip', (g.userColor === 'b' ? g.accuracy.b : g.accuracy.w)?.toFixed(1)) : '', el('span.muted.small', new Date(g.date).toLocaleDateString()))) : el('div.muted', 'No games yet — play your first one!'),
           el('button.btn.small', { onclick: () => go('history') }, 'All games ⟶'))));
     main.append(this.root);
+    this._ch = () => { const c = this.root.querySelector('.chal-card'); if (c) c.replaceWith(challengesCard(go)); }; window.addEventListener('challenges', this._ch);
+    import('../challenges.js').then(c => c.checkChallenges());
   },
-  unmount() { this.root.remove(); },
+  unmount() { this.root.remove(); window.removeEventListener('challenges', this._ch); },
 };
+
+/** 🎮 Game Center (shown only when the shell offers it) */
+export function gcCard() {
+  const show = what => native('gcShow', { what }).catch(() => toast('Game Center is not available right now', 'bad'));
+  return el('div.card.gc-card', el('div.row.wrap', el('div.grow.gc-text', el('h3', '🎮 Game Center'), el('div.muted.small', 'Your achievements and leaderboards, shared with friends.')),
+    el('button.btn', { onclick: () => show('achievements') }, '🏆 Achievements'), el('button.btn', { onclick: () => show('leaderboards') }, '📊 Leaderboards')));
+}

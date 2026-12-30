@@ -2,11 +2,13 @@
 // In "free" mode any piece can go anywhere, and dragging a piece off the board removes it.
 import { el } from '../util.js';
 import { FILES } from './vengine.js';
+import { pieceUrl, PIECE_STYLES, DEFAULT_PIECES } from '../settings.js';
+const plainUrl = code => pieceUrl(code, PIECE_STYLES[document.documentElement.dataset.pieces]?.glyph ? DEFAULT_PIECES : undefined);
 
 const SVGNS = 'http://www.w3.org/2000/svg';
 export function vPieceNode(defs, code, cls = 'vpiece') {
   const c = code[0], t = code[1], d = defs[t] || {};
-  if (d.img || (!d.glyph && 'KQRBNP'.includes(t))) return el('img.' + cls, { src: `img/pieces/${c}${t}.svg`, draggable: false, alt: t });
+  if (d.img || (!d.glyph && 'KQRBNP'.includes(t))) return el('img.' + cls, { src: plainUrl(c + t), draggable: false, alt: t });
   return el('div.' + cls + '.vglyph.' + c, el('span', d.glyph || t));
 }
 

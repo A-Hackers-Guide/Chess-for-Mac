@@ -1,6 +1,6 @@
 // 🎨 Coach maker: turn a photo into a cartoon coach (same art style as the built-in coaches).
 // The photo is only read in memory to suggest colours; it is never saved or sent anywhere.
-import { el, store, modal, toast } from './util.js';
+import { el, store, modal, toast, isStore } from './util.js';
 import { makeFace, speak } from './face.js';
 import { playerBots } from './playerbot.js';
 import { EVENTS, FILTERS, saveClip, deleteClip, getClip, playClip } from './voiceclips.js';
@@ -54,8 +54,8 @@ export function openCoachMaker(existing = null, onSave) {
       el('div.cm-row', el('label.cm-field', 'Voice mode', el('select', { onchange: e => { L.voiceMode = e.target.value; clipBox.hidden = L.voiceMode !== 'clips'; } }, [['tts', 'Computer voice'], ['clips', '🎙 Manual: recorded clips']].map(([v, t]) => el('option', { value: v, selected: (L.voiceMode || 'tts') === v }, t)))),
         el('label.cm-field', 'Clip filter', el('select', { onchange: e => { L.clipFilter = e.target.value; } }, Object.entries(FILTERS).map(([v, t]) => el('option', { value: v, selected: (L.clipFilter || 'none') === v }, t))))),
       clipBox,
-      el('label.cm-field', 'Plays like (optional)', el('select', { onchange: e => { L.styleBot = e.target.value; } }, el('option', { value: '' }, 'Normal coach play'), ...playerBots().map(p => el('option', { value: p.id, selected: L.styleBot === p.id }, `${p.user} style bot`)))),
-      el('p.muted.small', 'Build style bots in Play → Computer → 👤 Players.')));
+      isStore ? '' : el('label.cm-field', 'Plays like (optional)', el('select', { onchange: e => { L.styleBot = e.target.value; } }, el('option', { value: '' }, 'Normal coach play'), ...playerBots().map(p => el('option', { value: p.id, selected: L.styleBot === p.id }, `${p.user} style bot`)))),
+      isStore ? '' : el('p.muted.small', 'Build style bots in Play → Computer → 👤 Players.')));
   draw();
   modal(existing ? '✏️ Edit coach' : '🎨 Create a coach', box, [{ label: 'Cancel' }, ...(existing ? [{ label: '🗑 Delete', value: 'del' }] : []), { label: 'Save coach', primary: true, value: 'save' }]).then(v => {
     if (v === 'del') { store.update('customCoaches', [], l => { const i = l.findIndex(c => c.id === L.id); if (i >= 0) l.splice(i, 1); }); onSave?.(); return; }

@@ -7,3 +7,6 @@ engines/*.log
 *.zip
 store/*.mobileprovision
 store/*.provisionprofile
+xcuserdata/
+*.xcuserstate
+apple/Chess.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/

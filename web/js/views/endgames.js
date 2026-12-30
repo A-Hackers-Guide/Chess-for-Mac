@@ -1,7 +1,7 @@
 // Endgame drills: play key endgames against full-strength Stockfish.
 import { el, store, toast } from '../util.js';
 import { GameView, GameModel, MoveList } from '../gameview.js';
-import { engine } from '../engine.js';
+import { engine, builtinName } from '../engine.js';
 import { play as sfx, playMove } from '../sound.js';
 import { lineCp } from '../analysis.js';
 import { logActivity } from '../history.js';
@@ -24,13 +24,13 @@ export default {
     const S = this.s; S.d = null; const prog = store.get('endgameProgress', {});
     S.model.reset(); S.gv.show(S.model, { animate: false });
     const levels = [...new Set(EG.map(e => e.level))];
-    S.panel.replaceChildren(el('div.panel-head', el('h2', '♔ Endgame drills'), el('div.muted', 'Practise the endgames every player must know, against Stockfish at full strength.')),
+    S.panel.replaceChildren(el('div.panel-head', el('h2', '♔ Endgame drills'), el('div.muted', `Practise the endgames every player must know, against ${builtinName()} at full strength.`)),
       el('div.panel-scroll', levels.map(lv => [el('h4', lv), ...EG.filter(e => e.level === lv).map(e => el('div.op-row', { onclick: () => this.start(e) },
         el('span', prog[e.id] ? '✅' : '○'), el('div.grow', el('b', e.title), el('div.muted.small', ({ mate: 'Checkmate', win: 'Win', draw: 'Hold the draw', promote: 'Promote' })[e.goal] + ` as ${e.side === 'w' ? 'White' : 'Black'}`))))])));
   },
   start(d) {
     const S = this.s; S.d = d; S.model.reset(d.fen); S.active = true; S.gv.setOrientation(d.side === 'w' ? 'white' : 'black');
-    S.gv.setPlayers({ name: d.side === 'w' ? 'You' : 'Stockfish' }, { name: d.side === 'b' ? 'You' : 'Stockfish' });
+    S.gv.setPlayers({ name: d.side === 'w' ? 'You' : builtinName() }, { name: d.side === 'b' ? 'You' : builtinName() });
     S.gv.show(S.model, { animate: false }); engine('bot').newGame();
     S.status = el('div.pz-status.turn-' + d.side, 'Your move');
     const listHost = el('div.list-host');
@@ -46,7 +46,7 @@ export default {
     if (this.check()) return; this.reply();
   },
   async reply() {
-    const S = this.s; S.active = false; S.status.textContent = 'Stockfish is thinking…';
+    const S = this.s; S.active = false; S.status.textContent = 'The engine is thinking…';
     const fen = S.model.fen; const r = await engine('bot').analyse(fen, { movetime: 600 });
     if (S.dead || S.model.fen !== fen || !r.bestmove) return;
     const m = S.model.play(r.bestmove); playMove(m, m?.check); S.gv.show(S.model); S.list.render(S.model);

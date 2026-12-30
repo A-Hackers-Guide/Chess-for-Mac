@@ -7,18 +7,19 @@ import { explainMove, evalText, lineCp } from '../analysis.js';
 import { play as sfx, playMove } from '../sound.js';
 import { go } from '../app.js';
 import { PROVIDERS, aiSettings, setAiSettings, aiPlayers, addAiPlayer, removeAiPlayer, isAi, aiName, aiMove, aiChat, keyStatus, saveKey, FreeModel, toSanSafe, legalUcis } from '../ai.js';
-import { isNative } from '../util.js';
+import { isNative, isStore } from '../util.js';
+import { BUILTIN_ID, CORE } from '../engine.js';
 
 const ALL_SQ = [...'abcdefgh'].flatMap(f => [1, 2, 3, 4, 5, 6, 7, 8].map(r => f + r));
 const pname = id => id === 'you' ? '🧑 You' : isAi(id) ? aiName(id) : (catalogById(id)?.name || id);
 const withTimeout = (p, ms) => Promise.race([p, new Promise(r => setTimeout(() => r(null), ms))]);
 
-const ROLES = [['Analysis, review, coach, Explain, Analyze all', () => bestAnalysisId()], ['Second opinion panel', () => panelIds(1000).join(', ')], ['Bots 50–1050', () => 'Stockfish + human mistake model'], ['Bots 1100–1900', () => isInstalled('maia-1100') ? 'Maia (human-like)' : 'Stockfish (UCI_Elo)'], ['Bots 1950+', () => bestAnalysisId()]];
+const ROLES = [['Analysis, review, coach, Explain, Analyze all', () => bestAnalysisId()], ['Second opinion panel', () => panelIds(1000).join(', ')], ['Bots 50–1050', () => (CORE ? 'Built-in engine' : 'Stockfish') + ' + human mistake model'], ['Bots 1100–1900', () => isInstalled('maia-1100') ? 'Maia (human-like)' : 'Stockfish (UCI_Elo)'], ['Bots 1950+', () => bestAnalysisId()]];
 
 export default {
   id: 'engines', title: 'Engines', icon: '⚙️',
   async mount(main) {
-    const S = this.s = { tab: 'list', a: store.get('arenaA', bestAnalysisId()), b: store.get('arenaB', 'wasm-sf18-lite'), ms: 300 };
+    const S = this.s = { tab: 'list', a: store.get('arenaA', bestAnalysisId()), b: store.get('arenaB', BUILTIN_ID), ms: 300 };
     const layout = el('div.view.split'); main.append(layout);
     S.gv = new GameView(layout, {
       getDests: () => { if (!S.humanTurn) return null; if (!aiSettings().illegal) return S.model.dests(); const t = S.model.turn; const d = new Map(); for (const [sq, p] of Object.entries(S.gv.board.pos || {})) if (p[0] === t) d.set(sq, ALL_SQ.filter(x => x !== sq)); if (d.size) return d; return S.model.dests(); },
@@ -38,12 +39,13 @@ export default {
   },
   list() {
     const S = this.s; const inst = CATALOG.filter(e => isInstalled(e.id)).length;
-    const fam = {}; for (const e of CATALOG) (fam[e.family === e.name ? 'Other engines' : e.family] = fam[e.family === e.name ? 'Other engines' : e.family] || []).push(e);
+    const shown = isStore ? CATALOG.filter(e => isInstalled(e.id)) : CATALOG;
+    const fam = {}; for (const e of shown) (fam[e.family === e.name ? 'Other engines' : e.family] = fam[e.family === e.name ? 'Other engines' : e.family] || []).push(e);
     S.body.replaceChildren(
-      el('div.muted.small', `${inst} of ${CATALOG.length} engines installed. The app picks the best one for each job automatically:`),
+      el('div.muted.small', isStore ? 'The app picks the engine for each job automatically:' : `${inst} of ${CATALOG.length} engines installed. The app picks the best one for each job automatically:`),
       el('div.card', ...ROLES.map(([k, f]) => el('div.kv', el('span', k), el('b', String(f()).split(', ').map(id => catalogById(id)?.name || id).join(', '))))),
       ...Object.entries(fam).map(([f, list]) => [el('h4', f), ...list.map(e => el('div.eng-row' + (isInstalled(e.id) ? '' : '.off'), el('span', isInstalled(e.id) ? '✅' : '⬜'), el('div.grow', el('b', e.name), el('div.muted.small', e.desc || `≈ ${e.elo} engine-list rating${e.year ? ' · ' + e.year : ''}`))))]).flat(),
-      el('p.muted.small', 'Native engines live in ~/Library/Application Support/Chess/engines and are built from their open-source code by engines/build-engines.sh.'));
+      isStore ? '' : el('p.muted.small', 'Native engines live in ~/Library/Application Support/Chess/engines and are built from their open-source code by engines/build-engines.sh.'));
   },
   players() { return [...CATALOG.filter(e => isInstalled(e.id)).map(e => [e.id, e.name]), ...aiPlayers().map(a => [a.id, aiName(a.id)])]; },
   picker(key) { const S = this.s; return el('select', { onchange: e => { S[key] = e.target.value; store.set(key === 'a' ? 'arenaA' : 'arenaB', S[key]); } },

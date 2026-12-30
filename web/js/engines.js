@@ -1,7 +1,7 @@
 // Engine registry: every engine the app knows about, which ones are installed (native Mac binaries or browser builds),
 // and "the best engine for the job" picking.
 import { isNative, native } from './util.js';
-import { Engine, wasm as wasmEngine, setEngineRouter } from './engine.js';
+import { Engine, wasm as wasmEngine, setEngineRouter, NativeTransport, CORE, BUILTIN_ID } from './engine.js';
 
 /** id = folder name under Chess.app/Contents/Resources/engines (native) — `wasm` = a browser build shipped in web/js/vendor */
 export const CATALOG = [
@@ -20,7 +20,8 @@ export const CATALOG = [
   { id: 'stockfish-8', name: 'Stockfish 8 (AlphaZero match)', family: 'Stockfish', year: 2016, elo: 3250, kind: 'native', tags: ['classical'] },
   { id: 'stockfish-7', name: 'Stockfish 7', family: 'Stockfish', year: 2016, elo: 3200, kind: 'native', tags: ['classical'] },
   { id: 'fairy-stockfish', name: 'Fairy-Stockfish', family: 'Stockfish', year: 2025, elo: 3400, kind: 'native', tags: ['variants'] },
-  { id: 'wasm-sf18-lite', name: 'Stockfish 19 lite (built in)', family: 'Stockfish', year: 2026, elo: 3300, kind: 'wasm', builtin: true, tags: ['analysis'] },
+  CORE ? { id: 'wasm-core', name: (window.__engineName || 'Built-in engine') + ' (built in)', family: 'Built in', elo: 2000, kind: 'wasm', builtin: true, tags: ['analysis'], desc: 'The engine inside this app: about 2000 Elo, made for quick analysis, hints and bots.' }
+    : { id: 'wasm-sf18-lite', name: 'Stockfish 19 lite (built in)', family: 'Stockfish', year: 2026, elo: 3300, kind: 'wasm', builtin: true, tags: ['analysis'] },
   // human-like
   ...[1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900].map(r => ({ id: 'maia-' + r, name: `Maia ${r}`, family: 'Maia', elo: r, kind: 'native', via: 'lc0', tags: ['human'], desc: `Trained on millions of real games by ${r}-rated players: plays like a human at that level.` })),
   { id: 'rodent', name: 'Rodent IV (personalities)', family: 'Rodent', elo: 2900, kind: 'native', tags: ['human', 'styles'] },
@@ -45,17 +46,6 @@ export async function installedEngines(refresh = false) {
 }
 export const isInstalled = id => !!installed?.has(id);
 
-class NativeTransport {
-  constructor(key, id) {
-    this.key = key; this.cb = null; this.queue = [];
-    this.handler = e => { if (e.detail.key !== key) return; for (const l of e.detail.lines) this.cb && this.cb(l); };
-    window.addEventListener('native-uci', this.handler);
-    this.started = native('uciStart', { key, engine: id });
-  }
-  onLine(cb) { this.cb = cb; }
-  post(line) { this.started.then(() => native('uciSend', { key: this.key, line })).catch(() => this.cb && this.cb('bestmove (none)')); }
-  close() { window.removeEventListener('native-uci', this.handler); native('uciStop', { key: this.key }).catch(() => {}); }
-}
 const live = {};
 /** a running engine by catalog id (native) — falls back to the built-in WASM Stockfish */
 export function engineFor(id, role = 'x', init = {}) {
@@ -70,7 +60,7 @@ export function engineFor(id, role = 'x', init = {}) {
 /** the strongest installed analysis engine, preferring full native Stockfish */
 export function bestAnalysisId() {
   for (const id of ['stockfish-19', 'stockfish-18', 'stockfish-17', 'stockfish-16', 'lc0']) if (isInstalled(id)) return id;
-  return 'wasm-sf18-lite';
+  return BUILTIN_ID;
 }
 /** the "panel" used for consensus analysis: strongest Stockfish + Lc0 + a different classical engine + Maia at your level */
 export function panelIds(myElo = 1000) {

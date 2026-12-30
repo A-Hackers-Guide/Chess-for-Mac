@@ -79,7 +79,7 @@ export default {
     const rc = (key, label) => { const x = st['chess_' + key]; if (!x) return ''; const r = x.record || {};
       return el('div.rcard', el('div.rlabel', label), el('div.rnum', x.last?.rating ?? '–'), el('div.rsub', `Best ${x.best?.rating ?? '–'}`), el('div.rsub', `${r.win || 0}W / ${r.loss || 0}L / ${r.draw || 0}D`)); };
     const extra = [st.tactics?.highest && el('div.rcard', el('div.rlabel', '🧩 Puzzles'), el('div.rnum', st.tactics.highest.rating), el('div.rsub', 'Highest')),
-      st.puzzle_rush?.best && el('div.rcard', el('div.rlabel', '🔥 Puzzle Rush'), el('div.rnum', st.puzzle_rush.best.score), el('div.rsub', 'Best score'))];
+      st.puzzle_rush?.best && el('div.rcard', el('div.rlabel', '🔥 Chess.com puzzle rush'), el('div.rnum', st.puzzle_rush.best.score), el('div.rsub', 'Best score'))];
     const tabs = el('div.tabs', [['games', 'Games'], ['insights', 'Insights'], ['players', '👥 Other players'], ['daily', 'Daily puzzle']].map(([k, l]) => el('button' + (S.tab === k ? '.on' : ''), { onclick: () => { S.tab = k; if (k === 'players') S.player = null; this.render(); } }, l)));
     this.body = el('div.tab-body');
     this.root.replaceChildren(

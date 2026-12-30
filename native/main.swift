@@ -1,5 +1,6 @@
-// Chess for Mac — native shell. Serves the web app from the bundle over a custom scheme,
-// persists data, proxies chess.com API requests, and hosts locked-down chess.com / ChessKid windows.
+// Chess for Mac — native shell. Serves the web app from the bundle over a custom scheme and persists data.
+// GitHub edition only: proxies chess.com API requests, hosts locked-down chess.com / ChessKid windows, runs add-on
+// engine programs and updates itself. The App Store edition (-D STORE, apple/project.yml) compiles all of that out.
 import AppKit
 import WebKit
 import UniformTypeIdentifiers
@@ -56,8 +57,8 @@ final class NotifyDelegate: NSObject, UNUserNotificationCenterDelegate {
     }
 }
 
+#if !STORE
 // MARK: - auto-update from this app's GitHub releases (only github.com hosts; installs after the app quits)
-let releaseRepo = "A-Hackers-Guide/Chess-for-Mac"
 let appVersion = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
 func versionNewer(_ a: String, than b: String) -> Bool {
     let pa = a.split(separator: ".").map { Int($0) ?? 0 }, pb = b.split(separator: ".").map { Int($0) ?? 0 }
@@ -132,8 +133,11 @@ final class MacUpdater {
     }
 }
 
+#endif
+let releaseRepo = "A-Hackers-Guide/Chess-for-Mac"
+
 // MARK: - persistent store
-final class Store {
+final class Store: KeyValueBacking {
     var data: [String: String] = [:]   // key -> JSON text
     init() { if let d = try? Data(contentsOf: storeURL), let obj = try? JSONSerialization.jsonObject(with: d) as? [String: String] { data = obj } }
     var timer: Timer?
@@ -145,12 +149,13 @@ final class Store {
             guard let kd = try? JSONSerialization.data(withJSONObject: [k]), let ks = String(data: kd, encoding: .utf8) else { return nil }
             return "\(ks.dropFirst().dropLast()): \(v)"
         }
-        return "window.__nativeStore = {\(parts.joined(separator: ","))};" + (storeEdition ? " window.__store = true;" : "")
+        return "window.__nativeStore = {\(parts.joined(separator: ","))}; window.__platform = 'mac';" + (storeEdition ? " window.__store = true;" : "") + Bridge.pageFlags()
     }
 }
 let store = Store()
 
-// MARK: - site windows (chess.com / ChessKid)
+#if !STORE
+// MARK: - site windows (chess.com / ChessKid) — GitHub edition only
 struct Site {
     let id: String, title: String, home: String, hosts: [String]
     static let chesscom = Site(id: "chesscom", title: "Chess.com", home: "https://www.chess.com/", hosts: ["chess.com"])
@@ -325,12 +330,20 @@ final class SiteWindow: NSObject, WKNavigationDelegate, WKUIDelegate, NSWindowDe
     }
 }
 
+#endif
+
 // MARK: - app
-final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
-    var window: NSWindow!; var web: WKWebView!; var sites: [String: SiteWindow] = [:]
+final class AppDelegate: NSObject, NSApplicationDelegate, WebHost, WKScriptMessageHandler, WKNavigationDelegate, WKUIDelegate {
+    var window: NSWindow!; var web: WKWebView!
+    #if !STORE
+    var sites: [String: SiteWindow] = [:]
+    #endif
     var audience: AudienceWindow?; var recorderBox: AnyObject?
 
     func applicationDidFinishLaunching(_ n: Notification) {
+        #if APPSTORE
+        AppServices.registerAll()   // Game Center, iCloud sync, SharePlay, Siri (Xcode App Store target only)
+        #endif
         buildMenu()
         let cfg = WKWebViewConfiguration()
         cfg.setURLSchemeHandler(SchemeHandler(), forURLScheme: "chessapp")
@@ -347,15 +360,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         web.load(URLRequest(url: URL(string: "chessapp://app/index.html")!))
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
-        MacUpdater.shared.app = self
         NotifyDelegate.shared.app = self; UNUserNotificationCenter.current().delegate = NotifyDelegate.shared
+        Bridge.attach(self, backing: store)
+        #if !STORE
+        MacUpdater.shared.app = self
         DispatchQueue.main.asyncAfter(deadline: .now() + 4) { if MacUpdater.shared.autoOn { MacUpdater.shared.check(manual: false) } }
         Timer.scheduledTimer(withTimeInterval: 6 * 3600, repeats: true) { _ in if MacUpdater.shared.autoOn { MacUpdater.shared.check(manual: false) } }
         WKContentRuleListStore.default().compileContentRuleList(forIdentifier: "chess-adblock", encodedContentRuleList: adBlockRules) { list, err in compiledAdRules = list; if let e = err { NSLog("adblock: \(e)") } }
+        #endif
     }
     func applicationShouldHandleReopen(_ s: NSApplication, hasVisibleWindows: Bool) -> Bool { window.makeKeyAndOrderFront(nil); return true }
     func applicationShouldTerminateAfterLastWindowClosed(_ s: NSApplication) -> Bool { false }
-    func applicationWillTerminate(_ n: Notification) { store.flush(); UCIHub.shared.stopAll(); if MacUpdater.shared.state == "ready" { MacUpdater.shared.install(relaunch: false) } }
+    func applicationWillTerminate(_ n: Notification) {
+        store.flush(); CoreEngineService.shared.stopAll()
+        #if !STORE
+        UCIHub.shared.stopAll(); if MacUpdater.shared.state == "ready" { MacUpdater.shared.install(relaunch: false) }
+        #endif
+    }
 
     func sendToApp(_ msg: [String: Any]) {
         guard let d = try? JSONSerialization.data(withJSONObject: msg), let s = String(data: d, encoding: .utf8) else { return }
@@ -370,7 +391,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     func userContentController(_ uc: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let m = message.body as? [String: Any], let cmd = m["cmd"] as? String else { return }
         let id = m["id"] as? Int ?? 0
+        if Bridge.handle(cmd, m, id) { return }   // built-in engine, public game import, Game Center, iCloud, SharePlay…
         switch cmd {
+        #if !STORE
         case "fetch":
             guard let s = m["url"] as? String, let url = URL(string: s), let host = url.host, host == "api.chess.com", url.scheme == "https" else { return reply(id, false, "Blocked URL") }
             var req = URLRequest(url: url, timeoutInterval: 20); req.setValue("ChessForMac/1.0 (personal training app)", forHTTPHeaderField: "User-Agent"); req.setValue("application/json", forHTTPHeaderField: "Accept")
@@ -381,8 +404,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                 if code >= 400 { return self.reply(id, false, "HTTP \(code)") }
                 self.reply(id, true, String(data: data ?? Data(), encoding: .utf8) ?? "")
             }.resume()
+        #endif
         case "storeSave":
-            if let k = m["key"] as? String, let v = m["value"] as? String { store.set(k, v) }; reply(id, true, nil)
+            if let k = m["key"] as? String, let v = m["value"] as? String { store.set(k, v); Bridge.didSave(key: k, value: v) }; reply(id, true, nil)
         case "saveFile":
             let p = NSSavePanel(); p.nameFieldStringValue = m["name"] as? String ?? "game.pgn"
             p.beginSheetModal(for: window) { r in
@@ -401,13 +425,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         case "copy":
             NSPasteboard.general.clearContents(); NSPasteboard.general.setString(m["text"] as? String ?? "", forType: .string); reply(id, true, nil)
         case "paste": reply(id, true, NSPasteboard.general.string(forType: .string) ?? "")
+        #if STORE
+        case "uciList": reply(id, true, [CoreEngineService.entry])
+        #else
         case "openSite":
             let site = (m["site"] as? String) == "chesskid" ? Site.chesskid : Site.chesscom
             let url = (m["url"] as? String).flatMap(URL.init(string:))
             openSite(site, url); reply(id, true, nil)
-        case "syncBotGames" where storeEdition, "uciStart" where storeEdition:
-            reply(id, false, "Not available in the App Store edition")
-        case "uciList" where storeEdition: reply(id, true, [])
         case "syncBotGames":
             let w = sites[Site.chesscom.id] ?? SiteWindow(site: .chesscom, app: self); sites[Site.chesscom.id] = w
             if !w.window.isVisible { w.open(nil) }
@@ -423,12 +447,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         case "aiRequest":
             guard let pv = m["provider"] as? String, let body = m["body"] as? [String: Any] else { return reply(id, false, "Bad request") }
             AIHub.send(pv, path: m["path"] as? String ?? "", body: body) { ok, v in self.reply(id, ok, v) }
-        case "uciList": reply(id, true, UCIHub.shared.list())
+        case "uciList": reply(id, true, [CoreEngineService.entry] + UCIHub.shared.list())
         case "uciStart":
             guard let name = m["engine"] as? String, let key = m["key"] as? String else { return reply(id, false, "Missing engine") }
             do { try UCIHub.shared.start(key: key, name: name) { lines in self.sendToApp(["type": "uci", "key": key, "lines": lines]) }; reply(id, true, nil) } catch { reply(id, false, error.localizedDescription) }
         case "uciSend": if let k = m["key"] as? String, let c = m["line"] as? String { UCIHub.shared.send(k, c) }; reply(id, true, nil)
         case "uciStop": if let k = m["key"] as? String { UCIHub.shared.stop(k) }; reply(id, true, nil)
+        #endif
         case "focusMain": window.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true); reply(id, true, nil)
         case "audience": handleAudience(m, id)
         case "rec": handleRec(m, id)
@@ -487,14 +512,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             // Force Touch trackpads only; silent elsewhere.
             let p: NSHapticFeedbackManager.FeedbackPattern = ["heavy", "success", "error", "warning"].contains(m["style"] as? String ?? "") ? .levelChange : (m["style"] as? String) == "selection" ? .alignment : .generic
             NSHapticFeedbackManager.defaultPerformer.perform(p, performanceTime: .now); reply(id, true, nil)
+        #if STORE
+        case "openRelease":
+            let sid = Bundle.main.object(forInfoDictionaryKey: "ChessAppStoreID") as? String ?? ""
+            NSWorkspace.shared.open(URL(string: "macappstore://apps.apple.com/app/id\(sid)")!); reply(id, true, nil)
+        #else
         case "updateInfo": reply(id, true, MacUpdater.shared.info())
         case "updateCheck": MacUpdater.shared.check(manual: true); reply(id, true, nil)
         case "updateRestart": reply(id, true, nil); DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { MacUpdater.shared.install(relaunch: true) }
         case "openRelease":
-            NSWorkspace.shared.open(URL(string: storeEdition ? "macappstore://apps.apple.com/app/" : "https://github.com/\(releaseRepo)/releases/latest")!); reply(id, true, nil)
+            NSWorkspace.shared.open(URL(string: "https://github.com/\(releaseRepo)/releases/latest")!); reply(id, true, nil)
+        #endif
         default: reply(id, false, "Unknown command")
         }
     }
+    #if !STORE
     func openSite(_ site: Site, _ url: URL?) {
         let w = sites[site.id] ?? SiteWindow(site: site, app: self); sites[site.id] = w
         if w.window.isVisible, url == nil { w.window.makeKeyAndOrderFront(nil) } else { w.open(url) }
@@ -502,6 +534,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
     @objc func openChessCom() { openSite(.chesscom, nil) }
     @objc func openChessKid() { openSite(.chesskid, nil) }
+    #endif
     @objc func showMain() { window.makeKeyAndOrderFront(nil) }
     @objc func reloadApp() { web.reload() }
     @objc func recHotkey() { sendToApp(["type": "recHotkey"]) }
@@ -527,7 +560,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         switch target {
         case "app": return window.windowNumber
         case "audience": return audience?.window.windowNumber
+        #if !STORE
         case "chesscom", "chesskid": return sites[target].flatMap { $0.window.isVisible ? $0.window.windowNumber : nil }
+        #endif
         default: return nil
         }
     }
@@ -568,7 +603,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         sub("Edit", [item("Undo", Selector(("undo:")), "z"), item("Redo", Selector(("redo:")), "z", [.command, .shift]), .separator(), item("Cut", #selector(NSText.cut(_:)), "x"), item("Copy", #selector(NSText.copy(_:)), "c"), item("Paste", #selector(NSText.paste(_:)), "v"), item("Select All", #selector(NSText.selectAll(_:)), "a")])
         sub("View", [item("Reload App", #selector(reloadApp), "r", [.command, .shift]), item("Enter Full Screen", #selector(NSWindow.toggleFullScreen(_:)), "f", [.command, .control])])
         sub("Record", [item("Start / Stop Recording", #selector(recHotkey), "r", [.command, .shift]), item("Audience Window", #selector(openAudienceMenu), "a", [.command, .shift])])
+        #if STORE
+        sub("Window", [item("Chess", #selector(showMain), "0"), .separator(), item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"), item("Close", #selector(NSWindow.performClose(_:)), "w")])
+        #else
         sub("Window", [item("Chess", #selector(showMain), "0"), item("Chess.com", #selector(openChessCom), "k", [.command, .shift]), item("ChessKid", #selector(openChessKid), "j", [.command, .shift]), .separator(), item("Minimize", #selector(NSWindow.performMiniaturize(_:)), "m"), item("Close", #selector(NSWindow.performClose(_:)), "w")])
+        #endif
         NSApp.mainMenu = main
     }
 }
@@ -790,6 +829,7 @@ app.setActivationPolicy(.regular)
 app.run()
 
 
+#if !STORE
 // MARK: - native UCI engines (binaries live in Chess.app/Contents/Resources/engines/<id>/ or ~/Library/Application Support/Chess/engines/<id>/)
 final class UCIHub {
     static let shared = UCIHub()
@@ -842,6 +882,7 @@ final class UCIHub {
     func stop(_ key: String) { if let pr = procs.removeValue(forKey: key) { try? pr.input.write(contentsOf: Data("quit\n".utf8)); let p = pr.p; DispatchQueue.global().asyncAfter(deadline: .now() + 1) { if p.isRunning { p.terminate() } } } }
     func stopAll() { procs.keys.forEach(stop) }
 }
+#endif
 
 
 // MARK: - AI providers: keys in the Keychain, requests only to each provider's own API host

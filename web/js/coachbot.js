@@ -40,7 +40,7 @@ export const COACHES = [
 // 🎓 more original coaches, generated from a seeded mix of looks, voices and teaching styles
 const MORE = [['Benny', 350], ['Lola', 450], ['Captain Max', 550], ['Daisy', 600], ['Rafi', 650], ['Uncle Joe', 700], ['Sofia', 750], ['Ty', 800], ['Hana', 850], ['Marcus', 900],
   ['Lucy', 950], ['Omar', 1000], ['Elena', 1050], ['Jamal', 1100], ['Greta', 1150], ['Kenji', 1200], ['Amara', 1250], ['Pierre', 1300], ['Rosa Lee', 1350], ['Viktor', 1400],
-  ['Imani', 1450], ['Luca', 1500], ['Sunita', 1550], ['Theo', 1600], ['Noor', 1650], ['Gabe', 1700], ['Astrid', 1750], ['Mateo', 1800], ['Keiko', 1850], ['Dmitri', 1900],
+  ['Imani', 1450], ['Luca', 1500], ['Sunita', 1550], ['Theo', 1600], ['Noor', 1650], ['Gabe', 1700], ['Astrid', 1750], ['Orrin', 1800], ['Keiko', 1850], ['Dmitri', 1900],
   ['Ada', 1950], ['Rex', 2000], ['Lin', 2050], ['Esme', 2150], ['Bruno', 2250], ['Ophelia', 2350], ['Grandmaster Gus', 2450], ['Robo-Coach', 2550], ['The Owl', 2650], ['Sage', 2750]];
 const STYLES = ['Cheerful and encouraging — celebrates every good move.', 'Calm and precise. Explains plans, not just moves.', 'Loves tactics: forks, pins and skewers everywhere.', 'Endgame fan — trades down and shows you technique.',
   'Plays gambits and dares you to take the pawn.', 'Strict but fair: points out every loose piece.', 'Jokes around, then sets a sneaky trap.', 'Positional teacher — pawn structure and good squares.', 'Fast and practical, like a blitz player.', 'Patient storyteller who explains the ideas behind openings.'];

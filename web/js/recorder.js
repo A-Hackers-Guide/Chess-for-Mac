@@ -1,6 +1,6 @@
 // Screen recorder: records the whole app window, one tab, a region, the chess.com / ChessKid window
 // or the audience window, natively (ScreenCaptureKit) to an MP4 in ~/Movies/Chess Recordings.
-import { el, store, toast, modal, isNative, native } from './util.js';
+import { el, store, toast, modal, isNative, isStore, native } from './util.js';
 
 export const TARGETS = [
   ['app', '🖥 Entire app window', 'Everything in the Chess window — switch tabs freely while recording.'],
@@ -9,7 +9,7 @@ export const TARGETS = [
   ['audience', '📺 Audience window', 'The clean presentation window from Slideshow.'],
   ['chesscom', '🌐 Chess.com window', 'The chess.com site window (must be open).'],
   ['chesskid', '🧒 ChessKid window', 'The ChessKid site window (must be open).'],
-];
+].filter(t => !isStore || !['chesscom', 'chesskid'].includes(t[0])); // no site windows in the App Store edition
 const DEFAULTS = { target: 'app', tab: 'play', mic: false, audio: true, fps: 30, cursor: true, clicks: true, countdown: true, region: null, regionLabel: '' };
 export const recSettings = () => ({ ...DEFAULTS, ...store.get('recSettings', {}) });
 export const setRecSettings = patch => store.set('recSettings', { ...recSettings(), ...patch });

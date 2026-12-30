@@ -8,12 +8,14 @@ set -e
 cd "$(dirname "$0")"
 VERSION=1.9.2
 MODE=${1:-github}
-if [ "$MODE" = store ]; then APP=build/store/Chess.app; FLAGS=(-DSTORE); BUNDLE_ID=${STORE_BUNDLE_ID:-io.github.ahackersguide.chess}
+# App Store edition: no updater, site windows, API proxy or engine programs; by default no third-party GPL code either
+# (Chess Core replaces Stockfish; STORE_GPL=1 keeps it). The full App Store build is the Xcode project in apple/.
+if [ "$MODE" = store ]; then APP=build/store/Chess.app; FLAGS=(-DSTORE); [ "${STORE_GPL:-0}" = 1 ] && FLAGS+=(-DSTORE_GPL); BUNDLE_ID=${STORE_BUNDLE_ID:-com.ahackersguide.chess}
 else APP=build/Chess.app; FLAGS=(); BUNDLE_ID=local.chesstrainer.app; fi
 
 echo "› Compiling native shell"
 mkdir -p build
-swiftc -O $FLAGS -o build/Chess-$MODE native/main.swift -framework AppKit -framework WebKit -framework ScreenCaptureKit -framework AVFoundation
+swiftc -O $FLAGS -o build/Chess-$MODE native/main.swift apple/Shared/Bridge/Bridge.swift apple/Shared/ChessCore/*.swift -framework AppKit -framework WebKit -framework ScreenCaptureKit -framework AVFoundation
 
 echo "› Making icon"
 if [ ! -f build/AppIcon.icns ] || [ native/make_icon.swift -nt build/AppIcon.icns ]; then
@@ -32,7 +34,9 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp build/Chess-$MODE "$APP/Contents/MacOS/Chess"
 cp build/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
-rsync -a --delete --exclude package.json web/ "$APP/Contents/Resources/web/"
+EXCL=(--exclude package.json)
+[ "$MODE" = store ] && [ "${STORE_GPL:-0}" != 1 ] && EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes')
+rsync -a --delete "${EXCL[@]}" web/ "$APP/Contents/Resources/web/"
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>

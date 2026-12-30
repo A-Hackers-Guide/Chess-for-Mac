@@ -1,0 +1,45 @@
+Achievement ID,Title,Description,Points
+chess.ach.first_game,First Moves,Finish your first game,22
+chess.ach.first_win,First Victory,Win a game,22
+chess.ach.wins10,On a Roll,Win 10 games,22
+chess.ach.wins50,Champion,Win 50 games,22
+chess.ach.games100,Centurion,Play 100 games,22
+chess.ach.beat800,Sprouting,Beat a bot rated 800+,22
+chess.ach.beat1000,Four Digits,Beat a bot rated 1000+,22
+chess.ach.beat1200,Club Player,Beat a bot rated 1200+,22
+chess.ach.beat1500,Mountain Climber,Beat a bot rated 1500+,22
+chess.ach.beat2000,Expert Slayer,Beat a bot rated 2000+,22
+chess.ach.rating1000,Breaking 1000,Reach a 1000 bot rating,22
+chess.ach.rating1200,Climbing,Reach a 1200 bot rating,22
+chess.ach.rating1500,Rising Star,Reach a 1500 bot rating,22
+chess.ach.puzzles10,Puzzler,Solve 10 puzzles,22
+chess.ach.puzzles100,Tactician,Solve 100 puzzles,22
+chess.ach.puzzles500,Puzzle Master,Solve 500 puzzles,22
+chess.ach.prating1300,Sharp Eye,Reach a 1300 puzzle rating,22
+chess.ach.prating1600,Eagle Eye,Reach a 1600 puzzle rating,22
+chess.ach.daily1,Good Morning,Solve a daily puzzle,22
+chess.ach.daily7,Daily Ritual,Solve the daily puzzle 7 days in a row,22
+chess.ach.battle,Duelist,Win a Puzzle Duel,22
+chess.ach.dragon,Dragon Slayer,Beat the Dragon in a Puzzle Duel,22
+chess.ach.rush15,Speed Demon,Score 15+ in Puzzle Sprint,22
+chess.ach.rush30,Lightning,Score 30+ in Puzzle Sprint,22
+chess.ach.lessons5,Student,Finish 5 lessons,22
+chess.ach.lessons25,Scholar,Finish 25 lessons,22
+chess.ach.openings10,Book Worm,Practise openings 10 times,22
+chess.ach.endgames5,Endgame Tech,Complete 5 endgame drills,22
+chess.ach.streak3,Habit,Train 3 days in a row,22
+chess.ach.streak7,Dedicated,Train 7 days in a row,22
+chess.ach.streak30,Unstoppable,Train 30 days in a row,22
+chess.ach.vision10,Board Sight,Find 10 squares in Vision,22
+chess.ach.vision20,Hawk Eye,Find 20 squares in Vision,22
+chess.ach.guess1,Time Traveller,Finish a Guess the Move game,22
+chess.ach.guess70,Think Like a Master,Score 70%+ in Guess the Move,22
+chess.ach.knight,Knight Rider,Finish 10 Knight Moves routes,22
+chess.ach.mates,Mate Master,Master every checkmate pattern,22
+chess.ach.brilliant,Brilliant!,Play a brilliant move,22
+chess.ach.coach,Coach Maker,Create your own coach,22
+chess.ach.legend,History Lesson,Play a Legends bot,22
+chess.ach.challenge1,Challenger,Complete a daily challenge,22
+chess.ach.perfect1,Perfect Day,Finish all three daily challenges in one day,22
+chess.ach.perfect7,Perfect Week,Have 7 perfect days in a row,22
+chess.ach.night,Night Owl,Play a game after midnight,22

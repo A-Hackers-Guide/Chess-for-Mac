@@ -153,7 +153,7 @@ export const trueElo = () => store.get('trueElo', null);
 
 // ---------- study plan ----------
 export const CAT_NAMES = { opening: '📖 Openings', middlegame: '⚔️ Middlegame', endgame: '👑 Endgames', tactics: '🎯 Tactics', converting: '🏆 Converting wins', defending: '🛡 Defending', time: '⏱ Time trouble', blunders: '🚫 Blunder control' };
-const LINKS = {
+export const LINKS = {
   opening: [['learn', { course: 'opening-principles' }, 'Course: Opening principles'], ['openings', { tab: 'train' }, 'Train your openings'], ['learn', { course: 'opening-principles', lesson: 'open-game-traps' }, 'Lesson: Opening traps']],
   middlegame: [['learn', { course: 'middlegame-strategy' }, 'Course: Middlegame strategy'], ['learn', { course: 'calculation', lesson: 'candidate-moves' }, 'Lesson: Candidate moves'], ['puzzles', { mode: 'theme', theme: 'advantage' }, 'Puzzles: Advantage']],
   endgame: [['learn', { course: 'endgame-essentials' }, 'Course: Endgame essentials'], ['endgames', {}, 'Endgame drills vs the engine'], ['puzzles', { mode: 'theme', theme: 'endgame' }, 'Puzzles: Endgames']],
@@ -161,7 +161,7 @@ const LINKS = {
   mates: [['learn', { course: 'mating-patterns' }, 'Course: Mating patterns'], ['puzzles', { mode: 'theme', theme: 'mateIn2' }, 'Puzzles: Mate in 2']],
   converting: [['learn', { course: 'middlegame-strategy', lesson: 'passed-pawns-prophylaxis' }, 'Lesson: Passed pawns & prophylaxis'], ['puzzles', { mode: 'theme', theme: 'crushing' }, 'Puzzles: Finish the job'], ['learn', { course: 'practical-play', lesson: 'practical-decisions' }, 'Lesson: Practical decisions']],
   defending: [['learn', { course: 'calculation', lesson: 'blunder-check' }, 'Lesson: Blunder check'], ['learn', { course: 'calculation', lesson: 'forcing-lines' }, 'Lesson: Forcing lines (find the threats)'], ['endgames', {}, 'Defend drawn endgames']],
-  time: [['learn', { course: 'practical-play', lesson: 'clock-budget' }, 'Lesson: Budget your clock'], ['learn', { course: 'practical-play', lesson: 'time-trouble' }, 'Lesson: Time trouble'], ['puzzles', { mode: 'rush', list: 300 }, 'Puzzle Rush (fast pattern spotting)']],
+  time: [['learn', { course: 'practical-play', lesson: 'clock-budget' }, 'Lesson: Budget your clock'], ['learn', { course: 'practical-play', lesson: 'time-trouble' }, 'Lesson: Time trouble'], ['puzzles', { mode: 'rush', list: 300 }, 'Puzzle Sprint (fast pattern spotting)']],
   blunders: [['learn', { course: 'calculation', lesson: 'cct' }, 'Lesson: Checks, captures, threats'], ['learn', { course: 'calculation', lesson: 'blunder-check' }, 'Lesson: The blunder check'], ['puzzles', { mode: 'theme', theme: 'hangingPiece' }, 'Puzzles: Hanging pieces']],
 };
 function studyPlan(r, gs) {

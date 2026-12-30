@@ -1,10 +1,12 @@
 // Draws a slide (board + arrows + caption) onto a canvas — used for PNG / PDF / GIF / video export.
 import { BGS } from './stage.js';
+import { pieceUrl, PIECE_STYLES, DEFAULT_PIECES } from '../settings.js';
+const plainSet = () => { const k = PIECE_STYLES[document.documentElement.dataset.pieces] && !PIECE_STYLES[document.documentElement.dataset.pieces].glyph ? document.documentElement.dataset.pieces : DEFAULT_PIECES; return PIECE_STYLES[k] ? k : Object.keys(PIECE_STYLES).find(x => !PIECE_STYLES[x].glyph); };
 const FILES = 'abcdefgh';
 const imgs = {};
 export async function loadPieces() {
   const codes = []; for (const c of 'wb') for (const t of 'KQRBNP') codes.push(c + t);
-  await Promise.all(codes.map(k => imgs[k] ? null : new Promise(res => { const i = new Image(); i.onload = () => { imgs[k] = i; res(); }; i.onerror = res; i.src = `img/pieces/${k}.svg`; })));
+  await Promise.all(codes.map(k => imgs[k] ? null : new Promise(res => { const i = new Image(); i.onload = () => { imgs[k] = i; res(); }; i.onerror = res; i.src = pieceUrl(k, plainSet()); })));
 }
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function wrap(ctx, text, maxW) { const out = []; for (const para of String(text).split('\n')) { let line = ''; for (const w of para.split(' ')) { const t = line ? line + ' ' + w : w; if (ctx.measureText(t).width > maxW && line) { out.push(line); line = w; } else line = t; } out.push(line); } return out; }

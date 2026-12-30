@@ -1,6 +1,6 @@
-# ♞ Chess for Mac
+# ♞ Chess
 
-A free, ad-free, offline chess trainer for macOS, in the spirit of the big chess sites. Built with Swift + WKWebView and Stockfish.
+A free, ad-free, offline chess trainer for **iPhone, iPad, Mac, Apple TV, Apple Watch and Apple Vision Pro**. Built with Swift, SwiftUI and WKWebView, with Stockfish (GitHub edition) or the app's own Chess Core engine (App Store edition).
 
 ## Features
 - **Play**: 73 bot levels (50–3600 + Max) with "Match me", ladder mode, 23 **Legends** style bots (Rodent IV personalities), and **player style bots**. A style bot learns any chess.com player's openings and strength from their public games.
@@ -17,6 +17,16 @@ A free, ad-free, offline chess trainer for macOS, in the spirit of the big chess
 
 > Fair play: the app never analyses a live game on chess.com or ChessKid. Analysis is only for finished games.
 
+## On every Apple device (App Store edition)
+- **iPhone & iPad:** the full app plus **widgets** (daily puzzle board, streak, Lock Screen), **Siri & Shortcuts** ("Solve the daily puzzle in Chess", "Check my Chess streak"), **SharePlay** games with a friend on FaceTime, **Game Center** leaderboards and achievements, and **iCloud sync** of your progress.
+- **Mac:** the full app, sandboxed, with Game Center, iCloud and SharePlay.
+- **Apple Vision Pro:** the app in a window plus a **3D board** in a volume: look at a piece, pinch, and pinch a square.
+- **Apple TV:** a native big-screen app. Play 11 coaches or the engine (600–3000) with the Siri Remote, solve the daily and rated puzzles, and replay classic games, your TV games or your last game from your other devices.
+- **Apple Watch:** the daily puzzle, quick 1–2 move puzzles, your streak and stats, and complications.
+- The **daily puzzle** is the same on every device, and solving it anywhere counts for your streak everywhere.
+
+Build it with Xcode from `apple/project.yml` (see [STORE.md](STORE.md)): `cd apple && xcodegen`, then open `Chess.xcodeproj`. `apple/build-sims.sh` builds every platform for the simulators.
+
 ## Install
 Download `Chess.app.zip` from [Releases](../../releases), unzip it and move it to Applications. The app is ad-hoc signed, so the first time, **right-click → Open**.
 
@@ -27,7 +37,7 @@ Download `Chess.ipa` from [Releases](../../releases) and install it with a sidel
 
 ## App Store edition
 
-`./build-ios.sh store` and `./build.sh store` make an App Store edition: no self-updating, no other-store links, no add-on engines, Mac sandboxed. See [store/README.md](store/README.md) and the [privacy policy](PRIVACY.md).
+The real App Store build is the Xcode project in `apple/` (all six platforms). `./build-ios.sh store` and `./build.sh store` still make quick store-mode builds of the iPhone and Mac apps with the same switches: no self-updating, no other-store links, no chess.com windows or API proxy, no add-on engines, Mac sandboxed, and the Chess Core engine instead of Stockfish (`STORE_GPL=1` keeps Stockfish). See [STORE.md](STORE.md), [store/README.md](store/README.md) and the [privacy policy](PRIVACY.md).
 
 ## Updates
 Both apps check for updates every time they open (Settings › ⬆️ Updates turns this off).
@@ -39,8 +49,16 @@ Both apps check for updates every time they open (Settings › ⬆️ Updates tu
 ./build.sh              # builds and installs Chess.app
 ./build-ios.sh          # builds build/ios/Chess.ipa  (./build-ios.sh sim → simulator build)
 engines/build-engines.sh   # optional: builds native engines (Stockfish 7–19, Lc0, Maia, …)
+cd apple && xcodegen    # App Store project for all six platforms → apple/Chess.xcodeproj
+apple/Tests/run-core-tests.sh   # Chess Core engine tests (perft, SAN, PGN, UCI)
 ```
-You need Xcode command-line tools. Engine builds also need git, make and clang.
+You need Xcode (27 or later for the App Store project; command-line tools for the scripts). Engine builds also need git, make and clang. Data for the native apps comes from `python3 tools/gen-apple-data.py`, and icons from `python3 apple/tools/make-assets.py`.
+
+## Layout
+- `web/`: the app UI (vanilla JS), shared by Mac, iPhone, iPad and Vision Pro.
+- `native/main.swift`: Mac shell. `native-ios/Shell.swift`: iPhone/iPad/Vision shell, plus `native-ios/main.swift`, the sideload entry point.
+- `apple/Shared/ChessCore`: the Chess Core engine and rules (Swift, original code). `apple/Shared/Kit`: board view, puzzles, coaches and shared progress. `apple/Shared/Bridge` and `apple/Shared/Services`: the web ↔ native bridge, iCloud, Game Center, SharePlay and Siri.
+- `apple/TV`, `apple/Watch`, `apple/Vision`, `apple/Widgets`, `apple/iOS`, `apple/Mac`: per-platform code and assets.
 
 ## License
-GPL-3.0. See [CREDITS.md](CREDITS.md) for third-party parts.
+GPL-3.0. See [CREDITS.md](CREDITS.md) for third-party parts. The App Store edition leaves out third-party GPL code by default; see [STORE.md](STORE.md) and [store/LICENSING.md](store/LICENSING.md).

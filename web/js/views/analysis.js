@@ -2,7 +2,7 @@
 import { el, toast, copyText, download } from '../util.js';
 import { GameView, GameModel, MoveList, navBar, bindKeys, figSan } from '../gameview.js';
 import { Coach } from '../coach.js';
-import { engine } from '../engine.js';
+import { engine, builtinName } from '../engine.js';
 import { evalText, pvToSan, loadOpenings, openingFor } from '../analysis.js';
 import { playMove } from '../sound.js';
 import { pieceNode } from '../board.js';
@@ -61,7 +61,7 @@ export default {
   },
   drawLines(fen, lines, depth) {
     const S = this.s; const t = fen.split(' ')[1] === 'w' ? 1 : -1;
-    S.depthEl.textContent = `Stockfish 19 · depth ${depth}`;
+    S.depthEl.textContent = `${builtinName()} · depth ${depth}`;
     S.gv.setEval(lines[0].cp != null ? lines[0].cp * t : null, lines[0].mate != null ? lines[0].mate * t : null);
     S.linesEl.replaceChildren(...lines.map(l => el('div.eline', { onclick: () => this.move(l.pv[0]) }, el('span.eval-chip' + ((l.cp ?? 0) * t < 0 || (l.mate ?? 0) * t < 0 ? '.neg' : ''), evalText(l.cp != null ? l.cp * t : null, l.mate != null ? l.mate * t : null)), ' ', pvToSan(fen, l.pv, 12).map(figSan).join(' '))));
     S.gv.board.setArrows(lines.map((l, i) => ({ from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4), color: 'engine', opacity: 1 - i * 0.25, width: 0.17 - i * 0.03 })));

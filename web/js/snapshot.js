@@ -1,6 +1,6 @@
 // 📸 Save the current position as a PNG (board colours + piece set you use), with an optional caption.
 import { el, toast, isNative, native, store } from './util.js';
-import { PIECE_STYLES } from './settings.js';
+import { PIECE_STYLES, DEFAULT_PIECES, pieceUrl } from './settings.js';
 
 const FILES = 'abcdefgh';
 const loadImg = src => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
@@ -23,10 +23,10 @@ export async function positionPng(board, { caption = '' } = {}) {
     g.fillStyle = i % 2 ? light : dark; g.fillText(file, i * S + S - 14, 8 * S - 6);
     g.fillStyle = i % 2 ? light : dark; g.fillText(rank, 4, i * S + 17);
   }
-  const set = store.get('settings', {}).pieceSet; const st = PIECE_STYLES[set] || PIECE_STYLES.classic;
+  const set = store.get('settings', {}).pieceSet; const st = PIECE_STYLES[set] || PIECE_STYLES[DEFAULT_PIECES];
   for (const [s, code] of Object.entries(board.pos || {})) {
     const [x, y] = xy(s);
-    const img = st.glyph ? null : await loadImg(`img/pieces/${st.dir ? st.dir + '/' : ''}${code}.svg`);
+    const img = st.glyph ? null : await loadImg(pieceUrl(code, set));
     if (img) g.drawImage(img, x * S + 3, y * S + 3, S - 6, S - 6);
     else { g.font = `${S * .8}px serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = code[0] === 'w' ? '#fff' : '#111'; g.strokeStyle = code[0] === 'w' ? '#000' : '#fff'; g.lineWidth = 2;
       const ch = { K: '♚', Q: '♛', R: '♜', B: '♝', N: '♞', P: '♟' }[code[1]]; g.strokeText(ch, x * S + S / 2, y * S + S / 2 + 4); g.fillText(ch, x * S + S / 2, y * S + S / 2 + 4); g.textAlign = 'start'; g.textBaseline = 'alphabetic'; }

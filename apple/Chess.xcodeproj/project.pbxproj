@@ -1,0 +1,1469 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		023A45A00A81E4BF3518690B /* Pieces.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 05BB6945D563DA4AC2612C18 /* Pieces.xcassets */; };
+		02D0B9363A4905643FA3275F /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDEDA901C02B74799641DEA /* Search.swift */; };
+		06145C313B99E73FC7A622AB /* SharedProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */; };
+		07D6C0DAAE0392F6863A267C /* ChessApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4858C31E4CDE889752BA2DD3 /* ChessApp.swift */; };
+		08E1D3749CD2221AB5919DE3 /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15873BE3C1BFCE635FD53C0C /* PlayController.swift */; };
+		1338B9360E84092F3DD56C39 /* SharedProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */; };
+		134B6A68C9383F68AB06B6F3 /* Puzzles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B92E8CE537D0E87996BA75A /* Puzzles.swift */; };
+		142888A94205B58F5F260825 /* WebServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A88B83968AC000482F4ABFBD /* WebServices.swift */; };
+		152F1A9BA26DDD825F54CD74 /* Eval.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF3B034F64AF19C1C7A3751 /* Eval.swift */; };
+		15477F477E22A2981AB64F4D /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15873BE3C1BFCE635FD53C0C /* PlayController.swift */; };
+		16E0D9BDBBF0A83ECDFCFD8D /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDEDA901C02B74799641DEA /* Search.swift */; };
+		176D1FACC05728B1A6EF871D /* Bitboards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08511ED34C06E05E2360CE5 /* Bitboards.swift */; };
+		197A6F177AAF6A8F74DCBDEF /* classics.json in Resources */ = {isa = PBXBuildFile; fileRef = 9570D97E7DBEE89CC7898AE3 /* classics.json */; };
+		1A4650AD0E25E564A0AF552B /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDEDA901C02B74799641DEA /* Search.swift */; };
+		1AC8E8228132DC55A05B8878 /* ChessWidgets-watchOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 8447F39AE28E583060B9D2E8 /* ChessWidgets-watchOS.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		1CCEFC28D1DC81084185350E /* UCI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9082A860F3160FE804012276 /* UCI.swift */; };
+		1F27EDE349A1F9151A99E928 /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15873BE3C1BFCE635FD53C0C /* PlayController.swift */; };
+		1FC5D6A009D1DF6E30F5D08A /* Eval.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF3B034F64AF19C1C7A3751 /* Eval.swift */; };
+		20A4B9837006679DB8ECF2D2 /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8581A22B9782A2689AF5646 /* Types.swift */; };
+		2174BF444BB287634C0E7EAB /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A00689EA27B6EE7DBF139D /* BoardView.swift */; };
+		23E3E64BB2C20D714DBD762D /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A00689EA27B6EE7DBF139D /* BoardView.swift */; };
+		244FC0AA2103DDCF47D165E0 /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15873BE3C1BFCE635FD53C0C /* PlayController.swift */; };
+		2564BCE4034BDA7EEC0EB3CE /* Eval.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF3B034F64AF19C1C7A3751 /* Eval.swift */; };
+		27B3596FFC9E1BE582B6ED68 /* ChessWidgets-iOS.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 19051FD5DB7FB8E24C8D20C0 /* ChessWidgets-iOS.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		27B70BA7F5AEAA497DD664ED /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */; };
+		2AB804B9F7BD60D828509466 /* Puzzles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B92E8CE537D0E87996BA75A /* Puzzles.swift */; };
+		33A139BFB4BED2048C1314DF /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */; };
+		34BB53E78C6FB0A34D1FA3A4 /* Pieces.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 05BB6945D563DA4AC2612C18 /* Pieces.xcassets */; };
+		384663F4333F42DEE2C9D9F3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */; };
+		39AB9CA7B2C1B9461A332CBE /* Position.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67723D058F22E943E47537AB /* Position.swift */; };
+		3CB1BE7E96AC35CE00DED205 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A00689EA27B6EE7DBF139D /* BoardView.swift */; };
+		3D2ECD27F1337BBE106016BA /* TVApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = ACCC9D45D27CD9257167EB47 /* TVApp.swift */; };
+		3DB62ACA287CB518E1B54D74 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5F7D267C6AFBF4E1A57CBE93 /* Assets.xcassets */; };
+		3E2315922C40E5E016E34ED3 /* Puzzles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B92E8CE537D0E87996BA75A /* Puzzles.swift */; };
+		41050329D9B48E52D298BC80 /* SharedProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */; };
+		449C253C7E6EF80B3D6D08D3 /* WebServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A88B83968AC000482F4ABFBD /* WebServices.swift */; };
+		44EB434FC4C9E7D0BDCF079E /* SharePlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AE55D9A4BDF5BF206DFE59A /* SharePlay.swift */; };
+		450CC4ED8B2649B0F07F4B53 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */; };
+		45D60C45FAF0D42B440E23B0 /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DC2897E8C4B7C8F9400017 /* Game.swift */; };
+		463F576C674E38FDE8DDBBAA /* Puzzles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B92E8CE537D0E87996BA75A /* Puzzles.swift */; };
+		467E1439CAB6AF0816463902 /* quick.json in Resources */ = {isa = PBXBuildFile; fileRef = 3FB821A612CDBE7A7204932B /* quick.json */; };
+		4690AE6B43982FB3C18B76ED /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */; };
+		4BC908E5E1DB696F9E417296 /* Eval.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF3B034F64AF19C1C7A3751 /* Eval.swift */; };
+		4E7AAB24879CAC16BA44D9C1 /* UCI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9082A860F3160FE804012276 /* UCI.swift */; };
+		4EF2D7258A8ACBD5591B0EEE /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8581A22B9782A2689AF5646 /* Types.swift */; };
+		51A3802402696CE1A1A2DB4F /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08E7B9B72FEDCEE35099347E /* Shell.swift */; };
+		51B706FD334EE9CEC980A7FB /* Bitboards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08511ED34C06E05E2360CE5 /* Bitboards.swift */; };
+		52DE088CC0CC76AEC5724B2A /* UCI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9082A860F3160FE804012276 /* UCI.swift */; };
+		5400A5859CA2D77E92CE6F13 /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB4575F0BAEFD650D544F1F1 /* Bridge.swift */; };
+		556BD7E4F3936FDE86AC0079 /* Bitboards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08511ED34C06E05E2360CE5 /* Bitboards.swift */; };
+		56D414930B695EA6560CB52C /* Position.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67723D058F22E943E47537AB /* Position.swift */; };
+		5BBF916651507CA36D3F7B8F /* Position.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67723D058F22E943E47537AB /* Position.swift */; };
+		5EE422D1BC0ABAA6A381DBC0 /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15873BE3C1BFCE635FD53C0C /* PlayController.swift */; };
+		628C3960C4B3FD3243FBBA1D /* SharedProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */; };
+		62D2D3588A735FD942C432B5 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2BB3DA02580E2C20BA094048 /* Assets.xcassets */; };
+		6315EAE1AFE742822D67F9AE /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8581A22B9782A2689AF5646 /* Types.swift */; };
+		65C1DE3FB227EC3129108038 /* ChessWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98D5D375B90BB284DFE168D /* ChessWidgets.swift */; };
+		663A05DD62C245C8D0949C5F /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5702F935A20BFE44D7152E8A /* GameCenter.swift */; };
+		6761A0871E088208FE503CF2 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5702F935A20BFE44D7152E8A /* GameCenter.swift */; };
+		6859A047AD96332FC39E26A6 /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8581A22B9782A2689AF5646 /* Types.swift */; };
+		6BD4CD2D95D50639488CC057 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A00689EA27B6EE7DBF139D /* BoardView.swift */; };
+		6C0F8F6886C25B673A125049 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDEDA901C02B74799641DEA /* Search.swift */; };
+		6E57FEF9CDB3097CE367764C /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DC2897E8C4B7C8F9400017 /* Game.swift */; };
+		6F48FBD1C4DB9E081F9E5F1D /* tv-puzzles.json in Resources */ = {isa = PBXBuildFile; fileRef = B968131BED2337CF7C0D5F37 /* tv-puzzles.json */; };
+		720BCB2DC1B4B66165D9BDDE /* Puzzles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B92E8CE537D0E87996BA75A /* Puzzles.swift */; };
+		7330D1FBAC2F1274581BF058 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDEDA901C02B74799641DEA /* Search.swift */; };
+		75006F8DA9E87D92AEDF6915 /* Eval.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF3B034F64AF19C1C7A3751 /* Eval.swift */; };
+		751B9CF072398DC45B76FAB6 /* Info-watchOS.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B938A06CA34DABAAE2E9298 /* Info-watchOS.plist */; };
+		75C2E48EE18B9646D48E4BDD /* daily.json in Resources */ = {isa = PBXBuildFile; fileRef = 0D4546053E5318951BCD0A6E /* daily.json */; };
+		76496ED20F3AF92A8C712A93 /* Shell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08E7B9B72FEDCEE35099347E /* Shell.swift */; };
+		7711EE1C741AC8A3F1D0E02B /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB4575F0BAEFD650D544F1F1 /* Bridge.swift */; };
+		7959607E30B52DF25F9A8A7D /* Bitboards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08511ED34C06E05E2360CE5 /* Bitboards.swift */; };
+		7D6BDD7DB36FDF2CF9C4D721 /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8581A22B9782A2689AF5646 /* Types.swift */; };
+		7DA738B00B8C7CFE097637B0 /* UCI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9082A860F3160FE804012276 /* UCI.swift */; };
+		802DCE0A1F435527B0518C1E /* UCI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9082A860F3160FE804012276 /* UCI.swift */; };
+		85D94810E0CC248984122C06 /* daily.json in Resources */ = {isa = PBXBuildFile; fileRef = 0D4546053E5318951BCD0A6E /* daily.json */; };
+		85E6C2D7924FA746D8363F5A /* Classics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88639F095975E331EED03B21 /* Classics.swift */; };
+		88924224E788201234425B63 /* SharePlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AE55D9A4BDF5BF206DFE59A /* SharePlay.swift */; };
+		88D6000681F1F55A39280ABB /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4B34E9DB9E444B16668D49 /* Intents.swift */; };
+		8ADC8CD84E5AE6A5D921387A /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15873BE3C1BFCE635FD53C0C /* PlayController.swift */; };
+		8ADD4AB865F9A3D4ACF21DA5 /* Classics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88639F095975E331EED03B21 /* Classics.swift */; };
+		8DBAA62E57BCD56C6235C07F /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DC2897E8C4B7C8F9400017 /* Game.swift */; };
+		8F16FD94A8C188DAF79B44C3 /* ChessApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4858C31E4CDE889752BA2DD3 /* ChessApp.swift */; };
+		90A37269ECD26F4EFCBE2BA5 /* Position.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67723D058F22E943E47537AB /* Position.swift */; };
+		9123B5FE9B23F911205D1B94 /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A00689EA27B6EE7DBF139D /* BoardView.swift */; };
+		9163FCC154C9C691638CFE43 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5702F935A20BFE44D7152E8A /* GameCenter.swift */; };
+		918E58090F08F3109B92B833 /* ChessWidgets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E98D5D375B90BB284DFE168D /* ChessWidgets.swift */; };
+		91D298831D8E00EF3ED71675 /* Position.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67723D058F22E943E47537AB /* Position.swift */; };
+		93403DBFADB47165810E796C /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A00689EA27B6EE7DBF139D /* BoardView.swift */; };
+		9A7DE1F66A986198DD1115A1 /* SharedProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */; };
+		9B12FE096F66120554DFC2A2 /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DC2897E8C4B7C8F9400017 /* Game.swift */; };
+		9B9F54624D399133125DEA8C /* Info-iOS.plist in Resources */ = {isa = PBXBuildFile; fileRef = 719B0F46C4410AAD33E5DCA5 /* Info-iOS.plist */; };
+		9E2BF766A97A8A4E538495EA /* Board3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91079B8C1EA2483DB6A41CEE /* Board3D.swift */; };
+		9FBB3CB2155469E64EAC1705 /* Classics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88639F095975E331EED03B21 /* Classics.swift */; };
+		A10B1B700BDC37DB39645492 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5702F935A20BFE44D7152E8A /* GameCenter.swift */; };
+		A35B5FD80225279679C3B557 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4B34E9DB9E444B16668D49 /* Intents.swift */; };
+		A9F6DF2D1E1F65DC9177B800 /* GameCenter.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5702F935A20BFE44D7152E8A /* GameCenter.swift */; };
+		B014746B1D1FEF5F973BE44A /* Bridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = DB4575F0BAEFD650D544F1F1 /* Bridge.swift */; };
+		B1CB33DACECC8EC455C3D577 /* Classics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88639F095975E331EED03B21 /* Classics.swift */; };
+		B2D1FCB22FFB05884ECF02FA /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F6AE6ADD73C1303B0D6FC7DB /* Assets.xcassets */; };
+		B3A809EEB58BE01AEC78392C /* Bitboards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08511ED34C06E05E2360CE5 /* Bitboards.swift */; };
+		B46559D436775777DA395CB0 /* Puzzles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B92E8CE537D0E87996BA75A /* Puzzles.swift */; };
+		BB3C73BF6676FF98D84097E3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5B7660B33658B0DE388F691B /* Assets.xcassets */; };
+		BE804BFE94F35B7EB76BF848 /* Position.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67723D058F22E943E47537AB /* Position.swift */; };
+		BF4A4CF73AD14BD3F240FEBE /* Eval.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF3B034F64AF19C1C7A3751 /* Eval.swift */; };
+		BF4C30D6090467E479CA1C5E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */; };
+		BF7F95E1265704A674A83565 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = 749E8576AF659CA72544EF21 /* main.swift */; };
+		C6107624B48A8E0524BEDA98 /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DC2897E8C4B7C8F9400017 /* Game.swift */; };
+		CA90802F610CFA84B2549CD3 /* Classics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88639F095975E331EED03B21 /* Classics.swift */; };
+		CF9D9F7F16A4C951F3F47AF2 /* SharePlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AE55D9A4BDF5BF206DFE59A /* SharePlay.swift */; };
+		CFB4CD66E6BC0742DB6F695E /* UCI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9082A860F3160FE804012276 /* UCI.swift */; };
+		D1A7B2B4EA22176F306F121E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */; };
+		D26EB2EFEAE6FF253DDB416D /* Classics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88639F095975E331EED03B21 /* Classics.swift */; };
+		D3ACDA2C3338E3A93BF47897 /* WebServices.swift in Sources */ = {isa = PBXBuildFile; fileRef = A88B83968AC000482F4ABFBD /* WebServices.swift */; };
+		D3D8E72495BDD14B3E2ED92E /* Pieces.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 05BB6945D563DA4AC2612C18 /* Pieces.xcassets */; };
+		D531E5F75A7B07F0BF8193E9 /* TVScreens.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1FF22B8EFBC58CAC7F81872 /* TVScreens.swift */; };
+		D5EFC58694FA73760E1897E4 /* Bitboards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08511ED34C06E05E2360CE5 /* Bitboards.swift */; };
+		D696BD67F877F2DCCAD5F36E /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DC2897E8C4B7C8F9400017 /* Game.swift */; };
+		D6D3E180387D842B2D9BD96D /* Game.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69DC2897E8C4B7C8F9400017 /* Game.swift */; };
+		D7A9E32B3E8DEDBC92CD7BB4 /* Intents.swift in Sources */ = {isa = PBXBuildFile; fileRef = EE4B34E9DB9E444B16668D49 /* Intents.swift */; };
+		E006008674F7B3257B38E61E /* PlayController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15873BE3C1BFCE635FD53C0C /* PlayController.swift */; };
+		E07F812620911BF1993EEFD9 /* Bitboards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C08511ED34C06E05E2360CE5 /* Bitboards.swift */; };
+		E1E9D5BD0506128B47CA3F75 /* daily.json in Resources */ = {isa = PBXBuildFile; fileRef = 0D4546053E5318951BCD0A6E /* daily.json */; };
+		E2D7B9D83BCF77985E351811 /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8581A22B9782A2689AF5646 /* Types.swift */; };
+		E3EF939E0725F51E0C13AD10 /* WatchApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 76F31B8542ED17D9B90982CC /* WatchApp.swift */; };
+		E4FB9A074BA025C4BA3839CF /* Puzzles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B92E8CE537D0E87996BA75A /* Puzzles.swift */; };
+		E69D76A70CF1940977FF3E58 /* SharedProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */; };
+		E6E2F53574DB67625CAA071C /* Chess-watchOS.app in Embed Watch Content */ = {isa = PBXBuildFile; fileRef = 29899BFF666053471ABEE82B /* Chess-watchOS.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		EAB24A05E3A9D333E5297A57 /* Position.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67723D058F22E943E47537AB /* Position.swift */; };
+		EB37C2B19B6D9576BEE8B5E2 /* Eval.swift in Sources */ = {isa = PBXBuildFile; fileRef = FAF3B034F64AF19C1C7A3751 /* Eval.swift */; };
+		ED188859E0C04B2616B47F13 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDEDA901C02B74799641DEA /* Search.swift */; };
+		EE772C1CB0956E4FE37DEE53 /* Search.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEDEDA901C02B74799641DEA /* Search.swift */; };
+		F066C50C9452324D5ECBF668 /* Pieces.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 05BB6945D563DA4AC2612C18 /* Pieces.xcassets */; };
+		F3345A03467C6DBB530C2674 /* Types.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8581A22B9782A2689AF5646 /* Types.swift */; };
+		F539F62DD4BFBF6009C3507B /* daily.json in Resources */ = {isa = PBXBuildFile; fileRef = 0D4546053E5318951BCD0A6E /* daily.json */; };
+		F6E6A6E766E1FB22726C99B3 /* SharedProgress.swift in Sources */ = {isa = PBXBuildFile; fileRef = A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */; };
+		F936BD08549A224C80158094 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = B08834F2E632DD4B17A77781 /* Assets.xcassets */; };
+		FB7E8BB0E88FC722CD73765C /* UCI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9082A860F3160FE804012276 /* UCI.swift */; };
+		FC836F5AFDF6AD6AC304C7EE /* BoardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98A00689EA27B6EE7DBF139D /* BoardView.swift */; };
+		FF59389A353C3FDC30D3708E /* Classics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 88639F095975E331EED03B21 /* Classics.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		74B9F12E331D4A75746ED27D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5734E0550F6155E0057F4B45 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 08D68564CA29FE283388E204;
+			remoteInfo = "ChessWidgets-watchOS";
+		};
+		960B3419BDD2BD542DCB0EAC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5734E0550F6155E0057F4B45 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = DEB349397B2A69A94747A2D6;
+			remoteInfo = "Chess-watchOS";
+		};
+		E47399432592551E48A8B082 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 5734E0550F6155E0057F4B45 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 09F12B6728A51CD41523397A;
+			remoteInfo = "ChessWidgets-iOS";
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		5CE13877237FB96BFFFE739A /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			files = (
+				E6E2F53574DB67625CAA071C /* Chess-watchOS.app in Embed Watch Content */,
+			);
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		65200030713ACA012C0C9150 /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				1AC8E8228132DC55A05B8878 /* ChessWidgets-watchOS.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F19475CEEA76B6AC22C548CB /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				27B3596FFC9E1BE582B6ED68 /* ChessWidgets-iOS.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		0159518F6584282E7597B821 /* Chess-iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-iOS.entitlements"; sourceTree = "<group>"; };
+		051868AF8104BBA8FD48E449 /* Chess-mac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-mac.entitlements"; sourceTree = "<group>"; };
+		05BB6945D563DA4AC2612C18 /* Pieces.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Pieces.xcassets; sourceTree = "<group>"; };
+		06ED37A6B46B9ADE3F8DF15B /* Chess-visionOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-visionOS.entitlements"; sourceTree = "<group>"; };
+		08E7B9B72FEDCEE35099347E /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
+		0D4546053E5318951BCD0A6E /* daily.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = daily.json; sourceTree = "<group>"; };
+		15873BE3C1BFCE635FD53C0C /* PlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayController.swift; sourceTree = "<group>"; };
+		187CC651395F7D5C3DD5B517 /* ChessWidgets-watchOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ChessWidgets-watchOS.entitlements"; sourceTree = "<group>"; };
+		19051FD5DB7FB8E24C8D20C0 /* ChessWidgets-iOS.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "ChessWidgets-iOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		197632098CAE794AB7B9C65C /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		22B3E2890B8DA91502973BA3 /* Chess-macOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-macOS.entitlements"; sourceTree = "<group>"; };
+		29899BFF666053471ABEE82B /* Chess-watchOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Chess-watchOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		2AE55D9A4BDF5BF206DFE59A /* SharePlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharePlay.swift; sourceTree = "<group>"; };
+		2BB3DA02580E2C20BA094048 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		2CEA20F714D37E5EFFAB3E5A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		32DB2EB00860AF43E1723176 /* STORE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = STORE.md; sourceTree = "<group>"; };
+		3B938A06CA34DABAAE2E9298 /* Info-watchOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info-watchOS.plist"; sourceTree = "<group>"; };
+		3FB821A612CDBE7A7204932B /* quick.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = quick.json; sourceTree = "<group>"; };
+		4858C31E4CDE889752BA2DD3 /* ChessApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChessApp.swift; sourceTree = "<group>"; };
+		5702F935A20BFE44D7152E8A /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
+		570438295A4188D1DD8C57B2 /* Chess-tvOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Chess-tvOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		5B7660B33658B0DE388F691B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		5B92E8CE537D0E87996BA75A /* Puzzles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzles.swift; sourceTree = "<group>"; };
+		5F7D267C6AFBF4E1A57CBE93 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		67723D058F22E943E47537AB /* Position.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Position.swift; sourceTree = "<group>"; };
+		68EFF4A379BB39EB64EF143F /* Chess-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Chess-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		69DC2897E8C4B7C8F9400017 /* Game.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game.swift; sourceTree = "<group>"; };
+		719B0F46C4410AAD33E5DCA5 /* Info-iOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info-iOS.plist"; sourceTree = "<group>"; };
+		749E8576AF659CA72544EF21 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
+		76F31B8542ED17D9B90982CC /* WatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApp.swift; sourceTree = "<group>"; };
+		805D5ACF5EEF167D9ED535F0 /* LICENSING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSING.md; sourceTree = "<group>"; };
+		8447F39AE28E583060B9D2E8 /* ChessWidgets-watchOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "ChessWidgets-watchOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		8797573BEC193D3BC116E877 /* Chess-watchOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-watchOS.entitlements"; sourceTree = "<group>"; };
+		88639F095975E331EED03B21 /* Classics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Classics.swift; sourceTree = "<group>"; };
+		8911C7DA3AA093A02EBC281C /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		8BB436207AADFCA5716C5C3F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		9082A860F3160FE804012276 /* UCI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UCI.swift; sourceTree = "<group>"; };
+		91079B8C1EA2483DB6A41CEE /* Board3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Board3D.swift; sourceTree = "<group>"; };
+		9570D97E7DBEE89CC7898AE3 /* classics.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = classics.json; sourceTree = "<group>"; };
+		98A00689EA27B6EE7DBF139D /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
+		A76B6129BBD24C6594D2029F /* ChessWidgets-iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ChessWidgets-iOS.entitlements"; sourceTree = "<group>"; };
+		A88B83968AC000482F4ABFBD /* WebServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebServices.swift; sourceTree = "<group>"; };
+		A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedProgress.swift; sourceTree = "<group>"; };
+		ACCC9D45D27CD9257167EB47 /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
+		B08834F2E632DD4B17A77781 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B8581A22B9782A2689AF5646 /* Types.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Types.swift; sourceTree = "<group>"; };
+		B968131BED2337CF7C0D5F37 /* tv-puzzles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "tv-puzzles.json"; sourceTree = "<group>"; };
+		BC13F9EAF4084474631D66FD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		BD2C754C0D1B74AED9EE249C /* Chess-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Chess-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		C08511ED34C06E05E2360CE5 /* Bitboards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bitboards.swift; sourceTree = "<group>"; };
+		C9215888E911089E5B662653 /* Chess-tvOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-tvOS.entitlements"; sourceTree = "<group>"; };
+		C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		CA956BB26E336344AA4E349A /* Chess-visionOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Chess-visionOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
+		CC34DAD0587F58152E56C0AD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		D1FF22B8EFBC58CAC7F81872 /* TVScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVScreens.swift; sourceTree = "<group>"; };
+		DA5ABE5250BB5768E1EE709D /* gamecenter-achievements.csv */ = {isa = PBXFileReference; path = "gamecenter-achievements.csv"; sourceTree = "<group>"; };
+		DB4575F0BAEFD650D544F1F1 /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bridge.swift; sourceTree = "<group>"; };
+		DEDEDA901C02B74799641DEA /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
+		E98D5D375B90BB284DFE168D /* ChessWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChessWidgets.swift; sourceTree = "<group>"; };
+		EB790EEFEE205A5F5B66A58F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		EE4B34E9DB9E444B16668D49 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
+		F6AE6ADD73C1303B0D6FC7DB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FAF3B034F64AF19C1C7A3751 /* Eval.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Eval.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		21A96F09BAA3D1AE74782745 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				5702F935A20BFE44D7152E8A /* GameCenter.swift */,
+				EE4B34E9DB9E444B16668D49 /* Intents.swift */,
+				2AE55D9A4BDF5BF206DFE59A /* SharePlay.swift */,
+				A88B83968AC000482F4ABFBD /* WebServices.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		2457B7986B3AE8F6DB975AF0 /* Bridge */ = {
+			isa = PBXGroup;
+			children = (
+				DB4575F0BAEFD650D544F1F1 /* Bridge.swift */,
+			);
+			path = Bridge;
+			sourceTree = "<group>";
+		};
+		3065374A40D67AB6058A7658 /* Watch */ = {
+			isa = PBXGroup;
+			children = (
+				5F7D267C6AFBF4E1A57CBE93 /* Assets.xcassets */,
+				8797573BEC193D3BC116E877 /* Chess-watchOS.entitlements */,
+				EB790EEFEE205A5F5B66A58F /* Info.plist */,
+				76F31B8542ED17D9B90982CC /* WatchApp.swift */,
+			);
+			path = Watch;
+			sourceTree = "<group>";
+		};
+		39B53D53FE4C32B679119BCF /* Vision */ = {
+			isa = PBXGroup;
+			children = (
+				B08834F2E632DD4B17A77781 /* Assets.xcassets */,
+				91079B8C1EA2483DB6A41CEE /* Board3D.swift */,
+				06ED37A6B46B9ADE3F8DF15B /* Chess-visionOS.entitlements */,
+				CC34DAD0587F58152E56C0AD /* Info.plist */,
+			);
+			path = Vision;
+			sourceTree = "<group>";
+		};
+		4FCAEA6520D26314B8936445 /* native-ios */ = {
+			isa = PBXGroup;
+			children = (
+				08E7B9B72FEDCEE35099347E /* Shell.swift */,
+			);
+			path = "native-ios";
+			sourceTree = "<group>";
+		};
+		52F32CB0B6F569B853E58CF3 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				5B7660B33658B0DE388F691B /* Assets.xcassets */,
+				0159518F6584282E7597B821 /* Chess-iOS.entitlements */,
+				4858C31E4CDE889752BA2DD3 /* ChessApp.swift */,
+				2CEA20F714D37E5EFFAB3E5A /* Info.plist */,
+			);
+			path = iOS;
+			sourceTree = "<group>";
+		};
+		5B40E94051B82CA4DCB95D2B /* Chess */ = {
+			isa = PBXGroup;
+			children = (
+				8911C7DA3AA093A02EBC281C /* README.md */,
+				32DB2EB00860AF43E1723176 /* STORE.md */,
+				C8B498986156AE66EDEB8FCA /* native */,
+				4FCAEA6520D26314B8936445 /* native-ios */,
+				A81D8395D917B5232CA049D2 /* store */,
+			);
+			name = Chess;
+			path = ..;
+			sourceTree = "<group>";
+		};
+		719DE6F4EBA5FB53BA6C9821 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				68EFF4A379BB39EB64EF143F /* Chess-iOS.app */,
+				BD2C754C0D1B74AED9EE249C /* Chess-macOS.app */,
+				570438295A4188D1DD8C57B2 /* Chess-tvOS.app */,
+				CA956BB26E336344AA4E349A /* Chess-visionOS.app */,
+				29899BFF666053471ABEE82B /* Chess-watchOS.app */,
+				19051FD5DB7FB8E24C8D20C0 /* ChessWidgets-iOS.appex */,
+				8447F39AE28E583060B9D2E8 /* ChessWidgets-watchOS.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		770AF92003D84262CDED8F78 /* Widgets */ = {
+			isa = PBXGroup;
+			children = (
+				A76B6129BBD24C6594D2029F /* ChessWidgets-iOS.entitlements */,
+				187CC651395F7D5C3DD5B517 /* ChessWidgets-watchOS.entitlements */,
+				E98D5D375B90BB284DFE168D /* ChessWidgets.swift */,
+				719B0F46C4410AAD33E5DCA5 /* Info-iOS.plist */,
+				3B938A06CA34DABAAE2E9298 /* Info-watchOS.plist */,
+			);
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+		961966BAF74EF41A52D959C6 /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				2BB3DA02580E2C20BA094048 /* Assets.xcassets */,
+				22B3E2890B8DA91502973BA3 /* Chess-macOS.entitlements */,
+				BC13F9EAF4084474631D66FD /* Info.plist */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		A29E0D939A5C138DCBF6AB07 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				9570D97E7DBEE89CC7898AE3 /* classics.json */,
+				0D4546053E5318951BCD0A6E /* daily.json */,
+				3FB821A612CDBE7A7204932B /* quick.json */,
+				B968131BED2337CF7C0D5F37 /* tv-puzzles.json */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		A81D8395D917B5232CA049D2 /* store */ = {
+			isa = PBXGroup;
+			children = (
+				051868AF8104BBA8FD48E449 /* Chess-mac.entitlements */,
+				DA5ABE5250BB5768E1EE709D /* gamecenter-achievements.csv */,
+				805D5ACF5EEF167D9ED535F0 /* LICENSING.md */,
+				C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */,
+				8BB436207AADFCA5716C5C3F /* README.md */,
+			);
+			path = store;
+			sourceTree = "<group>";
+		};
+		BE1A6AF84C81447DDA599C59 /* ChessCore */ = {
+			isa = PBXGroup;
+			children = (
+				C08511ED34C06E05E2360CE5 /* Bitboards.swift */,
+				FAF3B034F64AF19C1C7A3751 /* Eval.swift */,
+				69DC2897E8C4B7C8F9400017 /* Game.swift */,
+				67723D058F22E943E47537AB /* Position.swift */,
+				DEDEDA901C02B74799641DEA /* Search.swift */,
+				B8581A22B9782A2689AF5646 /* Types.swift */,
+				9082A860F3160FE804012276 /* UCI.swift */,
+			);
+			path = ChessCore;
+			sourceTree = "<group>";
+		};
+		C7EE3765BE236B7F9B1E031C /* Kit */ = {
+			isa = PBXGroup;
+			children = (
+				98A00689EA27B6EE7DBF139D /* BoardView.swift */,
+				88639F095975E331EED03B21 /* Classics.swift */,
+				15873BE3C1BFCE635FD53C0C /* PlayController.swift */,
+				5B92E8CE537D0E87996BA75A /* Puzzles.swift */,
+				A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */,
+			);
+			path = Kit;
+			sourceTree = "<group>";
+		};
+		C8B498986156AE66EDEB8FCA /* native */ = {
+			isa = PBXGroup;
+			children = (
+				749E8576AF659CA72544EF21 /* main.swift */,
+			);
+			path = native;
+			sourceTree = "<group>";
+		};
+		C930DD621AF60BAE986A9B02 = {
+			isa = PBXGroup;
+			children = (
+				5B40E94051B82CA4DCB95D2B /* Chess */,
+				52F32CB0B6F569B853E58CF3 /* iOS */,
+				961966BAF74EF41A52D959C6 /* Mac */,
+				E0AEC12CA3999C4D8510BBDE /* Shared */,
+				DF283BB6A52575309E220D54 /* TV */,
+				39B53D53FE4C32B679119BCF /* Vision */,
+				3065374A40D67AB6058A7658 /* Watch */,
+				770AF92003D84262CDED8F78 /* Widgets */,
+				719DE6F4EBA5FB53BA6C9821 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		DF283BB6A52575309E220D54 /* TV */ = {
+			isa = PBXGroup;
+			children = (
+				F6AE6ADD73C1303B0D6FC7DB /* Assets.xcassets */,
+				C9215888E911089E5B662653 /* Chess-tvOS.entitlements */,
+				197632098CAE794AB7B9C65C /* Info.plist */,
+				ACCC9D45D27CD9257167EB47 /* TVApp.swift */,
+				D1FF22B8EFBC58CAC7F81872 /* TVScreens.swift */,
+			);
+			path = TV;
+			sourceTree = "<group>";
+		};
+		E0AEC12CA3999C4D8510BBDE /* Shared */ = {
+			isa = PBXGroup;
+			children = (
+				05BB6945D563DA4AC2612C18 /* Pieces.xcassets */,
+				2457B7986B3AE8F6DB975AF0 /* Bridge */,
+				BE1A6AF84C81447DDA599C59 /* ChessCore */,
+				C7EE3765BE236B7F9B1E031C /* Kit */,
+				A29E0D939A5C138DCBF6AB07 /* Resources */,
+				21A96F09BAA3D1AE74782745 /* Services */,
+			);
+			path = Shared;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		08D68564CA29FE283388E204 /* ChessWidgets-watchOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 75880B95A07307D00534E346 /* Build configuration list for PBXNativeTarget "ChessWidgets-watchOS" */;
+			buildPhases = (
+				1D0FD5FB08418085D196595E /* Sources */,
+				230F76DDE0B55E0A20989A5C /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "ChessWidgets-watchOS";
+			packageProductDependencies = (
+			);
+			productName = "ChessWidgets-watchOS";
+			productReference = 8447F39AE28E583060B9D2E8 /* ChessWidgets-watchOS.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		09F12B6728A51CD41523397A /* ChessWidgets-iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 55B48D7BD124C87A94016E06 /* Build configuration list for PBXNativeTarget "ChessWidgets-iOS" */;
+			buildPhases = (
+				7DC5EDF56A0AA6512517CA20 /* Sources */,
+				73964CC6DCC002CB7AA071B9 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "ChessWidgets-iOS";
+			packageProductDependencies = (
+			);
+			productName = "ChessWidgets-iOS";
+			productReference = 19051FD5DB7FB8E24C8D20C0 /* ChessWidgets-iOS.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		15E7E6073093DE26A51E6D9E /* Chess-macOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9536D954EE97C880FE42F0B6 /* Build configuration list for PBXNativeTarget "Chess-macOS" */;
+			buildPhases = (
+				2302067E3F26186E5C301C7F /* Sources */,
+				74AE448AC3495B74316D7BC2 /* Copy web app */,
+				FF5D1870F5B1C0F36BD1664B /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Chess-macOS";
+			packageProductDependencies = (
+			);
+			productName = "Chess-macOS";
+			productReference = BD2C754C0D1B74AED9EE249C /* Chess-macOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		4C8C83C733F49F2FF8E1E682 /* Chess-tvOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 61ECDF00B94D492903C4E891 /* Build configuration list for PBXNativeTarget "Chess-tvOS" */;
+			buildPhases = (
+				0E1E81155C46B5231DE7ACDC /* Sources */,
+				B80486D0FEFEB08BFCC3FA2D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Chess-tvOS";
+			packageProductDependencies = (
+			);
+			productName = "Chess-tvOS";
+			productReference = 570438295A4188D1DD8C57B2 /* Chess-tvOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		734A1B56B7EDF5DBF011477A /* Chess-iOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9B94DF788117C26B06B1D734 /* Build configuration list for PBXNativeTarget "Chess-iOS" */;
+			buildPhases = (
+				CAC1571EF533C61274908F66 /* Sources */,
+				C17804EA63F289BA585C6325 /* Copy web app */,
+				FC097D70B2AECCC05E7BD580 /* Resources */,
+				F19475CEEA76B6AC22C548CB /* Embed Foundation Extensions */,
+				5CE13877237FB96BFFFE739A /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				2B8CD5BE180B03D90D1A044A /* PBXTargetDependency */,
+				4C4BB732EC571DB18D322E59 /* PBXTargetDependency */,
+			);
+			name = "Chess-iOS";
+			packageProductDependencies = (
+			);
+			productName = "Chess-iOS";
+			productReference = 68EFF4A379BB39EB64EF143F /* Chess-iOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		DE5EC5EE2CB75C0619B4A933 /* Chess-visionOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AE6DDF3542BEE1859BC52618 /* Build configuration list for PBXNativeTarget "Chess-visionOS" */;
+			buildPhases = (
+				3121BC24C73DF1405BB9E8B9 /* Sources */,
+				59E62A7F14D55A12BD411365 /* Copy web app */,
+				A3E45FD5876A63EF0FFC1C40 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = "Chess-visionOS";
+			packageProductDependencies = (
+			);
+			productName = "Chess-visionOS";
+			productReference = CA956BB26E336344AA4E349A /* Chess-visionOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+		DEB349397B2A69A94747A2D6 /* Chess-watchOS */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0145A7F6FBEE577E986FFFE3 /* Build configuration list for PBXNativeTarget "Chess-watchOS" */;
+			buildPhases = (
+				5F725CCABE5B943CDA4C6EF8 /* Sources */,
+				387E7A3FEE4A060C373EA19B /* Resources */,
+				65200030713ACA012C0C9150 /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B28E0BA21E04D1299B05860B /* PBXTargetDependency */,
+			);
+			name = "Chess-watchOS";
+			packageProductDependencies = (
+			);
+			productName = "Chess-watchOS";
+			productReference = 29899BFF666053471ABEE82B /* Chess-watchOS.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		5734E0550F6155E0057F4B45 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					08D68564CA29FE283388E204 = {
+						DevelopmentTeam = 356BJ4JVMN;
+						ProvisioningStyle = Automatic;
+					};
+					09F12B6728A51CD41523397A = {
+						DevelopmentTeam = 356BJ4JVMN;
+						ProvisioningStyle = Automatic;
+					};
+					15E7E6073093DE26A51E6D9E = {
+						DevelopmentTeam = 356BJ4JVMN;
+						ProvisioningStyle = Automatic;
+					};
+					4C8C83C733F49F2FF8E1E682 = {
+						DevelopmentTeam = 356BJ4JVMN;
+						ProvisioningStyle = Automatic;
+					};
+					734A1B56B7EDF5DBF011477A = {
+						DevelopmentTeam = 356BJ4JVMN;
+						ProvisioningStyle = Automatic;
+					};
+					DE5EC5EE2CB75C0619B4A933 = {
+						DevelopmentTeam = 356BJ4JVMN;
+						ProvisioningStyle = Automatic;
+					};
+					DEB349397B2A69A94747A2D6 = {
+						DevelopmentTeam = 356BJ4JVMN;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 7CAD654EBB1A8A1F44A06022 /* Build configuration list for PBXProject "Chess" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = C930DD621AF60BAE986A9B02;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 719DE6F4EBA5FB53BA6C9821 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				734A1B56B7EDF5DBF011477A /* Chess-iOS */,
+				09F12B6728A51CD41523397A /* ChessWidgets-iOS */,
+				DE5EC5EE2CB75C0619B4A933 /* Chess-visionOS */,
+				15E7E6073093DE26A51E6D9E /* Chess-macOS */,
+				4C8C83C733F49F2FF8E1E682 /* Chess-tvOS */,
+				DEB349397B2A69A94747A2D6 /* Chess-watchOS */,
+				08D68564CA29FE283388E204 /* ChessWidgets-watchOS */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		230F76DDE0B55E0A20989A5C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9B9F54624D399133125DEA8C /* Info-iOS.plist in Resources */,
+				D3D8E72495BDD14B3E2ED92E /* Pieces.xcassets in Resources */,
+				384663F4333F42DEE2C9D9F3 /* PrivacyInfo.xcprivacy in Resources */,
+				75C2E48EE18B9646D48E4BDD /* daily.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		387E7A3FEE4A060C373EA19B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3DB62ACA287CB518E1B54D74 /* Assets.xcassets in Resources */,
+				34BB53E78C6FB0A34D1FA3A4 /* Pieces.xcassets in Resources */,
+				4690AE6B43982FB3C18B76ED /* PrivacyInfo.xcprivacy in Resources */,
+				E1E9D5BD0506128B47CA3F75 /* daily.json in Resources */,
+				467E1439CAB6AF0816463902 /* quick.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		73964CC6DCC002CB7AA071B9 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				751B9CF072398DC45B76FAB6 /* Info-watchOS.plist in Resources */,
+				F066C50C9452324D5ECBF668 /* Pieces.xcassets in Resources */,
+				450CC4ED8B2649B0F07F4B53 /* PrivacyInfo.xcprivacy in Resources */,
+				F539F62DD4BFBF6009C3507B /* daily.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		A3E45FD5876A63EF0FFC1C40 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F936BD08549A224C80158094 /* Assets.xcassets in Resources */,
+				33A139BFB4BED2048C1314DF /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B80486D0FEFEB08BFCC3FA2D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B2D1FCB22FFB05884ECF02FA /* Assets.xcassets in Resources */,
+				023A45A00A81E4BF3518690B /* Pieces.xcassets in Resources */,
+				27B70BA7F5AEAA497DD664ED /* PrivacyInfo.xcprivacy in Resources */,
+				197A6F177AAF6A8F74DCBDEF /* classics.json in Resources */,
+				85D94810E0CC248984122C06 /* daily.json in Resources */,
+				6F48FBD1C4DB9E081F9E5F1D /* tv-puzzles.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FC097D70B2AECCC05E7BD580 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BB3C73BF6676FF98D84097E3 /* Assets.xcassets in Resources */,
+				D1A7B2B4EA22176F306F121E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		FF5D1870F5B1C0F36BD1664B /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				62D2D3588A735FD942C432B5 /* Assets.xcassets in Resources */,
+				BF4C30D6090467E479CA1C5E /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		59E62A7F14D55A12BD411365 /* Copy web app */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy web app";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude audience.html --exclude .DS_Store --exclude '/data/lichess/*.json.gz')\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
+		};
+		74AE448AC3495B74316D7BC2 /* Copy web app */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy web app";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude audience.html --exclude .DS_Store --exclude '/data/lichess/*.json.gz')\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
+		};
+		C17804EA63F289BA585C6325 /* Copy web app */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Copy web app";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude audience.html --exclude .DS_Store --exclude '/data/lichess/*.json.gz')\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		0E1E81155C46B5231DE7ACDC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D5EFC58694FA73760E1897E4 /* Bitboards.swift in Sources */,
+				93403DBFADB47165810E796C /* BoardView.swift in Sources */,
+				CA90802F610CFA84B2549CD3 /* Classics.swift in Sources */,
+				2564BCE4034BDA7EEC0EB3CE /* Eval.swift in Sources */,
+				D696BD67F877F2DCCAD5F36E /* Game.swift in Sources */,
+				6761A0871E088208FE503CF2 /* GameCenter.swift in Sources */,
+				244FC0AA2103DDCF47D165E0 /* PlayController.swift in Sources */,
+				39AB9CA7B2C1B9461A332CBE /* Position.swift in Sources */,
+				2AB804B9F7BD60D828509466 /* Puzzles.swift in Sources */,
+				ED188859E0C04B2616B47F13 /* Search.swift in Sources */,
+				41050329D9B48E52D298BC80 /* SharedProgress.swift in Sources */,
+				3D2ECD27F1337BBE106016BA /* TVApp.swift in Sources */,
+				D531E5F75A7B07F0BF8193E9 /* TVScreens.swift in Sources */,
+				F3345A03467C6DBB530C2674 /* Types.swift in Sources */,
+				4E7AAB24879CAC16BA44D9C1 /* UCI.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1D0FD5FB08418085D196595E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B3A809EEB58BE01AEC78392C /* Bitboards.swift in Sources */,
+				2174BF444BB287634C0E7EAB /* BoardView.swift in Sources */,
+				918E58090F08F3109B92B833 /* ChessWidgets.swift in Sources */,
+				D26EB2EFEAE6FF253DDB416D /* Classics.swift in Sources */,
+				152F1A9BA26DDD825F54CD74 /* Eval.swift in Sources */,
+				45D60C45FAF0D42B440E23B0 /* Game.swift in Sources */,
+				8ADC8CD84E5AE6A5D921387A /* PlayController.swift in Sources */,
+				56D414930B695EA6560CB52C /* Position.swift in Sources */,
+				463F576C674E38FDE8DDBBAA /* Puzzles.swift in Sources */,
+				16E0D9BDBBF0A83ECDFCFD8D /* Search.swift in Sources */,
+				628C3960C4B3FD3243FBBA1D /* SharedProgress.swift in Sources */,
+				E2D7B9D83BCF77985E351811 /* Types.swift in Sources */,
+				1CCEFC28D1DC81084185350E /* UCI.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		2302067E3F26186E5C301C7F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E07F812620911BF1993EEFD9 /* Bitboards.swift in Sources */,
+				9123B5FE9B23F911205D1B94 /* BoardView.swift in Sources */,
+				7711EE1C741AC8A3F1D0E02B /* Bridge.swift in Sources */,
+				9FBB3CB2155469E64EAC1705 /* Classics.swift in Sources */,
+				75006F8DA9E87D92AEDF6915 /* Eval.swift in Sources */,
+				9B12FE096F66120554DFC2A2 /* Game.swift in Sources */,
+				A10B1B700BDC37DB39645492 /* GameCenter.swift in Sources */,
+				88D6000681F1F55A39280ABB /* Intents.swift in Sources */,
+				E006008674F7B3257B38E61E /* PlayController.swift in Sources */,
+				EAB24A05E3A9D333E5297A57 /* Position.swift in Sources */,
+				E4FB9A074BA025C4BA3839CF /* Puzzles.swift in Sources */,
+				1A4650AD0E25E564A0AF552B /* Search.swift in Sources */,
+				CF9D9F7F16A4C951F3F47AF2 /* SharePlay.swift in Sources */,
+				E69D76A70CF1940977FF3E58 /* SharedProgress.swift in Sources */,
+				4EF2D7258A8ACBD5591B0EEE /* Types.swift in Sources */,
+				7DA738B00B8C7CFE097637B0 /* UCI.swift in Sources */,
+				D3ACDA2C3338E3A93BF47897 /* WebServices.swift in Sources */,
+				BF7F95E1265704A674A83565 /* main.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		3121BC24C73DF1405BB9E8B9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7959607E30B52DF25F9A8A7D /* Bitboards.swift in Sources */,
+				9E2BF766A97A8A4E538495EA /* Board3D.swift in Sources */,
+				23E3E64BB2C20D714DBD762D /* BoardView.swift in Sources */,
+				5400A5859CA2D77E92CE6F13 /* Bridge.swift in Sources */,
+				8F16FD94A8C188DAF79B44C3 /* ChessApp.swift in Sources */,
+				85E6C2D7924FA746D8363F5A /* Classics.swift in Sources */,
+				1FC5D6A009D1DF6E30F5D08A /* Eval.swift in Sources */,
+				8DBAA62E57BCD56C6235C07F /* Game.swift in Sources */,
+				663A05DD62C245C8D0949C5F /* GameCenter.swift in Sources */,
+				D7A9E32B3E8DEDBC92CD7BB4 /* Intents.swift in Sources */,
+				1F27EDE349A1F9151A99E928 /* PlayController.swift in Sources */,
+				91D298831D8E00EF3ED71675 /* Position.swift in Sources */,
+				720BCB2DC1B4B66165D9BDDE /* Puzzles.swift in Sources */,
+				02D0B9363A4905643FA3275F /* Search.swift in Sources */,
+				88924224E788201234425B63 /* SharePlay.swift in Sources */,
+				9A7DE1F66A986198DD1115A1 /* SharedProgress.swift in Sources */,
+				51A3802402696CE1A1A2DB4F /* Shell.swift in Sources */,
+				7D6BDD7DB36FDF2CF9C4D721 /* Types.swift in Sources */,
+				CFB4CD66E6BC0742DB6F695E /* UCI.swift in Sources */,
+				449C253C7E6EF80B3D6D08D3 /* WebServices.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5F725CCABE5B943CDA4C6EF8 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				51B706FD334EE9CEC980A7FB /* Bitboards.swift in Sources */,
+				FC836F5AFDF6AD6AC304C7EE /* BoardView.swift in Sources */,
+				B1CB33DACECC8EC455C3D577 /* Classics.swift in Sources */,
+				EB37C2B19B6D9576BEE8B5E2 /* Eval.swift in Sources */,
+				C6107624B48A8E0524BEDA98 /* Game.swift in Sources */,
+				9163FCC154C9C691638CFE43 /* GameCenter.swift in Sources */,
+				5EE422D1BC0ABAA6A381DBC0 /* PlayController.swift in Sources */,
+				90A37269ECD26F4EFCBE2BA5 /* Position.swift in Sources */,
+				3E2315922C40E5E016E34ED3 /* Puzzles.swift in Sources */,
+				EE772C1CB0956E4FE37DEE53 /* Search.swift in Sources */,
+				1338B9360E84092F3DD56C39 /* SharedProgress.swift in Sources */,
+				6315EAE1AFE742822D67F9AE /* Types.swift in Sources */,
+				52DE088CC0CC76AEC5724B2A /* UCI.swift in Sources */,
+				E3EF939E0725F51E0C13AD10 /* WatchApp.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		7DC5EDF56A0AA6512517CA20 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				556BD7E4F3936FDE86AC0079 /* Bitboards.swift in Sources */,
+				3CB1BE7E96AC35CE00DED205 /* BoardView.swift in Sources */,
+				65C1DE3FB227EC3129108038 /* ChessWidgets.swift in Sources */,
+				FF59389A353C3FDC30D3708E /* Classics.swift in Sources */,
+				BF4A4CF73AD14BD3F240FEBE /* Eval.swift in Sources */,
+				D6D3E180387D842B2D9BD96D /* Game.swift in Sources */,
+				08E1D3749CD2221AB5919DE3 /* PlayController.swift in Sources */,
+				BE804BFE94F35B7EB76BF848 /* Position.swift in Sources */,
+				B46559D436775777DA395CB0 /* Puzzles.swift in Sources */,
+				7330D1FBAC2F1274581BF058 /* Search.swift in Sources */,
+				06145C313B99E73FC7A622AB /* SharedProgress.swift in Sources */,
+				6859A047AD96332FC39E26A6 /* Types.swift in Sources */,
+				802DCE0A1F435527B0518C1E /* UCI.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		CAC1571EF533C61274908F66 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				176D1FACC05728B1A6EF871D /* Bitboards.swift in Sources */,
+				6BD4CD2D95D50639488CC057 /* BoardView.swift in Sources */,
+				B014746B1D1FEF5F973BE44A /* Bridge.swift in Sources */,
+				07D6C0DAAE0392F6863A267C /* ChessApp.swift in Sources */,
+				8ADD4AB865F9A3D4ACF21DA5 /* Classics.swift in Sources */,
+				4BC908E5E1DB696F9E417296 /* Eval.swift in Sources */,
+				6E57FEF9CDB3097CE367764C /* Game.swift in Sources */,
+				A9F6DF2D1E1F65DC9177B800 /* GameCenter.swift in Sources */,
+				A35B5FD80225279679C3B557 /* Intents.swift in Sources */,
+				15477F477E22A2981AB64F4D /* PlayController.swift in Sources */,
+				5BBF916651507CA36D3F7B8F /* Position.swift in Sources */,
+				134B6A68C9383F68AB06B6F3 /* Puzzles.swift in Sources */,
+				6C0F8F6886C25B673A125049 /* Search.swift in Sources */,
+				44EB434FC4C9E7D0BDCF079E /* SharePlay.swift in Sources */,
+				F6E6A6E766E1FB22726C99B3 /* SharedProgress.swift in Sources */,
+				76496ED20F3AF92A8C712A93 /* Shell.swift in Sources */,
+				20A4B9837006679DB8ECF2D2 /* Types.swift in Sources */,
+				FB7E8BB0E88FC722CD73765C /* UCI.swift in Sources */,
+				142888A94205B58F5F260825 /* WebServices.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		2B8CD5BE180B03D90D1A044A /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 09F12B6728A51CD41523397A /* ChessWidgets-iOS */;
+			targetProxy = E47399432592551E48A8B082 /* PBXContainerItemProxy */;
+		};
+		4C4BB732EC571DB18D322E59 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = DEB349397B2A69A94747A2D6 /* Chess-watchOS */;
+			targetProxy = 960B3419BDD2BD542DCB0EAC /* PBXContainerItemProxy */;
+		};
+		B28E0BA21E04D1299B05860B /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 08D68564CA29FE283388E204 /* ChessWidgets-watchOS */;
+			targetProxy = 74B9F12E331D4A75746ED27D /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		0198C22A5A88CF4D0AB2C826 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Vision/Chess-visionOS.entitlements";
+				INFOPLIST_FILE = Vision/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess;
+				PRODUCT_NAME = Chess;
+				SDKROOT = xros;
+				TARGETED_DEVICE_FAMILY = 7;
+			};
+			name = Release;
+		};
+		1EFDDD6EEB87A339A36B4370 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 356BJ4JVMN;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 2.0.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) STORE APPSTORE";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				XROS_DEPLOYMENT_TARGET = 2.0;
+			};
+			name = Debug;
+		};
+		36FDB1337A7D231FD2921800 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Widgets/ChessWidgets-iOS.entitlements";
+				INFOPLIST_FILE = "Widgets/Info-iOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess.widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		4710040838D81C67F61E9D09 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Widgets/ChessWidgets-watchOS.entitlements";
+				INFOPLIST_FILE = "Widgets/Info-watchOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess.watchkitapp.widgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		7944C187DB08BA6D049C3285 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Mac/Chess-macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess;
+				PRODUCT_NAME = Chess;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		7D32E3A8A281636339E9FA7F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "iOS/Chess-iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = iOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess;
+				PRODUCT_NAME = Chess;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		7FA46131AACFD74822E4888E /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Watch/Chess-watchOS.entitlements";
+				INFOPLIST_FILE = Watch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess.watchkitapp;
+				PRODUCT_NAME = Chess;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Debug;
+		};
+		844347F11581ECD07C26F087 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_ENTITLEMENTS = "TV/Chess-tvOS.entitlements";
+				INFOPLIST_FILE = TV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess;
+				PRODUCT_NAME = Chess;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Debug;
+		};
+		88FD449923C6FC23BB5EAD26 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = "App Icon & Top Shelf Image";
+				ASSETCATALOG_COMPILER_LAUNCHIMAGE_NAME = LaunchImage;
+				CODE_SIGN_ENTITLEMENTS = "TV/Chess-tvOS.entitlements";
+				INFOPLIST_FILE = TV/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess;
+				PRODUCT_NAME = Chess;
+				SDKROOT = appletvos;
+				TARGETED_DEVICE_FAMILY = 3;
+			};
+			name = Release;
+		};
+		9A74CEBF1B2DAFE53D746A58 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Widgets/ChessWidgets-watchOS.entitlements";
+				INFOPLIST_FILE = "Widgets/Info-watchOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess.watchkitapp.widgets;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+		A7FB51F93802909D8A0B229B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Vision/Chess-visionOS.entitlements";
+				INFOPLIST_FILE = Vision/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess;
+				PRODUCT_NAME = Chess;
+				SDKROOT = xros;
+				TARGETED_DEVICE_FAMILY = 7;
+			};
+			name = Debug;
+		};
+		B2925EFB3774A592C1A3E009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "iOS/Chess-iOS.entitlements";
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				INFOPLIST_FILE = iOS/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess;
+				PRODUCT_NAME = Chess;
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		C33580A6282767D48936A7D7 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				CURRENT_PROJECT_VERSION = 1;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 356BJ4JVMN;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
+				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.board-games";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MARKETING_VERSION = 2.0.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) STORE APPSTORE";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TVOS_DEPLOYMENT_TARGET = 17.0;
+				WATCHOS_DEPLOYMENT_TARGET = 10.0;
+				XROS_DEPLOYMENT_TARGET = 2.0;
+			};
+			name = Release;
+		};
+		E5D05CD5FE4CE3AB571AA8AD /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Mac/Chess-macOS.entitlements";
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_HARDENED_RUNTIME = YES;
+				INFOPLIST_FILE = Mac/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess;
+				PRODUCT_NAME = Chess;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		EE8B91E15C74AA9254714ACD /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = "Widgets/ChessWidgets-iOS.entitlements";
+				INFOPLIST_FILE = "Widgets/Info-iOS.plist";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess.widgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		F1024BFE67EE445D0D4E9D6C /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = "Watch/Chess-watchOS.entitlements";
+				INFOPLIST_FILE = Watch/Info.plist;
+				PRODUCT_BUNDLE_IDENTIFIER = com.ahackersguide.chess.watchkitapp;
+				PRODUCT_NAME = Chess;
+				SDKROOT = watchos;
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 4;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0145A7F6FBEE577E986FFFE3 /* Build configuration list for PBXNativeTarget "Chess-watchOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7FA46131AACFD74822E4888E /* Debug */,
+				F1024BFE67EE445D0D4E9D6C /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		55B48D7BD124C87A94016E06 /* Build configuration list for PBXNativeTarget "ChessWidgets-iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				36FDB1337A7D231FD2921800 /* Debug */,
+				EE8B91E15C74AA9254714ACD /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		61ECDF00B94D492903C4E891 /* Build configuration list for PBXNativeTarget "Chess-tvOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				844347F11581ECD07C26F087 /* Debug */,
+				88FD449923C6FC23BB5EAD26 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		75880B95A07307D00534E346 /* Build configuration list for PBXNativeTarget "ChessWidgets-watchOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4710040838D81C67F61E9D09 /* Debug */,
+				9A74CEBF1B2DAFE53D746A58 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		7CAD654EBB1A8A1F44A06022 /* Build configuration list for PBXProject "Chess" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				1EFDDD6EEB87A339A36B4370 /* Debug */,
+				C33580A6282767D48936A7D7 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9536D954EE97C880FE42F0B6 /* Build configuration list for PBXNativeTarget "Chess-macOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E5D05CD5FE4CE3AB571AA8AD /* Debug */,
+				7944C187DB08BA6D049C3285 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9B94DF788117C26B06B1D734 /* Build configuration list for PBXNativeTarget "Chess-iOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7D32E3A8A281636339E9FA7F /* Debug */,
+				B2925EFB3774A592C1A3E009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AE6DDF3542BEE1859BC52618 /* Build configuration list for PBXNativeTarget "Chess-visionOS" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				A7FB51F93802909D8A0B229B /* Debug */,
+				0198C22A5A88CF4D0AB2C826 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 5734E0550F6155E0057F4B45 /* Project object */;
+}

@@ -1,13 +1,13 @@
 // One place for ALL your games: games played in this app, chess.com live/daily games (public API, cached per month),
 // chess.com BOT games (read from your own signed-in chess.com window) and PGNs you import.
-import { store, getJSON, httpGet, isNative, native, uid } from './util.js';
+import { store, getJSON, httpGet, isNative, isStore, native, uid } from './util.js';
 import { games as appGames } from './history.js';
 import { botById } from './bots.js';
 import { Chess } from './vendor/chess.js';
 
 const API = 'https://api.chess.com/pub';
 const CC_RES = { win: 'W', agreed: 'D', repetition: 'D', stalemate: 'D', insufficient: 'D', '50move': 'D', timevsinsufficient: 'D' };
-export const SOURCES = { app: '🏠 This app', cc: '🌐 Chess.com', ccbot: '🤖 Chess.com bot', imp: '📥 Imported' };
+export const SOURCES = isStore ? { app: '🏠 This app', cc: '🌐 Public games', imp: '📥 Imported' } : { app: '🏠 This app', cc: '🌐 Chess.com', ccbot: '🤖 Chess.com bot', imp: '📥 Imported' };
 export const TCS = { bullet: '🔫 Bullet', blitz: '⚡ Blitz', rapid: '⏱ Rapid', daily: '☀️ Daily', bot: '🤖 Bots', other: '♟ Other' };
 
 const lc = s => String(s || '').toLowerCase();
@@ -31,7 +31,8 @@ async function fetchMonth(url) {
 }
 /** Download every month of your chess.com archive (past months are cached forever). */
 export async function syncChessCom({ onProgress, months = Infinity } = {}) {
-  const user = ccUser(); if (!user) throw new Error('Link your chess.com username first');
+  const user = ccUser(); if (!user) throw new Error(isStore ? 'Enter a username first' : 'Link your chess.com username first');
+  if (isStore) return syncPublic(user, { onProgress, months });
   const arch = ((await getJSON(`${API}/player/${user}/games/archives`)).archives || []).slice(-months);
   const cache = store.get('ccMonths', {}); const now = new Date(); const cur = `${now.getUTCFullYear()}/${String(now.getUTCMonth() + 1).padStart(2, '0')}`;
   let i = 0, added = 0;
@@ -45,6 +46,23 @@ export async function syncChessCom({ onProgress, months = Infinity } = {}) {
   }
   store.set('ccMonths', cache); store.set('ccSyncedAt', Date.now());
   return { months: arch.length, added };
+}
+/** App Store edition: finished games by public username, fetched natively (it validates the name and only reads the
+ *  public archive endpoints). Resolves {archives:[url…], months:[{month:'YYYY/MM', games:[…]}]}. */
+export async function syncPublic(user, { onProgress, months = Infinity } = {}) {
+  const cache = store.get('ccMonths', {}); const mine = Object.values(cache).filter(m => m.user === lc(user)).length;
+  const n = Number.isFinite(months) ? months : mine ? 2 : 6;
+  onProgress?.(`Fetching the last ${n} month${n > 1 ? 's' : ''} of public games…`);
+  const r = await native('publicGames', { username: user, months: n });
+  let added = 0;
+  for (const m of r?.months || []) {
+    const url = `${API}/player/${lc(user)}/games/${m.month}`;
+    const list = (m.games || []).map(g => normCC(g, user)).filter(Boolean);
+    added += list.length - (cache[url]?.games.length || 0);
+    cache[url] = { t: Date.now(), user: lc(user), games: list };
+  }
+  store.set('ccMonths', cache); store.set('ccSyncedAt', Date.now());
+  return { months: (r?.archives || []).length, added: Math.max(0, added), fetched: (r?.months || []).length };
 }
 export const ccLiveGames = () => { const u = lc(ccUser()); return Object.values(store.get('ccMonths', {})).filter(m => m.user === u).flatMap(m => m.games); };
 
@@ -142,13 +160,13 @@ function normApp(g) {
   const bot = g.botId ? botById(g.botId) : null;
   const oppName = g.userColor === 'w' ? g.black : g.white;
   return { key: 'app:' + g.id, id: g.id, source: 'app', date: g.date, pgn: g.pgn, white: g.white, black: g.black, userColor: g.userColor, res: resultFor(g.result, g.userColor), how: g.reason || '',
-    tc: g.mode === 'local' ? 'other' : 'bot', opp: { name: oppName, rating: g.oppRating || bot?.rating || null, bot: g.mode !== 'local' }, myRating: g.myRating || null,
+    tc: g.mode === 'local' || g.mode === 'friend' ? 'other' : 'bot', opp: { name: oppName, rating: g.oppRating || bot?.rating || null, bot: g.mode !== 'local' && g.mode !== 'friend' }, myRating: g.myRating || null,
     accuracy: g.accuracy ? (g.userColor === 'b' ? g.accuracy.b : g.accuracy.w) : null, mode: g.mode };
 }
 
 /** Every game, newest first. */
 export function allGames() {
-  const list = [...appGames().map(normApp), ...ccLiveGames(), ...ccBotGames(), ...importedGames()];
+  const list = [...appGames().map(normApp), ...ccLiveGames(), ...(isStore ? [] : ccBotGames()), ...importedGames()];
   const seen = new Set(store.get('hiddenGames', [])); return list.filter(g => !seen.has(g.key) && seen.add(g.key)).sort((a, b) => b.date - a.date);
 }
 export function deleteGame(key) {

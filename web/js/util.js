@@ -9,7 +9,9 @@ export function el(tag, props = {}, ...kids) {
   const node = document.createElement(m[1] || 'div');
   (m[2].match(/[.#][\w-]+/g) || []).forEach(t => t[0] === '.' ? node.classList.add(t.slice(1)) : (node.id = t.slice(1)));
   if (props === null) props = {}; else if (typeof props !== 'object' || props instanceof Node || Array.isArray(props)) { kids.unshift(props); props = {}; }
+  let click = false;
   for (const [k, v] of Object.entries(props || {})) {
+    if (k === 'onclick' && v) click = true;
     if (v == null || v === false) continue;
     if (k.startsWith('on')) node.addEventListener(k.slice(2).toLowerCase(), v);
     else if (k === 'style' && typeof v === 'object') Object.assign(node.style, v);
@@ -18,7 +20,14 @@ export function el(tag, props = {}, ...kids) {
     else node.setAttribute(k, v === true ? '' : v);
   }
   for (const k of kids.flat(Infinity)) if (k != null && k !== false) node.append(k instanceof Node ? k : document.createTextNode(k));
+  if (click) a11yClickable(node);
   return node;
+}
+/** keyboard + VoiceOver access for clickable non-button elements (tiles, cards, rows): focusable, Enter/Space click */
+function a11yClickable(node) {
+  if (/^(BUTTON|A|INPUT|SELECT|TEXTAREA|LABEL|SUMMARY|OPTION|CANVAS)$/.test(node.tagName) || /wrap|sheet|cover|backdrop|modal|panel/.test(node.className) || node.hasAttribute('tabindex')) return;
+  node.tabIndex = 0; if (!node.getAttribute('role')) node.setAttribute('role', 'button');
+  node.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target === node) { e.preventDefault(); node.click(); } });
 }
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -36,6 +45,17 @@ const pending = new Map(); let nextId = 1;
 export const isNative = !!(window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.native);
 /** App Store edition: no self-updating, no other-store links, no add-on engines or page-reading sync */
 export const isStore = !!window.__store;
+/** optional native features the shell offers: {gamecenter, shareplay, icloud} */
+export const feature = name => !!(isNative && window.__features && window.__features[name]);
+/** local calendar date 'YYYY-MM-DD' */
+export const localDay = (d = new Date()) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+export const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+/** screen-reader announcement through a polite aria-live region */
+export function announce(text) {
+  let r = document.getElementById('sr-live');
+  if (!r) { r = document.createElement('div'); r.id = 'sr-live'; r.className = 'sr-only'; r.setAttribute('aria-live', 'polite'); r.setAttribute('role', 'status'); document.body.append(r); }
+  r.textContent = ''; setTimeout(() => { r.textContent = text; }, 60);
+}
 window.__nativeReply = (id, ok, data) => { const p = pending.get(id); if (!p) return; pending.delete(id); ok ? p.res(data) : p.rej(new Error(data)); };
 export function native(cmd, args = {}) {
   if (!isNative) return Promise.reject(new Error('native unavailable'));
@@ -65,6 +85,13 @@ export const store = {
     if (isNative) { clearTimeout(store._t[key]); store._t[key] = setTimeout(() => native('storeSave', { key, value: JSON.stringify(val) }).catch(() => {}), 300); }
   },
   update(key, def, fn) { const v = store.get(key, def); const r = fn(v); store.set(key, r === undefined ? v : r); return store.get(key); },
+  /** values that came from another device (iCloud): update memory + localStorage without saving back to native */
+  apply(values = {}) {
+    for (const [key, val] of Object.entries(values)) {
+      cache[key] = val; if (seed[key] !== undefined) seed[key] = val;
+      try { localStorage.setItem('chess.' + key, JSON.stringify(val)); } catch {}
+    }
+  },
   _t: {},
 };
 

@@ -1,4 +1,4 @@
-// ✨ chess.com-style game feel: confetti on wins, coach reactions, badge pops, check shake.
+// ✨ Game feel: confetti on wins, coach reactions, badge pops, check shake.
 import { store } from './util.js';
 const on = () => store.get('fx', true) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 export function confetti(n = 120) {
@@ -21,7 +21,7 @@ export function react(face, kind) {
   const host = face.parentElement; if (r[2] && host) { host.style.position ||= 'relative'; const o = document.createElement('span'); o.className = 'face-pop'; o.textContent = r[2]; host.append(o); setTimeout(() => o.remove(), 1600); if (/[🎉💖🤩🔥]/u.test(r[2])) for (let i = 0; i < 4; i++) { const sp = o.cloneNode(true); sp.className = 'face-pop small'; sp.style.setProperty('--dx', (i - 1.5) * 18 + 'px'); sp.style.animationDelay = i * 0.08 + 's'; host.append(sp); setTimeout(() => sp.remove(), 1700); } }
   setTimeout(() => face.classList.remove('r-' + r[0]), 1500);
 }
-/** chess.com-style board emote: a big emoji that bounces up over the board */
+/** board emote: a big emoji that bounces up over the board */
 export function boardEmote(boardEl, emoji, side = 'top') {
   if (!boardEl || !on()) return; const e = document.createElement('div'); e.className = 'board-emote ' + side; e.textContent = emoji; boardEl.style.position ||= 'relative'; boardEl.append(e); setTimeout(() => e.remove(), 2200);
 }

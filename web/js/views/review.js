@@ -1,7 +1,7 @@
-// Game Review: classify every move, accuracy, eval graph, key moments, best lines, retry mistakes, explore.
+// Game Recap: classify every move, accuracy, eval graph, key moments, best lines, retry mistakes, explore.
 import { el, $, toast, copyText, download, store } from '../util.js';
 import { GameView, GameModel, MoveList, navBar, bindKeys, figSan } from '../gameview.js';
-import { engine } from '../engine.js';
+import { engine, builtinName } from '../engine.js';
 import { settings } from '../settings.js';
 import { Chess } from '../vendor/chess.js';
 import { CLASS, CLASS_ORDER, classify, lineCp, winPct, moveAccuracy, gameAccuracy, accuracyToRating, explainMove, uciToSan, pvToSan, evalText, loadOpenings, openingFor, isBookMove, phaseOf } from '../analysis.js';
@@ -33,10 +33,10 @@ export default {
 
   pasteScreen() {
     const S = this.s; const ta = el('textarea.pgn-in', { placeholder: 'Paste a PGN here…', rows: 12 });
-    S.panel.replaceChildren(el('div.panel-head', el('h2', '🔍 Game Review')),
-      el('div.panel-scroll', el('p.muted', 'Paste any game (PGN), or pick one from your history or Chess.com games.'), ta,
+    S.panel.replaceChildren(el('div.panel-head', el('h2', '🔍 Game Recap')),
+      el('div.panel-scroll', el('p.muted', window.__store ? 'Paste any game (PGN), or pick one from My games or your imported games.' : 'Paste any game (PGN), or pick one from your history or Chess.com games.'), ta,
         el('div.row', el('button.btn.primary', { onclick: () => ta.value.trim() && this.load(ta.value.trim()) }, 'Review'),
-          el('button.btn', { onclick: () => go('history') }, 'My games'), el('button.btn', { onclick: () => go('chesscom') }, 'Chess.com games'))));
+          el('button.btn', { onclick: () => go('history') }, 'My games'), el('button.btn', { onclick: () => go('chesscom') }, window.__store ? '📥 Import games' : 'Chess.com games'))));
   },
 
   async load(pgn, userColor) {
@@ -58,8 +58,8 @@ export default {
   async analyze() {
     const S = this.s; const m = S.model; const N = m.moves.length; S.analyzing = true;
     const bar = el('div.progress-fill'); const label = el('div.muted.center', 'Analyzing…');
-    S.panel.replaceChildren(el('div.panel-head', el('h2', '🔍 Game Review')), el('div.panel-scroll', el('div.review-loading', el('div.big-icon', '🐟'), el('div.progress', bar), label,
-      el('p.muted.small.center', 'Stockfish 19 is checking every move. You can browse the game meanwhile.'))));
+    S.panel.replaceChildren(el('div.panel-head', el('h2', '🔍 Game Recap')), el('div.panel-scroll', el('div.review-loading', el('div.big-icon', '🐟'), el('div.progress', bar), label,
+      el('p.muted.small.center', `${builtinName()} is checking every move. You can browse the game meanwhile.`))));
     const depth = settings().reviewDepth;
     const fens = [m.startFen, ...m.moves.map(x => x.fen)];
     const pos = [];
@@ -121,11 +121,11 @@ export default {
     const op = openingFor(m.sans);
     if (!S.gameMistakes) { S.gameMistakes = []; an.moves.forEach((x, i) => { if (x.color === S.userColor && ['mistake', 'blunder', 'miss'].includes(x.cls) && x.best) { const f = i ? m.moves[i - 1].fen : m.startFen; S.gameMistakes.push({ id: 'g' + i, fen: f, best: x.best.pv.slice(0, 3), played: uciToSan(f, m.moves[i].uci), cls: x.cls, source: 'this game, move ' + Math.ceil((i + 1) / 2) }); } }); }
     const practice = () => S.gameMistakes.length
-      ? el('div.practice-card', el('div', el('b', `🧩 ${S.gameMistakes.length} puzzle${S.gameMistakes.length > 1 ? 's' : ''} from your mistakes`), el('div.muted.small', 'Stockfish turned the moments you went wrong into puzzles. Find the move you missed.')),
+      ? el('div.practice-card', el('div', el('b', `🧩 ${S.gameMistakes.length} puzzle${S.gameMistakes.length > 1 ? 's' : ''} from your mistakes`), el('div.muted.small', 'The engine turned the moments you went wrong into puzzles. Find the move you missed.')),
           el('button.btn.primary', { onclick: () => go('puzzles', { mode: 'mistakes', list: S.gameMistakes }) }, 'Practice'))
       : el('div.practice-card.good', el('b', '🎉 No mistakes by you in this game!'));
     S.panel.replaceChildren(
-      el('div.panel-head', el('h2', '🔍 Game Review'), el('div.muted.small', `${h.White || '?'} vs ${h.Black || '?'} · ${h.Result || ''}${op ? ' · ' + op.name : ''}`)),
+      el('div.panel-head', el('h2', '🔍 Game Recap'), el('div.muted.small', `${h.White || '?'} vs ${h.Black || '?'} · ${h.Result || ''}${op ? ' · ' + op.name : ''}`)),
       el('div.panel-scroll.grow',
         S.graph, S.explainEl,
         practice(),

@@ -1,6 +1,8 @@
 // 🏆 Achievements: badges unlocked from your progress (checked automatically after games, puzzles, lessons…)
 import { store, toast } from './util.js';
 import { games, rating, streakDays } from './history.js';
+import { perfectStreak } from './challenges.js';
+const sprintBest = () => Math.max(rating('rush') || 0, store.get('best', {}).rush || 0);
 
 const total = kind => Object.values(store.get('activity', {})).reduce((n, d) => n + (d[kind] || 0), 0);
 const wins = () => games().filter(g => g.userColor && g.result && g.result !== '1/2-1/2' && (g.result === '1-0') === (g.userColor === 'w')).length;
@@ -28,10 +30,10 @@ export const ACHIEVEMENTS = [
   ['prating1600', '🔭', 'Eagle Eye', 'Reach a 1600 puzzle rating', 'Puzzles', () => rating('puzzles') >= 1600],
   ['daily1', '☀️', 'Good Morning', 'Solve a daily puzzle', 'Puzzles'],
   ['daily7', '🌅', 'Daily Ritual', 'Solve the daily puzzle 7 days in a row', 'Puzzles'],
-  ['battle', '⚔️', 'Battle Ready', 'Win a Puzzle Battle', 'Puzzles'],
-  ['dragon', '🐉', 'Dragon Slayer', 'Beat the Dragon in Puzzle Battle', 'Puzzles'],
-  ['rush15', '🔥', 'Speed Demon', 'Score 15+ in Puzzle Rush', 'Puzzles', () => rating('rush') >= 15],
-  ['rush30', '⚡', 'Lightning', 'Score 30+ in Puzzle Rush', 'Puzzles', () => rating('rush') >= 30],
+  ['battle', '⚔️', 'Duelist', 'Win a Puzzle Duel', 'Puzzles'],
+  ['dragon', '🐉', 'Dragon Slayer', 'Beat the Dragon in a Puzzle Duel', 'Puzzles'],
+  ['rush15', '🔥', 'Speed Demon', 'Score 15+ in Puzzle Sprint', 'Puzzles', () => sprintBest() >= 15],
+  ['rush30', '⚡', 'Lightning', 'Score 30+ in Puzzle Sprint', 'Puzzles', () => sprintBest() >= 30],
   ['lessons5', '🎓', 'Student', 'Finish 5 lessons', 'Learn', () => total('lessons') >= 5],
   ['lessons25', '📚', 'Scholar', 'Finish 25 lessons', 'Learn', () => total('lessons') >= 25],
   ['openings10', '📖', 'Book Worm', 'Practise openings 10 times', 'Learn', () => total('openings') >= 10],
@@ -49,6 +51,9 @@ export const ACHIEVEMENTS = [
   ['brilliant', '💎', 'Brilliant!', 'Play a brilliant move', 'Special'],
   ['coach', '🎨', 'Coach Maker', 'Create your own coach', 'Special', () => store.get('customCoaches', []).length >= 1],
   ['legend', '🏛️', 'History Lesson', 'Play a Legends bot', 'Special', () => games().some(g => String(g.botId || '').startsWith('legend-'))],
+  ['challenge1', '🎯', 'Challenger', 'Complete a daily challenge', 'Challenges', () => Object.values(store.get('challengeDone', {})).some(l => l.length)],
+  ['perfect1', '🌟', 'Perfect Day', 'Finish all three daily challenges in one day', 'Challenges', () => store.get('perfectDays', []).length >= 1],
+  ['perfect7', '🌈', 'Perfect Week', 'Have 7 perfect days in a row', 'Challenges', () => perfectStreak() >= 7],
   ['night', '🌙', 'Night Owl', 'Play a game after midnight', 'Special', () => games().some(g => { const h = new Date(g.date).getHours(); return h >= 0 && h < 4; })],
 ];
 
@@ -59,6 +64,7 @@ export function unlock(id) {
   toast(`${a[1]} Achievement unlocked: ${a[2]}`, 'good');
   import('./fx.js').then(fx => { fx.confetti(60); }).catch(() => {});
   import('./sound.js').then(s => s.play('win')).catch(() => {});
+  import('./progress.js').then(m => m.progressChanged()).catch(() => {});
   return true;
 }
 let t;
