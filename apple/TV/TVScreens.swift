@@ -61,7 +61,7 @@ struct TVGameScreen: View {
                     HStack(spacing: 20) {
                         Text(coach?.emoji ?? "⚙️").font(.system(size: 64))
                         VStack(alignment: .leading) {
-                            Text(c.title).font(.headline)
+                            Text(coach.map { "\($0.name) · \($0.elo)" } ?? "Chess Core · \(c.elo)").font(.headline)
                             Text(c.thinking ? "Thinking…" : c.message).font(.body).foregroundStyle(.secondary).lineLimit(3)
                         }
                     }
