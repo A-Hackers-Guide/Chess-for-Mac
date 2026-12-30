@@ -7,10 +7,10 @@ ONLY=(${@:-tv watch iphone ipad vision mac})
 has() { (( ${ONLY[(Ie)$1]} )) }
 TV=F645C49F-BC0D-4705-8AED-62F5A2909594 WATCH=08835DF7-C87E-43FC-9ECB-F137BF594181 IPHONE=7E27C445-06DB-46B5-8758-473B4DA95171 IPAD=EBE7375F-1DCF-473E-BDB3-B4C8137BADF8
 VISION=$(xcrun simctl list devices | grep "Chess Vision Pro" | grep -oE '[0-9A-F-]{36}' | head -1)
-has tv && apple/shoot.sh $TV $P/Debug-appletvsimulator/Chess.app com.ahackersguide.chess tv home game daily replay progress
+has tv && WAIT=20 apple/shoot.sh $TV $P/Debug-appletvsimulator/Chess.app com.ahackersguide.chess tv home game daily replay progress
 has watch && WAIT=10 apple/shoot.sh $WATCH $P/Debug-watchsimulator/Chess.app com.ahackersguide.chess.watchkitapp watch home daily stats
-has iphone && WAIT=25 apple/shoot.sh $IPHONE $P/Debug-iphonesimulator/Chess.app com.ahackersguide.chess iphone home chess://daily
-has ipad && WAIT=25 apple/shoot.sh $IPAD $P/Debug-iphonesimulator/Chess.app com.ahackersguide.chess ipad home
+has iphone && WAIT=45 apple/shoot.sh $IPHONE $P/Debug-iphonesimulator/Chess.app com.ahackersguide.chess iphone home chess://daily
+has ipad && WAIT=45 apple/shoot.sh $IPAD $P/Debug-iphonesimulator/Chess.app com.ahackersguide.chess ipad home
 if has vision; then
   [ -n "$VISION" ] || VISION=$(xcrun simctl create "Chess Vision Pro" com.apple.CoreSimulator.SimDeviceType.Apple-Vision-Pro com.apple.CoreSimulator.SimRuntime.xrOS-27-0)
   WAIT=40 apple/shoot.sh $VISION $P/Debug-xrsimulator/Chess.app com.ahackersguide.chess vision home board3d
