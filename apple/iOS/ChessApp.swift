@@ -9,19 +9,21 @@ struct ChessApp: App {
     @UIApplicationDelegateAdaptor(ChessAppDelegate.self) var delegate
     init() { AppServices.registerAll() }
     var body: some Scene {
-        WindowGroup(id: "main") {
-            WebScreen()
-                .ignoresSafeArea()
-                .onOpenURL { DeepLink.open($0) }
-                #if os(visionOS)
-                .ornament(attachmentAnchor: .scene(.bottom)) { VisionOrnament() }
-                #endif
-        }
+        mainWindow
         #if os(visionOS)
-        .defaultSize(width: 1280, height: 860)
         WindowGroup(id: "board3d") { Board3DView() }
             .windowStyle(.volumetric)
             .defaultSize(width: 0.9, height: 0.45, depth: 0.9, in: .meters)
+        #endif
+    }
+    var mainWindow: some Scene {
+        #if os(visionOS)
+        WindowGroup(id: "main") {
+            VisionMain()
+        }
+        .defaultSize(width: 1280, height: 860)
+        #else
+        WindowGroup(id: "main") { WebScreen().ignoresSafeArea().onOpenURL { DeepLink.open($0) } }
         #endif
     }
 }
@@ -32,6 +34,14 @@ struct WebScreen: UIViewControllerRepresentable {
 }
 
 #if os(visionOS)
+struct VisionMain: View {
+    @Environment(\.openWindow) private var openWindow
+    var body: some View {
+        WebScreen().onOpenURL { DeepLink.open($0) }
+            .ornament(attachmentAnchor: .scene(.bottom)) { VisionOrnament() }
+            .onAppear { if Demo.screen == "board3d" { openWindow(id: "board3d") } }
+    }
+}
 struct VisionOrnament: View {
     @Environment(\.openWindow) private var openWindow
     var body: some View {

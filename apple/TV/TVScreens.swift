@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Play
 struct TVPlayHome: View {
-    @State private var path: [Coach] = []
+    @State private var path: [Coach] = Demo.screen == "game" ? [Coach.all[4]] : []
     @State private var side: Side? = nil
     let engineBot = Coach(id: "core", name: "Chess Core", emoji: "⚙️", elo: 1500, level: "Engine", style: "The built-in engine. Pick its strength below.", color: .gray,
                           hello: ["Ready."], good: [], oops: [], win: ["Checkmate."], lose: ["Well played."])
@@ -104,10 +104,10 @@ struct TVGameScreen: View {
 
 // MARK: - Puzzles
 struct TVPuzzleHome: View {
-    @State private var mode: PuzzleMode?
     enum PuzzleMode: Hashable { case daily, rated }
+    @State private var path: [PuzzleMode] = Demo.screen == "daily" ? [.daily] : Demo.screen == "puzzle" ? [.rated] : []
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             VStack(alignment: .leading, spacing: 50) {
                 Text("Puzzles").font(.largeTitle).bold()
                 HStack(spacing: 50) {
@@ -201,6 +201,7 @@ struct ReplayItem: Identifiable, Hashable {
     let id: String, title: String, subtitle: String, about: String, pgn: String
 }
 struct TVReplayHome: View {
+    @State private var path: [ReplayItem] = []
     var items: [ReplayItem] {
         var out: [ReplayItem] = []
         if let g = SharedProgress.snapshot()?.lastGame, let pgn = g.pgn, !pgn.isEmpty {
@@ -213,7 +214,7 @@ struct TVReplayHome: View {
         return out
     }
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ScrollView {
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 40), count: 3), spacing: 40) {
                     ForEach(items) { it in
@@ -229,6 +230,7 @@ struct TVReplayHome: View {
             }
             .navigationTitle("Replays")
             .navigationDestination(for: ReplayItem.self) { TVReplayScreen(item: $0) }
+            .onAppear { if Demo.screen == "replay", path.isEmpty, let it = items.first(where: { $0.id == "immortal" }) ?? items.first { path = [it] } }
         }
     }
 }
@@ -262,7 +264,7 @@ struct TVReplayScreen: View {
             }.frame(width: 720)
         }
         .padding(60)
-        .onAppear { if let g = Game.parsePGN(item.pgn)?.game { game = g } }
+        .onAppear { if let g = Game.parsePGN(item.pgn)?.game { game = g; if Demo.screen == "replay" { ply = min(17, g.moves.count) } } }
         .onDisappear { timer?.invalidate() }
         .onPlayPauseCommand { toggle() }
     }

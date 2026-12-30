@@ -12,8 +12,9 @@ struct ChessWatchApp: App {
 
 struct WatchHome: View {
     @State private var refresh = 0
+    @State private var path: [String] = Demo.screen.map { [$0] } ?? []
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             List {
                 NavigationLink { WatchPuzzleView(daily: true) } label: {
                     HStack {
@@ -38,6 +39,9 @@ struct WatchHome: View {
                 }
             }
             .navigationTitle("Chess")
+            .navigationDestination(for: String.self) { s in
+                switch s { case "stats": WatchStats(); case "quick": WatchPuzzleView(daily: false); default: WatchPuzzleView(daily: true) }
+            }
             .id(refresh)
             .onAppear { refresh += 1 }
             .onReceive(NotificationCenter.default.publisher(for: NSUbiquitousKeyValueStore.didChangeExternallyNotification)) { _ in refresh += 1 }

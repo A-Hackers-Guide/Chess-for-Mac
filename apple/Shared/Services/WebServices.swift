@@ -41,7 +41,7 @@ final class ProgressBridge: BridgeService {
             lastSentDates = Set(snap.dailySolvedDates ?? [])
             GameCenter.shared.apply(snap)
             #if canImport(WidgetKit)
-            WidgetCenter.shared.reloadAllTimelines()
+            if #available(iOS 14, macOS 11, visionOS 26, *) { WidgetCenter.shared.reloadAllTimelines() }
             #endif
             pushDates()
         }
@@ -125,7 +125,7 @@ final class GameCenterBridge: BridgeService {
             GameCenter.shared.show(w == "leaderboards" ? .leaderboards : w == "achievements" ? .achievements : .dashboard)
             host?.reply(id, true, true); return true
         case "gcStatus":
-            host?.reply(id, true, ["available": true, "authenticated": GameCenter.shared.authenticated, "name": GameCenter.shared.playerName ?? NSNull()]); return true
+            host?.reply(id, true, ["available": true, "authenticated": GameCenter.shared.authenticated, "name": GameCenter.shared.playerName.map { $0 as Any } ?? NSNull()]); return true
         default: return false
         }
     }

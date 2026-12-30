@@ -12,7 +12,7 @@ struct ChessTVApp: App {
 }
 
 struct TVRoot: View {
-    @State private var tab = 0
+    @State private var tab: Int = { switch Demo.screen { case "puzzle", "daily": return 1; case "replay": return 2; case "progress": return 3; default: return 0 } }()
     var body: some View {
         TabView(selection: $tab) {
             TVPlayHome().tabItem { Label("Play", systemImage: "checkerboard.rectangle") }.tag(0)

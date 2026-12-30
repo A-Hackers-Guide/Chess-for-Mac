@@ -34,6 +34,7 @@ chess.ach.vision10,Board Sight,Find 10 squares in Vision,22
 chess.ach.vision20,Hawk Eye,Find 20 squares in Vision,22
 chess.ach.guess1,Time Traveller,Finish a Guess the Move game,22
 chess.ach.guess70,Think Like a Master,Score 70%+ in Guess the Move,22
+chess.ach.blind,Mind's Eye,Win a blindfold game,22
 chess.ach.knight,Knight Rider,Finish 10 Knight Moves routes,22
 chess.ach.mates,Mate Master,Master every checkmate pattern,22
 chess.ach.brilliant,Brilliant!,Play a brilliant move,22

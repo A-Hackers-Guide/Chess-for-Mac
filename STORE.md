@@ -62,13 +62,13 @@ Full research with sources: [store/LICENSING.md](store/LICENSING.md). It is not 
 
   > A friendly chess trainer that works offline, with no ads and no account.
   >
-  > PLAY: bots from 250 to 3000, 60+ original coach characters who react, chat and teach as you play, "Match me" rating, ladder mode, odds and blindfold games, Pass & play, and SharePlay games with a friend on FaceTime.
+  > PLAY: bots from 250 to 2200 plus a full-strength engine, 60+ original coach characters who react, chat and teach as you play, "Match me" rating, ladder mode, odds and blindfold games, Pass & play, and SharePlay games with a friend on FaceTime.
   >
   > LEARN: Game Recap explains every move of your game, a 7-day training plan built from your weak spots, 220+ lessons, an opening explorer with your own results, endgame drills and checkmate patterns.
   >
   > PUZZLES: thousands of rated puzzles, a daily puzzle that matches on all your devices, Puzzle Sprint against the clock, Puzzle Duel against bots, and puzzles from your own mistakes.
   >
-  > EVERY DAY: three daily challenges, streaks, 45+ achievements and Game Center leaderboards.
+  > EVERY DAY: three daily challenges, streaks, 45 achievements and Game Center leaderboards.
   >
   > EVERYWHERE: progress syncs through your iCloud. iPhone and iPad widgets. Apple Watch daily puzzle and complications. A big-screen board on Apple TV played with the Siri Remote. A 3D board you play with your eyes and hands on Apple Vision Pro. Siri: "Solve the daily puzzle in Chess".
   >

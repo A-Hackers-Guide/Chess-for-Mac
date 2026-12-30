@@ -4,7 +4,7 @@
 # On the shared Mac run it through the lock: ~/Library/Caches/AppLaunch/turn.sh apple/build-sims.sh
 FAILED=()
 cd "$(dirname "$0")"
-[ -d Chess.xcodeproj ] && [ Chess.xcodeproj -nt project.yml ] || /opt/homebrew/bin/xcodegen -q
+/opt/homebrew/bin/xcodegen -q   # always, to pick up new source files
 DD=../build/dd
 typeset -A DEST
 DEST=(iOS 'generic/platform=iOS Simulator' visionOS 'generic/platform=visionOS Simulator' macOS 'platform=macOS' tvOS 'generic/platform=tvOS Simulator' watchOS 'generic/platform=watchOS Simulator')

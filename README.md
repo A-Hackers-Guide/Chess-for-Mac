@@ -5,12 +5,17 @@ A free, ad-free, offline chess trainer for **iPhone, iPad, Mac, Apple TV, Apple 
 ## Features
 - **Play**: 73 bot levels (50–3600 + Max) with "Match me", ladder mode, 23 **Legends** style bots (Rodent IV personalities), and **player style bots**. A style bot learns any chess.com player's openings and strength from their public games.
 - **Coaches**: 64 animated cartoon coaches (adjustable voice spread, optional cartoon voices, or a manual mode that plays your own imported clips through fun filters), each with their own face, voice and teaching style. They react to your moves with about 20 animations, and you can trade emotes with them. You can also **create your own coach** from a photo (the photo only suggests colours and is never saved).
-- **Review & analysis**: move classification, Explain, "Second opinion" from several engines, and an engine arena and tournaments.
+- **Game Recap & analysis**: move classification, Explain, "Second opinion" from several engines, and an engine arena and tournaments.
 - **Training**: about 294,000 Lichess puzzles, 220+ lessons, openings, endgames, and a study plan from your own games.
-- **Trainers**: ☀️ Daily puzzle with its own streak, 👁 Vision (find or name squares), ♚ Checkmate Patterns (9 classic mates to learn and drill), ♞ Knight Moves routes, 🔮 Guess the Move through 12 classic games, 🙈 blindfold and ⚖️ odds games against bots, and ⚔️ Puzzle Battle races.
+- **Trainers**: ☀️ Daily puzzle with its own streak, 👁 Vision (find or name squares), ♚ Checkmate Patterns (9 classic mates to learn and drill), ♞ Knight Moves routes, 🔮 Guess the Move through 12 classic games, 🙈 blindfold and ⚖️ odds games against bots, and ⚔️ Puzzle Duel races.
 - **Liquid Glass** looks (dark and light) with a floating glass tab bar, plus 🔔 reminders for the daily puzzle and your streak (skipped on days you've already played), an app-icon badge, richer haptics (iPhone Taptic Engine, Mac Force Touch trackpad) and iPhone Home Screen quick actions.
 - **🤖 Share with AI** (My games): tick what to include (coach prompt, stats, skills and study plan, openings, game list, PGNs, final FENs, your mistakes, last 10/25/50 games, hide your name), then send it as plain text through the share menu: an AI chat app, Messages, Notes, Mail, or Copy / Save .txt.
-- **Achievements**: 42 badges for games, ratings, puzzles, streaks and trainers.
+- **Achievements**: 45 badges for games, ratings, puzzles, streaks, trainers and daily challenges, plus Game Center achievements and leaderboards in the App Store edition.
+- **🎯 Daily challenges**: three small goals a day, chosen for your level, with progress rings, a perfect-day streak and badges.
+- **🗓 Training plan**: a 7-day plan built from your weak spots, with 2–4 tasks a day that open the right screen.
+- **📖 Opening explorer**: search by name, ECO code or moves, a folding move tree, and your own win/draw/loss results for each move.
+- **👥 Play a friend**: Pass & play on one device, or SharePlay over FaceTime (App Store edition). No engine help in friend games.
+- **♿ Accessibility**: VoiceOver reads the board and announces moves, typed moves ("Nf3", "O-O"), keyboard play, a high-contrast board, visible focus rings and reduced motion.
 - **AI players (optional)**: Claude, OpenAI, Gemini, OpenRouter or local Ollama. They play text-only to keep usage tiny, with a usage cap, commentary, and an illegal-moves mode. Keys are stored in the macOS Keychain.
 - **Looks**: 179 boards, 23 piece sets, 14 app themes, accent colours, fonts, and a board choice per game.
 - **chess.com / ChessKid**: view and import your finished games and analyse them afterwards.
