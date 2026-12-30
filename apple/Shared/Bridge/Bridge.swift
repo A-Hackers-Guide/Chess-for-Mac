@@ -129,11 +129,18 @@ final class PublicGamesService: BridgeService {
         var req = URLRequest(url: url, timeoutInterval: 20)
         req.setValue("ChessTrainerApp/2.0 (public game import)", forHTTPHeaderField: "User-Agent")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (d, r) = try await URLSession.shared.data(for: req)
+        let d: Data, r: URLResponse
+        do { (d, r) = try await URLSession.shared.data(for: req) }
+        catch let e as URLError where [.notConnectedToInternet, .networkConnectionLost, .dataNotAllowed, .internationalRoamingOff].contains(e.code) {
+            throw Failure(errorDescription: "You're offline. Connect to the internet to import games; everything else works offline.")
+        } catch let e as URLError where e.code == .timedOut || e.code == .cannotFindHost || e.code == .cannotConnectToHost {
+            throw Failure(errorDescription: "The public games service didn't answer. Try again in a moment.")
+        }
         let code = (r as? HTTPURLResponse)?.statusCode ?? 0
         if code == 404 { throw Failure(errorDescription: "No player with that username") }
         if code == 429 { throw Failure(errorDescription: "Too many requests. Try again in a minute.") }
-        guard code == 200, let o = try JSONSerialization.jsonObject(with: d) as? [String: Any] else { throw Failure(errorDescription: "HTTP \(code)") }
+        if code >= 500 { throw Failure(errorDescription: "The public games service is having trouble (error \(code)). Try again later.") }
+        guard code == 200, let o = (try? JSONSerialization.jsonObject(with: d)) as? [String: Any] else { throw Failure(errorDescription: "Unexpected answer from the games service (error \(code)).") }
         return o
     }
 }

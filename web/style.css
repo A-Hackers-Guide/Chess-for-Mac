@@ -721,3 +721,13 @@ html.hc-board .piece { filter: drop-shadow(0 0 1.5px #000) drop-shadow(0 0 1px #
 html.ui-liquid :where(.chal-card, .plan-card, .gc-card) { border-color: transparent; }
 .plan-focus { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 7px; margin-right: 6px; border-radius: 99px; background: color-mix(in srgb, var(--green) 22%, transparent); color: var(--text); }
 .gc-text { min-width: 200px; } @media (max-width: 760px) { .gc-card .btn { flex: 1; } }
+
+/* Accessibility text sizes (Huge, Largest, or iOS text size ≥ 1.5×): fewer columns, icon-only tab bar (labels stay for VoiceOver) */
+html.ui-big .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.ui-big .tiles, html.ui-big .rcards, html.ui-big .cat-grid, html.ui-big .home-cols, html.ui-big .card.two { grid-template-columns: minmax(0, 1fr); }
+html.ui-big .view.page > * { min-width: 0; overflow-wrap: anywhere; }
+html.ui-big .seg { flex-wrap: wrap; height: auto; } html.ui-big .seg button { flex: 1 1 auto; }
+html.ui-big .row, html.ui-big .tabs { flex-wrap: wrap; } html.ui-big .btn { white-space: normal; max-width: 100%; }
+html.ui-big .bot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.ui-big .chal-list { grid-template-columns: minmax(0, 1fr); } html.ui-big .chal { flex-direction: row; text-align: left; }
+html.ui-big .tab-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

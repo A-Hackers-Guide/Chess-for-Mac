@@ -60,7 +60,7 @@ export class GameModel {
     return c.pgn();
   }
   static fromPgn(pgn) {
-    const c = new Chess(); c.loadPgn(pgn);
+    const c = new Chess(); c.loadPgn(String(pgn).replace(/\uFEFF/g, '').replace(/\r\n?/g, '\n'));
     const h = c.getHeaders(); const g = new GameModel(h.FEN || undefined); g.headers = h;
     for (const m of c.history()) g.play(m);
     return g;

@@ -108,7 +108,8 @@ public struct Game: Sendable {
     public static func parsePGN(_ text: String) -> (headers: [String: String], game: Game)? {
         var headers: [String: String] = [:]
         var tokens: [String] = []
-        let chars = Array(text)
+        // "\r\n" is one Character in Swift, so normalise Windows/old-Mac line endings first.
+        let chars = Array(text.replacingOccurrences(of: "\r\n", with: "\n").replacingOccurrences(of: "\r", with: "\n"))
         let n = chars.count
         var i = 0
         var inMoves = false

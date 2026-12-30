@@ -133,7 +133,7 @@ export async function syncBotGames({ onProgress, navigate = true } = {}) {
 // ---------- PGN import ----------
 export function resultFor(result, color) { if (!color || !result || result === '*') return '–'; if (result === '1/2-1/2') return 'D'; return (result === '1-0') === (color === 'w') ? 'W' : 'L'; }
 export function importPgnText(text) {
-  const chunks = String(text).replace(/\r/g, '').split(/\n\s*\n(?=\s*\[Event )/).map(s => s.trim()).filter(Boolean);
+  const chunks = String(text).replace(/\uFEFF/g, '').replace(/\r/g, '').split(/\n\s*\n(?=\s*\[Event )/).map(s => s.trim()).filter(Boolean);
   const names = myNames(); const out = []; let bad = 0;
   for (const p of chunks) {
     const c = new Chess(); try { c.loadPgn(p); } catch { bad++; continue; }
