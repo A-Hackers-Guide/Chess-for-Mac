@@ -87,7 +87,7 @@ struct TVGameScreen: View {
 }
 
 /// Games played on the TV, kept for Replays (on this device).
-enum TVHistory {
+@MainActor enum TVHistory {
     static let key = "tv.games"
     static func record(_ c: PlayController, coach: Coach?) {
         let opp = coach?.name ?? "Chess Core \(c.elo)"

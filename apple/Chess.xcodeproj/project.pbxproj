@@ -779,7 +779,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude audience.html --exclude .DS_Store --exclude '/data/lichess/*.json.gz')\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
+			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude .DS_Store)\n[ \"$PLATFORM_NAME\" = macosx ] || EXCL+=(--exclude audience.html)   # the audience window is Mac-only\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
 		};
 		74AE448AC3495B74316D7BC2 /* Copy web app */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -798,7 +798,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude audience.html --exclude .DS_Store --exclude '/data/lichess/*.json.gz')\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
+			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude .DS_Store)\n[ \"$PLATFORM_NAME\" = macosx ] || EXCL+=(--exclude audience.html)   # the audience window is Mac-only\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
 		};
 		C17804EA63F289BA585C6325 /* Copy web app */ = {
 			isa = PBXShellScriptBuildPhase;
@@ -817,7 +817,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude audience.html --exclude .DS_Store --exclude '/data/lichess/*.json.gz')\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
+			shellScript = "# The web UI, minus third-party GPL parts unless STORE_GPL is set (see STORE.md › Licensing).\nDEST=\"${TARGET_BUILD_DIR}/${UNLOCALIZED_RESOURCES_FOLDER_PATH}/web\"\nEXCL=(--exclude package.json --exclude .DS_Store)\n[ \"$PLATFORM_NAME\" = macosx ] || EXCL+=(--exclude audience.html)   # the audience window is Mac-only\ncase \" ${SWIFT_ACTIVE_COMPILATION_CONDITIONS} \" in\n  *\" STORE_GPL \"*) ;;\n  *) EXCL+=(--exclude 'js/vendor/stockfish-*' --exclude '/img/pieces/*.svg' --exclude '/img/pieces/merida' --exclude '/img/pieces/mpchess' --exclude '/img/pieces/shapes');;\nesac\nmkdir -p \"$DEST\"\nrsync -a --delete \"${EXCL[@]}\" \"${SRCROOT}/../web/\" \"$DEST/\"\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
