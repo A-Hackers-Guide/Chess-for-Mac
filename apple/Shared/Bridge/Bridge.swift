@@ -47,6 +47,12 @@ enum Bridge {
         for s in services { f.merge(s.features) { a, b in a || b } }
         let json = (try? JSONSerialization.data(withJSONObject: f)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
         var js = " window.__features = \(json);"
+        // Screenshots / App Review: `-demo <screen>` opens a web screen, `-demoData` fills an empty profile with sample progress.
+        let args = ProcessInfo.processInfo.arguments
+        if let i = args.firstIndex(of: "-demo"), i + 1 < args.count, args[i + 1].range(of: "^[a-z0-9]{1,20}$", options: .regularExpression) != nil {
+            js += " window.__demoView = '\(args[i + 1])';"
+        }
+        if args.contains("-demoData") { js += " window.__demoData = true;" }
         #if STORE || APPSTORE
         #if STORE_GPL
         js += " window.__engine = 'stockfish';"

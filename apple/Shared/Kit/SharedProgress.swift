@@ -83,6 +83,25 @@ public enum SharedProgress {
         set { cloud.set(Int64(newValue), forKey: nativeSolvedKey); groupDefaults.set(newValue, forKey: nativeSolvedKey) }
     }
     public static func syncNow() { cloud.synchronize() }
+
+    /// Screenshots / App Review only: the `-demoData` launch argument fills an empty profile once with sample progress
+    /// (the last 12 days' daily puzzles solved, ratings, a recent game). Never runs in normal use.
+    public static func seedDemoIfAsked() {
+        guard ProcessInfo.processInfo.arguments.contains("-demoData"), !groupDefaults.bool(forKey: "demo.seeded") else { return }
+        let cal = Calendar.current, now = Date()
+        let days = (1...12).compactMap { cal.date(byAdding: .day, value: -$0, to: now) }.map { DailyPuzzle.key($0) }
+        let solved = Set(days)
+        groupDefaults.set(Array(solved).sorted(), forKey: datesKey)
+        groupDefaults.set(1460, forKey: nativeRatingKey); groupDefaults.set(86, forKey: nativeSolvedKey)
+        var snap = ProgressSnapshot()
+        snap.date = DailyPuzzle.key(now); snap.streak = 12; snap.bestStreak = 15; snap.dailySolvedDates = Array(solved).sorted()
+        snap.puzzleRating = 1485; snap.botRating = 1340; snap.puzzlesSolved = 214; snap.gamesPlayed = 37; snap.wins = 21; snap.sprintBest = 27
+        snap.achievements = ["first-win", "daily7", "puzzles100", "streak10", "sprint20", "lesson10"]
+        snap.lastGame = .init(pgn: "1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5 Bxd1 6. Bxf7+ Ke7 7. Nd5# 1-0", white: "You", black: "Rowan (1250)", result: "1-0")
+        snap.challenges = [.init(title: "Solve 5 puzzles", done: 3, total: 5), .init(title: "Play 2 games", done: 1, total: 2), .init(title: "Complete an endgame drill", done: 1, total: 1)]
+        save(snap, toCloud: false)
+        groupDefaults.set(true, forKey: "demo.seeded")
+    }
 }
 
 extension Int { var nonZero: Int? { self == 0 ? nil : self } }

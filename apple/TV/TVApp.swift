@@ -5,7 +5,7 @@ import GameKit
 
 @main
 struct ChessTVApp: App {
-    init() { SharedProgress.syncNow(); GameCenter.shared.authenticate() }
+    init() { SharedProgress.seedDemoIfAsked(); SharedProgress.syncNow(); GameCenter.shared.authenticate() }
     var body: some Scene {
         WindowGroup { TVRoot() }
     }

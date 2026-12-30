@@ -133,18 +133,36 @@ Leaderboards (best score, high to low):
 
 Achievements: `chess.ach.<id>` for every badge id in `web/js/achievements.js`, with `-` replaced by `_` (for example `chess.ach.first_win`, `chess.ach.daily7`). The full list is in [store/gamecenter-achievements.csv](store/gamecenter-achievements.csv), made by `python3 tools/gc-achievements.py`.
 
-## Screenshots to make
+## Screenshots
 
-Use the simulators. Light and dark looks are both fine; no other sites' names on screen.
+Made with `apple/store-shots.sh <iphone|ipad|tv|watch|vision|mac>` (one platform per run): it launches the app with
+`-demoData` (sample progress: 12-day streak, ratings, four games, finished lessons, earned badges; only with that launch argument)
+and `-demo <screen>`, sets the status bar to 9:41 / full battery / full signal, and saves to `store/screenshots/<platform>/`.
 
-| Platform | Size | Shots |
-|---|---|---|
-| iPhone 6.9" | 1320 × 2868 | Home with daily challenges · coach game · Game Recap · puzzles · opening explorer · widgets on the Home Screen |
-| iPad 13" | 2064 × 2752 | Coach game (landscape) · training plan · lessons · achievements |
-| Mac | 2880 × 1800 | Main board with coach · Game Recap · opening explorer |
-| Apple TV | 3840 × 2160 | Coach picker · game with the Siri Remote focus ring · daily puzzle · replay |
-| Apple Watch | 422 × 514 (Ultra) | Daily puzzle · quick puzzle solved · stats · complication |
-| Vision Pro | 3840 × 2160 | 3D board volume next to the app window |
+| Platform | Size | Done | Still to take |
+|---|---|---|---|
+| iPhone 6.9" | 1320 × 2868 | `iphone/01-home` · `02-daily` · `03-play` · `04-learn` | awards and Game Recap (re-run `iphone` after a build) |
+| iPad 13" | 2064 × 2752 | — | home · play · daily · plan · awards |
+| Mac | 2880 × 1800 | — | home · play · daily · learn · awards (window capture) |
+| Apple TV | 3840 × 2160 | 4 older debug shots (home, game, replay, progress) | daily puzzle, then all at store size |
+| Apple Watch | 410 × 502 | 3 older debug shots (home, daily, stats) | store-size set |
+| Vision Pro | 3840 × 2160 | — | home · 3D board · daily |
+
+No other sites' names appear on any screen.
+
+## Review readiness (checked)
+
+- **Offline:** everything but game import works with no network. Import says "You're offline. Connect to the internet to import games; everything else works offline." A slow or failing service gets its own plain message, never a raw error.
+- **Empty states:** no games yet, no public games for a username, no mistakes to review, and no badges each show a short line and a next step.
+- **Text size:** Settings › Look › Text size goes up to Largest (2×), and Auto follows the system size up to 2×. At 1.5× and above, stat rows become two columns and cards one, buttons wrap, and tab bars show icons only (still labelled for VoiceOver). Every main screen was checked at 2× on a 375-pt-wide screen with no clipped or overflowing text.
+- **VoiceOver:** every button has a name. On TV and Watch the board reads out its pieces ("White: king g1, rook e2…") and moves by name ("Knight from b takes d7, check").
+- **Dark mode:** the app is dark by default, and light themes are in Settings › Look.
+- **Fair play:** the App Store build has no way to watch, follow or analyse a game in progress on another site. Its only network call for games is the public, read-only archive of *finished* games, and `strings` on the store binaries finds only `api.chess.com/pub/player/`. It calls no "ongoing games" or "to-move" endpoints and has no site windows or browser. During a SharePlay game between two people the engine, hints and evaluation bar are off ("Fair play: no engine help during a SharePlay game"); they return after the game ends.
+
+## Tests
+
+- `apple/Tests/run-core-tests.sh`: engine and rules (119 checks, including perft counts).
+- `apple/Tests/run-kit-tests.sh`: move validation (pins, castling through check, en passant, promotion, mate and stalemate), PGN import (empty, garbage, illegal moves, Windows line endings, byte-order mark, NAGs, nested variations, multi-game files), puzzle solving and scoring (alternative mates accepted, wrong moves rejected, rating changes and limits), and every bundled puzzle solving by its own answer (75 checks).
 
 ## Review notes (paste into App Store Connect)
 
@@ -156,6 +174,7 @@ Use the simulators. Light and dark looks are both fine; no other sites' names on
 > - SharePlay: start a FaceTime call between two devices, then Play › Play a friend (SharePlay).
 > - "Import games by username" reads finished games from the public chess API for a username the user types. It is read-only and not affiliated with any chess site. There's no way to look at or analyse a live game on another site.
 > - AI opponents are optional and off by default. They need the user's own API key, kept in the Keychain, and the app asks for consent before sending moves to the chosen provider.
+> - Fair play: there is no way to view or analyse a game in progress on another site; engine help is off during SharePlay games between people.
 > - Puzzles come from the Lichess puzzle database (CC0). Piece art is Apache-2.0, MIT or CC0 (credits in Settings › About & privacy).
 
 ## What only you can do

@@ -1,5 +1,6 @@
 // App shell: sidebar navigation, routing, native events (site windows in the GitHub edition, SharePlay, iCloud, widgets).
 import { el, $, store, toast, isNative, isStore, native, getJSON } from './util.js';
+import { seedDemo } from './demo.js';
 import { applyTheme } from './settings.js';
 import './engines.js';
 import { pieceNode } from './board.js';
@@ -153,7 +154,12 @@ applyTheme();
 if (store.get('navSmall', false)) document.body.classList.add('nav-small');
 document.body.append(sidebar(), el('main#main'), tabbar());
 if (window.__platform === 'ios') document.documentElement.classList.add('ios');
-go('home');
+seedDemo(); // only with the -demoData launch argument (screenshots, App Review)
+{ // -demo <screen> opens a screen directly (screenshots); unknown names fall back to Home
+  const DEMO = { daily: ['puzzles', { mode: 'daily' }], sprint: ['puzzles', { mode: 'rush' }], recap: ['review', { last: true }] };
+  const d = typeof window.__demoView === 'string' ? (DEMO[window.__demoView] || [window.__demoView, {}]) : null;
+  go(d && VIEWS[d[0]] ? d[0] : 'home', d && VIEWS[d[0]] ? d[1] : {});
+}
 if (!isStore) import('./update.js');
 import('./notify.js');
 import('./sync.js').then(m => m.initSync());

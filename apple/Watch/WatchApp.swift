@@ -6,7 +6,7 @@ import WatchKit
 
 @main
 struct ChessWatchApp: App {
-    init() { SharedProgress.syncNow(); GameCenter.shared.authenticate() }
+    init() { SharedProgress.seedDemoIfAsked(); SharedProgress.syncNow(); GameCenter.shared.authenticate() }
     var body: some Scene { WindowGroup { WatchHome() } }
 }
 
