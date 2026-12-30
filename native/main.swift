@@ -413,8 +413,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WebHost, WKScriptMessa
                 if r == .OK, let u = p.url { do { try (m["text"] as? String ?? "").write(to: u, atomically: true, encoding: .utf8); self.reply(id, true, u.lastPathComponent) } catch { self.reply(id, false, error.localizedDescription) } } else { self.reply(id, true, nil) }
             }
         case "openURL":
-            // only this project's own pages (privacy policy, source code)
-            if let u = URL(string: m["url"] as? String ?? ""), u.scheme == "https", u.host == "github.com", u.path.hasPrefix("/\(releaseRepo)") { NSWorkspace.shared.open(u); reply(id, true, nil) } else { reply(id, false, "Link not allowed") }
+            // only this project's own pages (support, privacy policy, source code)
+            if let u = URL(string: m["url"] as? String ?? ""), u.scheme == "https", (u.host == "github.com" && u.path.hasPrefix("/\(releaseRepo)")) || (u.host == "a-hackers-guide.github.io" && u.path.hasPrefix("/apps/chess/")) { NSWorkspace.shared.open(u); reply(id, true, nil) } else { reply(id, false, "Link not allowed") }
         case "shareText":
             // macOS share menu (Messages, Notes, Mail, AirDrop, Reminders…) anchored to the window's middle
             let text = m["text"] as? String ?? ""

@@ -87,7 +87,8 @@ export default {
         el('p.muted', CORE ? `Engine: ${builtinName()}, the app's own native chess engine${window.__engineCredits ? ' (' + window.__engineCredits + ')' : ''}.` : 'Engine: Stockfish 19 (GPLv3) via stockfish.js.', ' Chess logic: chess.js (BSD-2). Puzzle and move data: Lichess open database (CC0).'),
         el('p.muted', 'Piece sets: ' + PIECE_CREDITS.map(([n, who, lic]) => `${n} by ${who} (${lic})`).join(' · ') + '.'),
         el('p.muted', isStore ? 'Fair play: the engine never helps in a live game on another site or in a SharePlay game. Imported games are recapped only after they finish.' + ' Not affiliated with Chess.com.' : 'Fair play: the coach and engine never run on live chess.com or ChessKid games. Review those after they finish.'),
-        el('div.row.wrap', el('button.btn.small', { onclick: () => openLink('https://github.com/A-Hackers-Guide/Chess-for-Mac/blob/main/PRIVACY.md') }, 'Privacy policy'),
+        el('div.row.wrap', el('button.btn.small', { onclick: () => openLink('https://a-hackers-guide.github.io/apps/chess/') }, 'Help & support'),
+          el('button.btn.small', { onclick: () => openLink('https://a-hackers-guide.github.io/apps/chess/privacy.html') }, 'Privacy policy'),
           el('button.btn.small', { onclick: () => openLink('https://github.com/A-Hackers-Guide/Chess-for-Mac') }, 'Source code (GPLv3)'))));
     this.main.append(this.root);
     if (keep) { this.root.style.animation = 'none'; this.root.scrollTop = keep[0]; this.main.scrollTop = keep[1]; document.scrollingElement.scrollTop = keep[2]; }

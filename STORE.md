@@ -77,9 +77,9 @@ Full research with sources: [store/LICENSING.md](store/LICENSING.md). It is not 
   > Optional: import your finished games by public username, and play text-only AI opponents with your own API key (stored in your Keychain; the app asks before sending moves).
 
 - **Keywords** (100): `chess,puzzles,tactics,trainer,coach,openings,endgame,daily puzzle,board game,learn chess,strategy`
-- **Support URL:** https://github.com/A-Hackers-Guide/Chess-for-Mac/issues
-- **Marketing URL:** https://github.com/A-Hackers-Guide/Chess-for-Mac
-- **Privacy policy URL:** https://github.com/A-Hackers-Guide/Chess-for-Mac/blob/main/PRIVACY.md
+- **Support URL:** https://a-hackers-guide.github.io/apps/chess/
+- **Marketing URL:** https://a-hackers-guide.github.io/apps/chess/ (source code: https://github.com/A-Hackers-Guide/Chess-for-Mac)
+- **Privacy policy URL:** https://a-hackers-guide.github.io/apps/chess/privacy.html (also in the app: Settings › About & privacy)
 - **Copyright:** © 2026 A Hacker's Guide
 
 Don't put "chess.com", "ChessKid" or other sites' names in the name, subtitle, keywords or screenshots.
@@ -108,7 +108,7 @@ Don't put "chess.com", "ChessKid" or other sites' names in the name, subtitle, k
 
 ## Age rating answers
 
-All "None" or "No": no violence, no mature themes, no gambling, no contests with prizes, no unrestricted web access (links open only the app's own GitHub pages), no user-generated content shared with others, no messaging (SharePlay sends chess moves only), no ads. Result: **4+**.
+All "None" or "No": no violence, no mature themes, no gambling, no contests with prizes, no unrestricted web access (links open only the app's own support, privacy and source pages), no user-generated content shared with others, no messaging (SharePlay sends chess moves only), no ads. Result: **4+**.
 
 If the questionnaire asks about AI-generated content or chatbots, answer **Yes** for the optional AI players. They're off by default, need the user's own API key, and only comment on chess moves. Use whatever rating that produces.
 

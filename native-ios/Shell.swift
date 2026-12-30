@@ -259,8 +259,8 @@ final class ChessVC: UIViewController, WebHost, WKScriptMessageHandler, WKNaviga
             av.completionWithItemsHandler = { _, done, _, _ in self.reply(id, true, done ? name : nil) }
             present(av, animated: true)
         case "openURL":
-            // only this project's own pages (privacy policy, source code)
-            if let u = URL(string: m["url"] as? String ?? ""), u.scheme == "https", u.host == "github.com", u.path.hasPrefix("/\(releaseRepo)") { present(SFSafariViewController(url: u), animated: true); reply(id, true, nil) } else { reply(id, false, "Link not allowed") }
+            // only this project's own pages (support, privacy policy, source code)
+            if let u = URL(string: m["url"] as? String ?? ""), u.scheme == "https", (u.host == "github.com" && u.path.hasPrefix("/\(releaseRepo)")) || (u.host == "a-hackers-guide.github.io" && u.path.hasPrefix("/apps/chess/")) { present(SFSafariViewController(url: u), animated: true); reply(id, true, nil) } else { reply(id, false, "Link not allowed") }
         case "shareText":
             // plain-text share menu: Messages, Notes, Mail, ChatGPT/Claude/Gemini apps, Copy…
             let text = m["text"] as? String ?? ""
