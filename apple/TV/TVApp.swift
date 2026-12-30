@@ -105,7 +105,7 @@ struct MoveListView: View {
             ScrollView {
                 LazyVGrid(columns: [GridItem(.fixed(70)), GridItem(.flexible()), GridItem(.flexible())], alignment: .leading, spacing: 8) {
                     ForEach(0..<((sans.count + 1) / 2), id: \.self) { i in
-                        Text("\(i + 1).").foregroundStyle(.secondary)
+                        Text("\(i + 1).").foregroundStyle(.secondary).id("row\(i)")
                         moveText(2 * i)
                         if 2 * i + 1 < sans.count { moveText(2 * i + 1) } else { Text("") }
                     }
@@ -113,10 +113,18 @@ struct MoveListView: View {
                 .font(.system(size: 26, design: .rounded)).id("list")
                 Color.clear.frame(height: 1).id("end")
             }
-            .onChange(of: sans.count) { _, _ in withAnimation { proxy.scrollTo("end") } }
+            .onChange(of: sans.count) { _, _ in if current == nil { withAnimation { proxy.scrollTo("end") } } }
+            .onChange(of: current) { _, c in withAnimation { follow(proxy, c) } }
+            .onAppear { follow(proxy, current) }
         }
+    }
+    /// Replays keep the move being shown in view; live games stick to the newest move.
+    func follow(_ proxy: ScrollViewProxy, _ c: Int?) {
+        guard let c else { proxy.scrollTo("end"); return }
+        if c < 0 { proxy.scrollTo("row0", anchor: .top) } else { proxy.scrollTo("row\(c / 2)", anchor: .center) }
     }
     func moveText(_ i: Int) -> some View {
         Text(sans[i]).fontWeight(current == i ? .bold : .regular).foregroundStyle(current == i ? Color.accentColor : .primary)
+            .accessibilityLabel(spokenMove(sans[i]))
     }
 }

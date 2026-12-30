@@ -84,6 +84,28 @@ Full research with sources: [store/LICENSING.md](store/LICENSING.md). It is not 
 
 Don't put "chess.com", "ChessKid" or other sites' names in the name, subtitle, keywords or screenshots.
 
+- **What's New in 2.0:** *Chess now runs on every Apple device: a big-screen board for Apple TV, daily puzzles and a streak complication on Apple Watch, a 3D board on Vision Pro, widgets, Siri shortcuts, SharePlay games, Game Center and iCloud sync.*
+
+## Other App Store Connect answers
+
+- **Encryption (export compliance):** No non-exempt encryption; the app only uses HTTPS through Apple's system networking. `ITSAppUsesNonExemptEncryption = NO` is set in every target, so uploads skip the question.
+- **Content rights:** Yes, the app contains third-party content, and we have the rights: Lichess puzzles (CC0), the 12 classic games are public-domain game scores, piece sets under Apache-2.0, MIT or CC0. Coach characters, art and voices are original.
+- **Made for Kids:** No (a general audience app that is fine for kids; Kids Category rules forbid the optional third-party AI links).
+- **Accessibility labels** (App Store "Accessibility Nutrition Labels", per device):
+
+  | Label | iPhone / iPad / Mac / Vision | Apple TV | Apple Watch |
+  |---|---|---|---|
+  | VoiceOver | Yes: the board, pieces and moves are read aloud, moves can be typed | Yes: each square is announced as focus moves; move lists are read as words ("Knight takes f3, check") | Yes: board summary, and the Moves list picks a move by name |
+  | Voice Control | Yes: every control has a name | Not applicable | Not claimed |
+  | Larger Text | Yes (text size setting) | System sizes | System sizes |
+  | Dark Interface | Yes | Yes (dark only) | Yes |
+  | Differentiate Without Color Alone | Yes: move targets are dots and rings, check has a glow | Yes | Yes |
+  | Sufficient Contrast | Yes: high-contrast board option | Default board | Default board |
+  | Reduced Motion | Yes | Not claimed | Not claimed |
+  | Captions / Audio Descriptions | Not applicable (no video) | Not applicable | Not applicable |
+
+  Only claim a label after trying the common tasks (play a move, solve the daily puzzle, open settings) with that feature on.
+
 ## Age rating answers
 
 All "None" or "No": no violence, no mature themes, no gambling, no contests with prizes, no unrestricted web access (links open only the app's own GitHub pages), no user-generated content shared with others, no messaging (SharePlay sends chess moves only), no ads. Result: **4+**.
@@ -138,7 +160,7 @@ Use the simulators. Light and dark looks are both fine; no other sites' names on
 
 ## What only you can do
 
-1. Add the Apple ID for team **356BJ4JVMN** in Xcode › Settings › Accounts. Builds are unsigned until then.
+1. Team **356BJ4JVMN** is now in Xcode with an Apple Development certificate. Before archiving, choose it under Signing & Capabilities for each target (it is already the `DEVELOPMENT_TEAM` in `apple/project.yml`) and let Xcode create the profiles.
 2. In the developer portal: register the bundle IDs above, the App Group, iCloud (key-value storage), Game Center and Group Activities. Xcode's automatic signing does most of this once the team is signed in.
 3. In App Store Connect: accept the agreements, create the app record (iOS, macOS, tvOS and visionOS on one record for universal purchase), fill in the listing above, create the Game Center leaderboards and achievements, and set `ChessAppStoreID` in the Info.plists once the app has an id.
 4. Upload screenshots, then archive each scheme (Product › Archive) and upload with Xcode or Transporter.

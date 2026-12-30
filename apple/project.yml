@@ -24,8 +24,6 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: NO
     DEAD_CODE_STRIPPING: YES
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
-    INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.board-games
-    INFOPLIST_KEY_ITSAppUsesNonExemptEncryption: NO
 
 fileGroups: [../STORE.md, ../README.md, ../store]
 
@@ -84,6 +82,8 @@ targets:
     info:
       path: iOS/Info.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.board-games
         CFBundleDisplayName: Chess
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -125,6 +125,8 @@ targets:
     info:
       path: Widgets/Info-iOS.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.board-games
         CFBundleDisplayName: Chess
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -154,6 +156,8 @@ targets:
     info:
       path: Vision/Info.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.board-games
         CFBundleDisplayName: Chess
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -190,6 +194,8 @@ targets:
     info:
       path: Mac/Info.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.board-games
         CFBundleDisplayName: Chess
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -231,6 +237,8 @@ targets:
     info:
       path: TV/Info.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.board-games
         CFBundleDisplayName: Chess
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -270,6 +278,8 @@ targets:
     info:
       path: Watch/Info.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.board-games
         CFBundleDisplayName: Chess
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -299,6 +309,8 @@ targets:
     info:
       path: Widgets/Info-watchOS.plist
       properties:
+        ITSAppUsesNonExemptEncryption: false
+        LSApplicationCategoryType: public.app-category.board-games
         CFBundleDisplayName: Chess
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)

@@ -60,7 +60,8 @@ public struct BoardView: View {
         }
         .aspectRatio(1, contentMode: .fit)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Chessboard. \(position.sideToMove == .white ? "White" : "Black") to move.")
+        .accessibilityLabel("Chessboard. \(position.sideToMove == .white ? "White" : "Black") to move\(position.inCheck ? ", in check" : "").")
+        .accessibilityValue(positionSummary(position))
     }
 }
 
@@ -109,4 +110,36 @@ public struct SquareCell: View {
 public func squareDescription(_ pos: Position, _ sq: Square) -> String {
     if let p = pos[sq] { return "\(Sq.name(sq)), \(p.side == .white ? "white" : "black") \(pieceName(p.kind))" }
     return "\(Sq.name(sq)), empty"
+}
+
+/// Piece list for VoiceOver, e.g. "White: king g1, rook f1, pawns f2, g2, h2. Black: king g8, queen d8."
+public func positionSummary(_ pos: Position) -> String {
+    [Side.white, Side.black].map { side -> String in
+        let order: [PieceKind] = [.king, .queen, .rook, .bishop, .knight, .pawn]
+        let parts = order.compactMap { k -> String? in
+            let sqs = (0..<64).filter { pos[$0]?.side == side && pos[$0]?.kind == k }.map { Sq.name($0) }
+            guard !sqs.isEmpty else { return nil }
+            return "\(pieceName(k))\(sqs.count > 1 ? "s" : "") \(sqs.joined(separator: ", "))"
+        }
+        return "\(side == .white ? "White" : "Black"): \(parts.joined(separator: "; "))."
+    }.joined(separator: " ")
+}
+
+/// SAN read aloud: "Nxf3+" → "Knight takes f3, check".
+public func spokenMove(_ san: String) -> String {
+    if san.hasPrefix("O-O-O") { return "Castle queenside" + (san.hasSuffix("#") ? ", checkmate" : san.hasSuffix("+") ? ", check" : "") }
+    if san.hasPrefix("O-O") { return "Castle kingside" + (san.hasSuffix("#") ? ", checkmate" : san.hasSuffix("+") ? ", check" : "") }
+    let names: [Character: String] = ["K": "King", "Q": "Queen", "R": "Rook", "B": "Bishop", "N": "Knight"]
+    var out: [String] = [], body = san
+    var suffix = ""
+    if body.hasSuffix("#") { suffix = ", checkmate"; body.removeLast() } else if body.hasSuffix("+") { suffix = ", check"; body.removeLast() }
+    var promo = ""
+    if let eq = body.firstIndex(of: "=") { let p = body[body.index(after: eq)...]; promo = " promotes to \(names[p.first ?? "Q"]?.lowercased() ?? "queen")"; body = String(body[..<eq]) }
+    if let f = body.first, let n = names[f] { out.append(n); body.removeFirst() } else { out.append("Pawn") }
+    if let x = body.firstIndex(of: "x") {
+        let from = body[..<x]; if !from.isEmpty { out.append("from \(from)") }
+        out.append("takes \(body[body.index(after: x)...])")
+    } else if body.count > 2 { out.append("from \(body.dropLast(2)) to \(body.suffix(2))") }
+    else { out.append(body) }
+    return out.joined(separator: " ") + promo + suffix
 }

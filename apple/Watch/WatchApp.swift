@@ -76,7 +76,9 @@ struct WatchPuzzleView: View {
                                         .onTapGesture { tap(squareAt(row: row, col: col, flipped: flip)) }
                                 }
                             }
+                            .accessibilityHidden(true)
                         }
+                        .accessibilityHint("Use Moves to pick a move by name.")
                     Text(status).font(.footnote).multilineTextAlignment(.center).frame(maxWidth: .infinity)
                     HStack {
                         if r.solved || failed {
@@ -97,6 +99,7 @@ struct WatchPuzzleView: View {
             if let r = run {
                 List(r.position.legalMoves, id: \.self) { m in
                     Button(r.position.san(m)) { showMoves = false; play(m) }
+                        .accessibilityLabel(spokenMove(r.position.san(m)))
                 }
             }
         }
