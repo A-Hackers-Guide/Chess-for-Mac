@@ -1,6 +1,6 @@
 #!/bin/zsh
 # Builds every platform and takes screenshots of each in the simulator (shuts each simulator down after).
-# Run through the shared lock:  ~/Library/Caches/AppLaunch/turn.sh apple/shoot-all.sh [tv watch iphone ipad vision mac]
+# Usage: apple/shoot-all.sh [tv watch iphone ipad vision mac]  (wrap it in your build lock on a shared machine)
 cd "$(dirname "$0")/.."
 P=build/dd/Build/Products
 ONLY=(${@:-tv watch iphone ipad vision mac})

@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Builds the App Store project for the simulators (unsigned), one scheme after another.
 #   apple/build-sims.sh [iOS|visionOS|macOS|tvOS|watchOS ...]     (default: all)
-# On the shared Mac run it through the lock: ~/Library/Caches/AppLaunch/turn.sh apple/build-sims.sh
+# On a shared machine, wrap it in your build lock if you use one.
 FAILED=()
 cd "$(dirname "$0")"
 /opt/homebrew/bin/xcodegen -q   # always, to pick up new source files
