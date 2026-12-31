@@ -141,8 +141,8 @@ and `-demo <screen>`, sets the status bar to 9:41 / full battery / full signal, 
 
 | Platform | Size | Done | Still to take |
 |---|---|---|---|
-| iPhone 6.9" | 1320 × 2868 | `iphone/01-home` · `02-daily` · `03-play` · `04-learn` | awards and Game Recap (re-run `iphone` after a build) |
-| iPad 13" | 2064 × 2752 | — | home · play · daily · plan · awards |
+| iPhone 6.9" | 1320 × 2868 | `iphone/01-home` · `02-daily` · `03-play` · `04-learn` · `05-awards` · `06-recap` | — |
+| iPad 13" | 2064 × 2752 | `ipad/01-home` · `02-play` · `03-daily` · `05-awards` | — |
 | Mac | 2880 × 1800 | — | home · play · daily · learn · awards (window capture) |
 | Apple TV | 3840 × 2160 | 4 older debug shots (home, game, replay, progress) | daily puzzle, then all at store size |
 | Apple Watch | 410 × 502 | 3 older debug shots (home, daily, stats) | store-size set |

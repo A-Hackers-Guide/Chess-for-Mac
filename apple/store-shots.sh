@@ -9,7 +9,7 @@ PLAT=$1; OUT=store/screenshots/$PLAT; mkdir -p "$OUT"; rm -f "$OUT"/*.png(N)
 BID=com.ahackersguide.chess
 case $PLAT in
   iphone) DEV=7965CD49-8F4D-4426-B653-D5BBF87BA779; APP=$P/Debug-iphonesimulator/Chess.app; SCREENS=(home daily play learn awards recap); FIRST=45; NEXT=25 ;;
-  ipad)   DEV=37A21EB3-5B4A-4BF3-B871-91102B760F31; APP=$P/Debug-iphonesimulator/Chess.app; SCREENS=(home play daily plan awards); FIRST=45; NEXT=25 ;;
+  ipad)   DEV=37A21EB3-5B4A-4BF3-B871-91102B760F31; APP=$P/Debug-iphonesimulator/Chess.app; SCREENS=(home play daily awards); FIRST=45; NEXT=25 ;;
   tv)     DEV=F645C49F-BC0D-4705-8AED-62F5A2909594; APP=$P/Debug-appletvsimulator/Chess.app; SCREENS=(home game daily replay progress); FIRST=20; NEXT=15 ;;
   watch)  DEV=08835DF7-C87E-43FC-9ECB-F137BF594181; APP=$P/Debug-watchsimulator/Chess.app; BID=com.ahackersguide.chess.watchkitapp; SCREENS=(home daily stats); FIRST=15; NEXT=10 ;;
   vision) DEV=24D11057-77B8-48F0-95AB-7643FDA619CE; APP=$P/Debug-xrsimulator/Chess.app; SCREENS=(home board3d daily); FIRST=45; NEXT=30 ;;
