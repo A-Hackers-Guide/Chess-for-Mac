@@ -149,7 +149,7 @@ struct TVPuzzleScreen: View {
                         VStack(alignment: .leading, spacing: 10) {
                             Text(daily ? "Daily puzzle" : "Rated puzzle").font(.headline)
                             Text("\(r.puzzle.playerSide == .white ? "White" : "Black") to move").font(.title3)
-                            Text("Puzzle rating \(r.puzzle.rating)\(r.puzzle.themeText.isEmpty ? "" : " · " + (r.solved ? r.puzzle.themeText : "?"))").foregroundStyle(.secondary)
+                            Text("Puzzle rating \(r.puzzle.rating)\(r.solved && !r.puzzle.themeText.isEmpty ? " · " + r.puzzle.themeText : "")").foregroundStyle(.secondary)
                             if !daily { Text("Your rating: \(rating)").foregroundStyle(.secondary) }
                         }
                     }

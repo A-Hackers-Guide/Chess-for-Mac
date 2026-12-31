@@ -62,9 +62,9 @@ Full research with sources: [store/LICENSING.md](store/LICENSING.md). It is not 
 
   > A friendly chess trainer that works offline, with no ads and no account.
   >
-  > PLAY: bots from 250 to 2200 plus a full-strength engine, 60+ original coach characters who react, chat and teach as you play, "Match me" rating, ladder mode, odds and blindfold games, Pass & play, and SharePlay games with a friend on FaceTime.
+  > PLAY: bots rated 50 to 3600 plus a full-strength engine, 60+ original coach characters who react, chat and teach as you play, "Match me" rating, ladder mode, odds and blindfold games, Pass & play, and SharePlay games with a friend on FaceTime.
   >
-  > LEARN: Game Recap explains every move of your game, a 7-day training plan built from your weak spots, 220+ lessons, an opening explorer with your own results, endgame drills and checkmate patterns.
+  > LEARN: Game Recap explains every move of your game, a 7-day training plan built from your weak spots, 500+ lessons, an opening explorer with your own results, endgame drills and checkmate patterns.
   >
   > PUZZLES: thousands of rated puzzles, a daily puzzle that matches on all your devices, Puzzle Sprint against the clock, Puzzle Duel against bots, and puzzles from your own mistakes.
   >
@@ -182,7 +182,8 @@ No other sites' names appear on any screen.
 1. Team **356BJ4JVMN** is now in Xcode with an Apple Development certificate. Before archiving, choose it under Signing & Capabilities for each target (it is already the `DEVELOPMENT_TEAM` in `apple/project.yml`) and let Xcode create the profiles.
 2. In the developer portal: register the bundle IDs above, the App Group, iCloud (key-value storage), Game Center and Group Activities. Xcode's automatic signing does most of this once the team is signed in.
 3. In App Store Connect: accept the agreements, create the app record (iOS, macOS, tvOS and visionOS on one record for universal purchase), fill in the listing above, create the Game Center leaderboards and achievements, and set `ChessAppStoreID` in the Info.plists once the app has an id.
-4. Upload screenshots, then archive each scheme (Product › Archive) and upload with Xcode or Transporter.
+4. Upload the screenshots in `store/screenshots/` (listed under Screenshots below).
+5. Upload the builds: `tools/upload.sh --check` (checks only), then `tools/upload.sh` archives and uploads iOS (with the Watch app and widgets inside), macOS, tvOS and visionOS one after another, signed automatically with team 356BJ4JVMN. Builds are numbered by date and time (for example 202612301530), version 2.0.0. Archives are deleted after each upload succeeds. Then pick the builds in App Store Connect and submit for review.
 
 ## Risks found
 
