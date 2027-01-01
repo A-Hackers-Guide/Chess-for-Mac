@@ -2,6 +2,7 @@
 # Archive and upload Chess to App Store Connect, one platform at a time.
 #
 #   tools/upload.sh --check              checks only: versions, encryption keys, icons (no build, no upload)
+#   UNSIGNED=1 tools/upload.sh ...       unsigned archives (*-unsigned.xcarchive) when Xcode has no account; never uploaded
 #   ARCHIVE_ONLY=1 tools/upload.sh ...  archive and check only, keep the archives in build/archives (no upload)
 #   tools/upload.sh [ios mac tv vision]  archive + upload the named platforms (default: all four, in that order)
 #
@@ -55,7 +56,10 @@ check_archive() { # $1 = .xcarchive
   done
   # Game Center must be in the signed entitlements of the main app (App Store Connect has Game Center on every platform)
   local app=$(ls -d "$1"/Products/Applications/*.app(N) | head -1)
+  if [ -n "$UNSIGNED" ]; then grep -q game-center apple/*/Chess-*.entitlements && echo "✓ unsigned: Game Center is in the target entitlements (applied when signed)"
+  else
   codesign -d --entitlements - --xml "$app" 2>/dev/null | grep -q 'com.apple.developer.game-center' && echo "✓ Game Center entitlement in $(basename $app)" || { echo "✗ no Game Center entitlement in $app"; ok=0; }
+  fi
   [ $n -gt 0 ] && [ $ok = 1 ] && echo "✓ $n bundles: version $v, build $BUILD, encryption NO"
 }
 
@@ -67,15 +71,19 @@ mkdir -p "$ARCH"
 for plat in ${@:-ios mac tv vision}; do
   s=${SCHEME[$plat]}; [ -n "$s" ] || fail "unknown platform $plat (ios mac tv vision)"
   A=$ARCH/$s-$BUILD.xcarchive
+  SIGN=(-allowProvisioningUpdates DEVELOPMENT_TEAM=$TEAM)
+  if [ -n "$UNSIGNED" ]; then   # no Xcode account: package unsigned, never upload
+    A=$ARCH/$s-$BUILD-unsigned.xcarchive; SIGN=(CODE_SIGNING_ALLOWED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM=$TEAM); ARCHIVE_ONLY=1
+  fi
   # an archive kept from a failed upload is uploaded again as it is (same build number)
   kept=()
-  kept=($ARCH/$s-*.xcarchive(N)); OLD=${kept[-1]:-}
+  kept=($ARCH/$s-<->.xcarchive(N)); OLD=${kept[-1]:-}   # signed archives only (not *-unsigned)
   if [ -n "$OLD" ]; then A=$OLD; BUILD=${${OLD:t:r}#$s-}; echo "› reuse $A:t (build $BUILD)"
   else
   echo "› archive $s (build $BUILD)"
   TURN_LIMIT=1500 $TURN xcodebuild archive -project apple/Chess.xcodeproj -scheme $s -configuration Release \
-    -destination "${DEST[$plat]}" -archivePath "$A" -derivedDataPath "$DD" -allowProvisioningUpdates \
-    DEVELOPMENT_TEAM=$TEAM CURRENT_PROJECT_VERSION=$BUILD -quiet 2>&1 | grep -E 'error:|ARCHIVE FAILED|STOP' | head -40
+    -destination "${DEST[$plat]}" -archivePath "$A" -derivedDataPath "$DD" $SIGN \
+    CURRENT_PROJECT_VERSION=$BUILD -quiet 2>&1 | grep -E 'error:|ARCHIVE FAILED|STOP' | head -40
   fi
   [ -d "$A" ] || fail "archive $s failed"
   check_archive "$A" || fail "archive $s failed its checks (kept at $A)"
@@ -92,4 +100,4 @@ for plat in ${@:-ios mac tv vision}; do
   rm -rf "$DD/Build/Intermediates.noindex"
 done
 rm -rf "$DD"
-echo "Done. Builds appear in App Store Connect › TestFlight after processing (about 10–30 minutes)."
+[ -n "$ARCHIVE_ONLY" ] && echo "Done. Archives are in build/archives (nothing uploaded)." || echo "Done. Builds appear in App Store Connect › TestFlight after processing (about 10–30 minutes)."

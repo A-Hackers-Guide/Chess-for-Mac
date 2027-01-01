@@ -11,7 +11,7 @@ One **free** universal purchase for iPhone, iPad, Mac, Apple TV, Apple Watch and
 
 Everything needed in App Store Connect. **Don't press Add for Review / Submit until the user says so.**
 
-- **Builds** (version 2.0.0; archived and checked in `build/archives`, **not uploaded yet**; upload with `tools/upload.sh`, which reuses these archives): iOS + Watch: `202612310601` · macOS: `BUILD_MAC` · tvOS: `BUILD_TV` · visionOS: `BUILD_VISION`
+- **Builds** (version 2.0.0; archived and checked in `build/archives`, **not uploaded yet**; upload with `tools/upload.sh`, which reuses these archives): iOS + Watch: `202612310601` (signed) · macOS, tvOS, visionOS: `202701010051` (unsigned: Xcode had no account that night, so run `tools/upload.sh mac tv vision` after signing in; it archives and signs them afresh)
 - **Screenshots** (`store/screenshots/`, opaque PNG):
   - iPhone 6.9" 1320×2868: `iphone/01-home` `02-daily` `03-play` `04-learn` `05-awards` `06-recap`
   - iPad 13" 2064×2752: `ipad/01-home` `02-play` `03-daily` `05-awards`

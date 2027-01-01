@@ -218,11 +218,14 @@
 
 /* Begin PBXFileReference section */
 		0159518F6584282E7597B821 /* Chess-iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-iOS.entitlements"; sourceTree = "<group>"; };
+		01B2A9A2A1731BD7F40FBF08 /* 01-home.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "01-home.png"; sourceTree = "<group>"; };
 		051868AF8104BBA8FD48E449 /* Chess-mac.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-mac.entitlements"; sourceTree = "<group>"; };
 		05BB6945D563DA4AC2612C18 /* Pieces.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Pieces.xcassets; sourceTree = "<group>"; };
 		06ED37A6B46B9ADE3F8DF15B /* Chess-visionOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-visionOS.entitlements"; sourceTree = "<group>"; };
 		08E7B9B72FEDCEE35099347E /* Shell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Shell.swift; sourceTree = "<group>"; };
 		0D4546053E5318951BCD0A6E /* daily.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = daily.json; sourceTree = "<group>"; };
+		131B51DBA02EDC0DB5E2CD60 /* 02-play.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "02-play.png"; sourceTree = "<group>"; };
+		143CB8686D736F8622D521F7 /* 05-awards.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "05-awards.png"; sourceTree = "<group>"; };
 		15873BE3C1BFCE635FD53C0C /* PlayController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayController.swift; sourceTree = "<group>"; };
 		187CC651395F7D5C3DD5B517 /* ChessWidgets-watchOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ChessWidgets-watchOS.entitlements"; sourceTree = "<group>"; };
 		19051FD5DB7FB8E24C8D20C0 /* ChessWidgets-iOS.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = "ChessWidgets-iOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -233,14 +236,22 @@
 		2BB3DA02580E2C20BA094048 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2CEA20F714D37E5EFFAB3E5A /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		32DB2EB00860AF43E1723176 /* STORE.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = STORE.md; sourceTree = "<group>"; };
+		33B04086987C58BE5F94E95C /* 03-stats.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "03-stats.png"; sourceTree = "<group>"; };
+		3853C3BE135A166731DF5D42 /* 05-awards.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "05-awards.png"; sourceTree = "<group>"; };
 		3B938A06CA34DABAAE2E9298 /* Info-watchOS.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "Info-watchOS.plist"; sourceTree = "<group>"; };
 		3FB821A612CDBE7A7204932B /* quick.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = quick.json; sourceTree = "<group>"; };
+		45B8FD62D6A83348363139E1 /* 03-daily.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "03-daily.png"; sourceTree = "<group>"; };
+		484F01591423D4B1B808CB11 /* 04-learn.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "04-learn.png"; sourceTree = "<group>"; };
 		4858C31E4CDE889752BA2DD3 /* ChessApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChessApp.swift; sourceTree = "<group>"; };
+		4B26B73084DA16E4671EA517 /* 05-progress.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "05-progress.png"; sourceTree = "<group>"; };
+		524877C58F64E4921A778323 /* 03-play.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "03-play.png"; sourceTree = "<group>"; };
+		5331C2C121BF1BEDCE6A1FFF /* 01-home.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "01-home.png"; sourceTree = "<group>"; };
 		5702F935A20BFE44D7152E8A /* GameCenter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameCenter.swift; sourceTree = "<group>"; };
 		570438295A4188D1DD8C57B2 /* Chess-tvOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Chess-tvOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		5B7660B33658B0DE388F691B /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		5B92E8CE537D0E87996BA75A /* Puzzles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Puzzles.swift; sourceTree = "<group>"; };
 		5F7D267C6AFBF4E1A57CBE93 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		65C85EA3371B57C6AFC88B35 /* 01-home.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "01-home.png"; sourceTree = "<group>"; };
 		67723D058F22E943E47537AB /* Position.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Position.swift; sourceTree = "<group>"; };
 		68EFF4A379BB39EB64EF143F /* Chess-iOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Chess-iOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		69DC2897E8C4B7C8F9400017 /* Game.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Game.swift; sourceTree = "<group>"; };
@@ -249,22 +260,28 @@
 		76F31B8542ED17D9B90982CC /* WatchApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchApp.swift; sourceTree = "<group>"; };
 		805D5ACF5EEF167D9ED535F0 /* LICENSING.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = LICENSING.md; sourceTree = "<group>"; };
 		8447F39AE28E583060B9D2E8 /* ChessWidgets-watchOS.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = "ChessWidgets-watchOS.appex"; sourceTree = BUILT_PRODUCTS_DIR; };
+		85A1EAD5106A1A973DC24590 /* 04-replay.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "04-replay.png"; sourceTree = "<group>"; };
 		8797573BEC193D3BC116E877 /* Chess-watchOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Chess-watchOS.entitlements"; sourceTree = "<group>"; };
 		88639F095975E331EED03B21 /* Classics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Classics.swift; sourceTree = "<group>"; };
 		8911C7DA3AA093A02EBC281C /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
+		8B9191881C1EE369EBEFAABF /* 02-game.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "02-game.png"; sourceTree = "<group>"; };
 		8BB436207AADFCA5716C5C3F /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = README.md; sourceTree = "<group>"; };
 		9082A860F3160FE804012276 /* UCI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UCI.swift; sourceTree = "<group>"; };
 		91079B8C1EA2483DB6A41CEE /* Board3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Board3D.swift; sourceTree = "<group>"; };
 		9570D97E7DBEE89CC7898AE3 /* classics.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = classics.json; sourceTree = "<group>"; };
+		9602F61CBEF96E8AEC6482E1 /* 02-daily.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "02-daily.png"; sourceTree = "<group>"; };
 		98A00689EA27B6EE7DBF139D /* BoardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BoardView.swift; sourceTree = "<group>"; };
 		A76B6129BBD24C6594D2029F /* ChessWidgets-iOS.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "ChessWidgets-iOS.entitlements"; sourceTree = "<group>"; };
 		A88B83968AC000482F4ABFBD /* WebServices.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebServices.swift; sourceTree = "<group>"; };
 		A914DAE7B5CE882D7E56E165 /* SharedProgress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedProgress.swift; sourceTree = "<group>"; };
 		ACCC9D45D27CD9257167EB47 /* TVApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVApp.swift; sourceTree = "<group>"; };
 		B08834F2E632DD4B17A77781 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		B36F6D7ADE7B5C1E6DA63D28 /* 05-awards.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "05-awards.png"; sourceTree = "<group>"; };
+		B61A07ECC70B0E49E7661822 /* 03-daily.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "03-daily.png"; sourceTree = "<group>"; };
 		B8581A22B9782A2689AF5646 /* Types.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Types.swift; sourceTree = "<group>"; };
 		B968131BED2337CF7C0D5F37 /* tv-puzzles.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "tv-puzzles.json"; sourceTree = "<group>"; };
 		B9A33A57CAF14489837DA830 /* Demo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Demo.swift; sourceTree = "<group>"; };
+		BB2DF8E658DAAB45C238E335 /* 04-learn.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "04-learn.png"; sourceTree = "<group>"; };
 		BC13F9EAF4084474631D66FD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		BD2C754C0D1B74AED9EE249C /* Chess-macOS.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = "Chess-macOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		C08511ED34C06E05E2360CE5 /* Bitboards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bitboards.swift; sourceTree = "<group>"; };
@@ -272,15 +289,22 @@
 		C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		CA956BB26E336344AA4E349A /* Chess-visionOS.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = "Chess-visionOS.app"; sourceTree = BUILT_PRODUCTS_DIR; };
 		CC34DAD0587F58152E56C0AD /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		CCD37D22FFC357918EA4F4D1 /* 01-home.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "01-home.png"; sourceTree = "<group>"; };
+		CFC813C71CEC638BD05BA4CF /* 01-home.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "01-home.png"; sourceTree = "<group>"; };
 		D1FF22B8EFBC58CAC7F81872 /* TVScreens.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TVScreens.swift; sourceTree = "<group>"; };
 		DA5ABE5250BB5768E1EE709D /* gamecenter-achievements.csv */ = {isa = PBXFileReference; path = "gamecenter-achievements.csv"; sourceTree = "<group>"; };
 		DB4575F0BAEFD650D544F1F1 /* Bridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Bridge.swift; sourceTree = "<group>"; };
 		DEDEDA901C02B74799641DEA /* Search.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Search.swift; sourceTree = "<group>"; };
+		E4054C826E5A3520C87BA2DA /* 03-daily.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "03-daily.png"; sourceTree = "<group>"; };
+		E41B1728AA6098E3234E211B /* 02-daily.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "02-daily.png"; sourceTree = "<group>"; };
+		E84F1A8560F2EE51164BBC08 /* 02-play.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "02-play.png"; sourceTree = "<group>"; };
 		E98D5D375B90BB284DFE168D /* ChessWidgets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChessWidgets.swift; sourceTree = "<group>"; };
 		EB790EEFEE205A5F5B66A58F /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		EE4B34E9DB9E444B16668D49 /* Intents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Intents.swift; sourceTree = "<group>"; };
 		F6AE6ADD73C1303B0D6FC7DB /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		F89D84F1FCE747D00EE961F2 /* 01-home.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "01-home.png"; sourceTree = "<group>"; };
 		FAF3B034F64AF19C1C7A3751 /* Eval.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Eval.swift; sourceTree = "<group>"; };
+		FECC30309AEF6B3C221BF086 /* 06-recap.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = "06-recap.png"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -301,6 +325,17 @@
 				DB4575F0BAEFD650D544F1F1 /* Bridge.swift */,
 			);
 			path = Bridge;
+			sourceTree = "<group>";
+		};
+		2EA0CB46C03378D9925541EB /* ipad */ = {
+			isa = PBXGroup;
+			children = (
+				5331C2C121BF1BEDCE6A1FFF /* 01-home.png */,
+				131B51DBA02EDC0DB5E2CD60 /* 02-play.png */,
+				B61A07ECC70B0E49E7661822 /* 03-daily.png */,
+				3853C3BE135A166731DF5D42 /* 05-awards.png */,
+			);
+			path = ipad;
 			sourceTree = "<group>";
 		};
 		3065374A40D67AB6058A7658 /* Watch */ = {
@@ -344,6 +379,30 @@
 			path = iOS;
 			sourceTree = "<group>";
 		};
+		59F47EBDEE532E258F8D7F5C /* mac */ = {
+			isa = PBXGroup;
+			children = (
+				CCD37D22FFC357918EA4F4D1 /* 01-home.png */,
+				E84F1A8560F2EE51164BBC08 /* 02-play.png */,
+				E4054C826E5A3520C87BA2DA /* 03-daily.png */,
+				BB2DF8E658DAAB45C238E335 /* 04-learn.png */,
+				B36F6D7ADE7B5C1E6DA63D28 /* 05-awards.png */,
+			);
+			path = mac;
+			sourceTree = "<group>";
+		};
+		5ACA308C765C027245DE9F2A /* tv */ = {
+			isa = PBXGroup;
+			children = (
+				CFC813C71CEC638BD05BA4CF /* 01-home.png */,
+				8B9191881C1EE369EBEFAABF /* 02-game.png */,
+				45B8FD62D6A83348363139E1 /* 03-daily.png */,
+				85A1EAD5106A1A973DC24590 /* 04-replay.png */,
+				4B26B73084DA16E4671EA517 /* 05-progress.png */,
+			);
+			path = tv;
+			sourceTree = "<group>";
+		};
 		5B40E94051B82CA4DCB95D2B /* Chess */ = {
 			isa = PBXGroup;
 			children = (
@@ -383,6 +442,19 @@
 			path = Widgets;
 			sourceTree = "<group>";
 		};
+		7D5068C4B66F39C5EEB6A76B /* screenshots */ = {
+			isa = PBXGroup;
+			children = (
+				2EA0CB46C03378D9925541EB /* ipad */,
+				BAD098B97B6E524966213E2A /* iphone */,
+				59F47EBDEE532E258F8D7F5C /* mac */,
+				5ACA308C765C027245DE9F2A /* tv */,
+				F7B170F024968AEF161245B4 /* vision */,
+				E76C34B068157F1A036694A2 /* watch */,
+			);
+			path = screenshots;
+			sourceTree = "<group>";
+		};
 		961966BAF74EF41A52D959C6 /* Mac */ = {
 			isa = PBXGroup;
 			children = (
@@ -412,8 +484,22 @@
 				805D5ACF5EEF167D9ED535F0 /* LICENSING.md */,
 				C9981FA82AFE52208793EC3C /* PrivacyInfo.xcprivacy */,
 				8BB436207AADFCA5716C5C3F /* README.md */,
+				7D5068C4B66F39C5EEB6A76B /* screenshots */,
 			);
 			path = store;
+			sourceTree = "<group>";
+		};
+		BAD098B97B6E524966213E2A /* iphone */ = {
+			isa = PBXGroup;
+			children = (
+				01B2A9A2A1731BD7F40FBF08 /* 01-home.png */,
+				E41B1728AA6098E3234E211B /* 02-daily.png */,
+				524877C58F64E4921A778323 /* 03-play.png */,
+				484F01591423D4B1B808CB11 /* 04-learn.png */,
+				143CB8686D736F8622D521F7 /* 05-awards.png */,
+				FECC30309AEF6B3C221BF086 /* 06-recap.png */,
+			);
+			path = iphone;
 			sourceTree = "<group>";
 		};
 		BE1A6AF84C81447DDA599C59 /* ChessCore */ = {
@@ -489,6 +575,24 @@
 				21A96F09BAA3D1AE74782745 /* Services */,
 			);
 			path = Shared;
+			sourceTree = "<group>";
+		};
+		E76C34B068157F1A036694A2 /* watch */ = {
+			isa = PBXGroup;
+			children = (
+				F89D84F1FCE747D00EE961F2 /* 01-home.png */,
+				9602F61CBEF96E8AEC6482E1 /* 02-daily.png */,
+				33B04086987C58BE5F94E95C /* 03-stats.png */,
+			);
+			path = watch;
+			sourceTree = "<group>";
+		};
+		F7B170F024968AEF161245B4 /* vision */ = {
+			isa = PBXGroup;
+			children = (
+				65C85EA3371B57C6AFC88B35 /* 01-home.png */,
+			);
+			path = vision;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
