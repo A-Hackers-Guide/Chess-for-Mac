@@ -33,6 +33,8 @@ final class ProgressBridge: BridgeService {
     }
     func handle(_ cmd: String, _ m: [String: Any], _ id: Int) -> Bool {
         guard cmd == "progress" else { return false }
+        // Screenshot mode (-demoData): sample progress must never reach the user's iCloud, widgets or Game Center.
+        if ProcessInfo.processInfo.arguments.contains("-demoData") { host?.reply(id, true, nil); return true }
         var body = m; body.removeValue(forKey: "cmd"); body.removeValue(forKey: "id")
         if let snapObj = body["snap"] as? [String: Any] { body = snapObj }
         if let d = try? JSONSerialization.data(withJSONObject: body), let snap = try? JSONDecoder().decode(ProgressSnapshot.self, from: d) {

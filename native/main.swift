@@ -24,7 +24,14 @@ let supportDir: URL = {
     try? FileManager.default.createDirectory(at: u, withIntermediateDirectories: true)
     return u
 }()
-let storeURL = supportDir.appendingPathComponent("store.json")
+/// Screenshot mode (-demoData) must never read or write the user's real progress: it gets a fresh throwaway store.
+let demoMode = ProcessInfo.processInfo.arguments.contains("-demoData")
+let storeURL: URL = {
+    guard demoMode else { return supportDir.appendingPathComponent("store.json") }
+    let u = FileManager.default.temporaryDirectory.appendingPathComponent("chess-demo-store.json")
+    try? FileManager.default.removeItem(at: u)
+    return u
+}()
 let safariUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15"
 
 // MARK: - bundle file server
@@ -346,6 +353,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WebHost, WKScriptMessa
         #endif
         buildMenu()
         let cfg = WKWebViewConfiguration()
+        if demoMode { cfg.websiteDataStore = .nonPersistent() }   // screenshot mode: nothing of the user's
         cfg.setURLSchemeHandler(SchemeHandler(), forURLScheme: "chessapp")
         cfg.userContentController.add(self, name: "native")
         cfg.userContentController.addUserScript(WKUserScript(source: store.seedScript(), injectionTime: .atDocumentStart, forMainFrameOnly: true))
@@ -357,6 +365,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WebHost, WKScriptMessa
         window.backgroundColor = NSColor(red: 0.19, green: 0.18, blue: 0.17, alpha: 1); window.minSize = NSSize(width: 1000, height: 680)
         window.contentView = web; window.setFrameAutosaveName("Main"); window.isReleasedWhenClosed = false
         if window.frame.origin == .zero { window.center() }
+        // Store screenshots (-demoData): an exact 16:10 window that scales cleanly to 2880 × 1800.
+        if demoMode, let s = NSScreen.main?.visibleFrame {
+            let w = min(1152, (s.height * 1.6).rounded(.down)), h = w / 1.6
+            window.setFrame(NSRect(x: s.midX - w / 2, y: s.midY - h / 2, width: w, height: h), display: true)
+        }
         web.load(URLRequest(url: URL(string: "chessapp://app/index.html")!))
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)

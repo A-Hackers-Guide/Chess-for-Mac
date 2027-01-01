@@ -3,9 +3,31 @@
 One **free** universal purchase for iPhone, iPad, Mac, Apple TV, Apple Watch and Apple Vision Pro, built from `apple/project.yml` (XcodeGen). The GitHub/sideload editions (`build.sh`, `build-ios.sh`) still build as before.
 
 - Bundle ID: `com.ahackersguide.chess` (iOS, iPadOS, macOS, tvOS, visionOS: universal purchase). Watch app: `com.ahackersguide.chess.watchkitapp`. Widgets: `com.ahackersguide.chess.widgets` and `com.ahackersguide.chess.watchkitapp.widgets`.
-- Team: `356BJ4JVMN`. Version 2.0.0 (1).
+- Team: `356BJ4JVMN`. Version 2.0.0; build numbers are the upload date and time (see the checklist).
 - App Group: `group.com.ahackersguide.chess`. iCloud key-value store: `$(TeamIdentifierPrefix)com.ahackersguide.chess`.
 - No account, no ads, no in-app purchases, no tracking, no servers.
+
+## ASC CHECKLIST (app 6854430636, "Chess Coach: Puzzles & Play")
+
+Everything needed in App Store Connect. **Don't press Add for Review / Submit until the user says so.**
+
+- **Builds** (version 2.0.0; archived and checked in `build/archives`, **not uploaded yet**; upload with `tools/upload.sh`, which reuses these archives): iOS + Watch: `202612310601` · macOS: `BUILD_MAC` · tvOS: `BUILD_TV` · visionOS: `BUILD_VISION`
+- **Screenshots** (`store/screenshots/`, opaque PNG):
+  - iPhone 6.9" 1320×2868: `iphone/01-home` `02-daily` `03-play` `04-learn` `05-awards` `06-recap`
+  - iPad 13" 2064×2752: `ipad/01-home` `02-play` `03-daily` `05-awards`
+  - Mac 2880×1800: `mac/01-home` `02-play` `03-daily` `04-learn` `05-awards`
+  - Apple TV 3840×2160: `tv/01-home` `02-game` `03-daily` `04-replay` `05-progress`
+  - Apple Watch Ultra 422×514: `watch/01-home` `02-daily` `03-stats`
+  - Vision Pro 3840×2160: `vision/01-home` (one shot is enough; more need the visionOS simulator runtime, which was removed from this Mac)
+- **Category:** Games › Board; secondary Education. **Price:** Free, no in-app purchases.
+- **Copyright:** © 2026 A Hacker's Guide
+- **Age rating:** every question None / No → 4+. If asked about AI-generated content: Yes (optional AI players, off by default, user's own key). Details below.
+- **App Privacy:** Data Not Collected. Privacy URL https://a-hackers-guide.github.io/apps/chess/privacy.html
+- **Support URL:** https://a-hackers-guide.github.io/apps/chess/ · **Marketing URL:** same
+- **Export compliance:** no non-exempt encryption (`ITSAppUsesNonExemptEncryption = NO` in every Info.plist).
+- **Game Center:** on for iOS, macOS, tvOS, visionOS; 4 leaderboards and 45 achievements (`store/gamecenter-achievements.csv`). Every build has the Game Center entitlement (checked by `tools/upload.sh`).
+- **Review notes:** the "Review notes" section below.
+- **Contact / demo:** no sign-in or demo account needed; every feature works offline without an account. Reviewer contact is already saved in App Store Connect.
 
 ## What each device gets
 
@@ -139,14 +161,8 @@ Made with `apple/store-shots.sh <iphone|ipad|tv|watch|vision|mac>` (one platform
 `-demoData` (sample progress: 12-day streak, ratings, four games, finished lessons, earned badges; only with that launch argument)
 and `-demo <screen>`, sets the status bar to 9:41 / full battery / full signal, and saves to `store/screenshots/<platform>/`.
 
-| Platform | Size | Done | Still to take |
-|---|---|---|---|
-| iPhone 6.9" | 1320 × 2868 | `iphone/01-home` · `02-daily` · `03-play` · `04-learn` · `05-awards` · `06-recap` | — |
-| iPad 13" | 2064 × 2752 | `ipad/01-home` · `02-play` · `03-daily` · `05-awards` | — |
-| Mac | 2880 × 1800 | — | home · play · daily · learn · awards (window capture) |
-| Apple TV | 3840 × 2160 | 4 older debug shots (home, game, replay, progress) | daily puzzle, then all at store size |
-| Apple Watch | 410 × 502 | 3 older debug shots (home, daily, stats) | store-size set |
-| Vision Pro | 3840 × 2160 | — | home · 3D board · daily |
+The final list is in the ASC CHECKLIST at the top. All files are opaque PNGs (App Store Connect rejects an alpha channel).
+On the Mac, `-demoData` uses a throwaway store, so screenshots never show or change the user's own progress.
 
 No other sites' names appear on any screen.
 
